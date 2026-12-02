@@ -26,7 +26,7 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Martelo do Trovão:** bate de cima como a marreta (sem pulo). Quando a branca para, cai um raio nela e empurra todas as bolas em volta para fora.
 - **Lança de Gelo:** a branca deixa um rastro de gelo azul; qualquer bola que cruzar o rastro desliza sem atrito até bater em algo (no máximo 2 vezes por bola).
 - **Cajado do Tempo:** depois de tacar, aperte **Z** (ou o botão Voltar no tempo) enquanto as bolas rolam: tudo rebobina e você mira de novo. A tacada seguinte não pode voltar.
-- **Taco Portal:** com o mouse sobre a mesa, aperte **P** para colocar o portal laranja e de novo para o azul (um terceiro P recomeça). Bola que entra num portal sai pelo outro com a mesma velocidade.
+- **Taco Portal:** com o mouse sobre a mesa, aperte **P** para colocar o portal laranja e de novo para o azul (um terceiro P recomeça). Cada portal tem uma seta que aponta para onde a mira estava quando você apertou P: a bola que entra num portal sai pelo outro na direção da seta dele, com a mesma velocidade.
 - **Varinha da Gravidade:** clique numa caçapa para escolher (anel roxo). Por 2 segundos depois da tacada, todas as bolas perto são puxadas para ela.
 - **Taco Clone:** a branca sai junto com 2 clones translúcidos em leque. Os clones empurram a primeira bola que tocarem e somem; só a branca do meio conta para as regras.
 - **Efeito:** clique na bolinha branca do painel.

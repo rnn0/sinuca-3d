@@ -200,7 +200,7 @@ function step(B,dt,log){
   log.t=(log.t||0)+dt;const c0=B[0];
   if(log.air&&!log.landed&&log.t>=log.air){log.landed=true;c0.vx*=.7;c0.vy*=.7}
   if(log.gv!=null&&log.t<2){const q=PK[log.gv];for(const b of B){if(b.in||b.ghost)continue;const dx=q[0]-b.x,dy=q[1]-b.y,d=Math.hypot(dx,dy)||1;if(d<650){b.vx=(b.vx||0)+dx/d*420*dt;b.vy=(b.vy||0)+dy/d*420*dt}}}
-  if(log.pt){const P=log.pt;for(const b of B){if(b.in)continue;if(b.pc>0){b.pc-=dt;continue}for(let i=0;i<2;i++){const A=P[i],Z=P[1-i];if((b.x-A[0])**2+(b.y-A[1])**2<22*22){const sp=Math.hypot(b.vx||0,b.vy||0);if(sp<1)continue;b.x=Z[0]+(b.vx/sp)*26;b.y=Z[1]+(b.vy/sp)*26;b.pc=.25;log.ptn=(log.ptn||0)+1;snd('magic',0,b.x,b.y);break}}}}
+  if(log.pt){const P=log.pt;for(const b of B){if(b.in)continue;if(b.pc>0){b.pc-=dt;continue}for(let i=0;i<2;i++){const A=P[i],Z=P[1-i];if((b.x-A[0])**2+(b.y-A[1])**2<22*22){const sp=Math.hypot(b.vx||0,b.vy||0);if(sp<1)continue;const ex_=Math.cos(Z[2]||0),ey_=Math.sin(Z[2]||0);b.x=Z[0]+ex_*26;b.y=Z[1]+ey_*26;b.vx=ex_*sp;b.vy=ey_*sp;b.pc=.25;log.ptn=(log.ptn||0)+1;snd('magic',0,b.x,b.y);break}}}}
   if(log.icel&&!c0.in){const L=log.icep,lp=L[L.length-1];if(!lp||(c0.x-lp[0])**2+(c0.y-lp[1])**2>400)L.length<220&&(c0.vx||c0.vy)&&L.push([c0.x,c0.y]);
     for(const b of B){if(b.in||b.n===0||b.frz||(b.fc|0)>=2||!(b.vx||b.vy))continue;for(const q of L)if((b.x-q[0])**2+(b.y-q[1])**2<(R+6)**2){b.frz=true;b.fc=(b.fc|0)+1;break}}}
   if(log.cl)for(const q of log.cl){if(!q.a)continue;const sp=Math.hypot(q.vx,q.vy),ns=sp-FR*dt;if(ns<=3){q.a=0;continue}q.vx*=ns/sp;q.vy*=ns/sp;q.x+=q.vx*dt;q.y+=q.vy*dt;
@@ -450,7 +450,7 @@ function autoCall(B){const e=B.find(b=>b.n===8);if(!e||e.in)return 0;let dx=e.x-
   if(p.hit&&p.hit.n===8){dx=e.x-p.x;dy=e.y-p.y}const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;let best=0,bs=1e9;
   PK.forEach((q,i)=>{const vx=q[0]-e.x,vy=q[1]-e.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx),sc=along>0?perp:1e6+Math.hypot(vx,vy);if(sc<bs){bs=sc;best=i}});return best}
 const canAct=()=>!anim&&st.winner==null&&bothHere()&&(mode==='local'||st.turn===mySeat);
-function newEx(k,d){return k===7?{th:1}:k===8?{icel:1}:k===9?{rw:1}:k===10&&Array.isArray(d.pt)&&d.pt.length===2?{pt:d.pt.map(q=>[Math.max(0,Math.min(W,+q[0]||0)),Math.max(0,Math.min(H,+q[1]||0))])}:k===11?{gv:Math.max(0,Math.min(5,d.gv|0))}:k===12?{cl:1}:{}}
+function newEx(k,d){return k===7?{th:1}:k===8?{icel:1}:k===9?{rw:1}:k===10&&Array.isArray(d.pt)&&d.pt.length===2?{pt:d.pt.map(q=>[Math.max(0,Math.min(W,+q[0]||0)),Math.max(0,Math.min(H,+q[1]||0)),+q[2]||0])}:k===11?{gv:Math.max(0,Math.min(5,d.gv|0))}:k===12?{cl:1}:{}}
 function magicEx(k,mo,cd,sl){if(k===6)return mo===1?{zap:1}:{fire:1};if(mo===1)return{seal:1};if(mo===2)return{};cd=cd>=0&&cd<4?cd:0;return{card:cd,cv:cd===0?(sl%2?-.8:.8):0,ice:cd===1,twice:cd===2,sleep:cd===3?Math.max(0,Math.min(15,sl)):0}}
 function shoot(p){
   if(!canAct()||p<.02)return;const B=clone(st.B);
@@ -937,7 +937,8 @@ const starW=new T.Group(),mageW=new T.Group(),iceW=new T.Group(),timeW=new T.Gro
   clnW.children.forEach((o,i)=>{if(i)o.material=std({color:'#d8dde4',metalness:.95,roughness:.12})});
   thor.children[0].material=std({color:'#8a9bb0',metalness:.8,roughness:.3,emissive:'#12305a'});thor.children[1].material=std({color:'#4a2e1a',roughness:.8});thor.children[0].scale.set(.8,1.3,1.3)}
 const iceDots=new T.InstancedMesh(new T.CircleGeometry(9,10),new T.MeshBasicMaterial({color:'#c8f0ff',transparent:true,opacity:.55,depthWrite:false}),220);iceDots.count=0;scene.add(iceDots);
-const ptlRing=['#ff8a1f','#2f8bff'].map(c=>{const m=new T.Mesh(new T.RingGeometry(16,23,32),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.9,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m});
+const ptlRing=['#ff8a1f','#2f8bff'].map(c=>{const m=new T.Mesh(new T.RingGeometry(16,23,32),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.9,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);const sh=new T.Shape();sh.moveTo(70,0);sh.lineTo(52,-10);sh.lineTo(52,-3);sh.lineTo(24,-3);sh.lineTo(24,3);sh.lineTo(52,3);sh.lineTo(52,10);sh.lineTo(70,0);
+  const ar=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.9,side:T.DoubleSide}));ar.rotation.x=-Math.PI/2;scene.add(ar);m.userData.ar=ar;return m});
 const gravRing=new T.Mesh(new T.RingGeometry(30,38,6),new T.MeshBasicMaterial({color:'#b46cff',transparent:true,opacity:.8,side:T.DoubleSide}));gravRing.rotation.x=-Math.PI/2;gravRing.visible=false;scene.add(gravRing);
 const clM=[0,1].map(()=>{const m=new T.Mesh(ballGeo,new T.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.45,emissive:'#6a8aff'}));m.visible=false;scene.add(m);return m});
 function boltFx(x,y){const pts=[];for(let i=0;i<=10;i++){const k=i/10,j=i&&i<10?(Math.random()-.5)*30:0;pts.push(new T.Vector3(wx(x)+j,700*(1-k)+R,wz(y)-j))}const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:'#e8f6ff',transparent:true}));scene.add(l);zapFx.push({l,t:0})}
@@ -1207,7 +1208,7 @@ function frame(t){
   if(anim&&anim.log.zaps.length>anim.zi){for(;anim.zi<anim.log.zaps.length;anim.zi++){const[x,y]=anim.log.zaps[anim.zi],A=anim.B.find(b=>b.n===x),K=anim.B.find(b=>b.n===y);if(A&&K){zapLine(A.x,A.y,K.x,K.y);snd('zap',0,A.x,A.y)}else if(A)snd('magic',0,A.x,A.y)}}
   for(const b of(anim?anim.B:[]))if(balls[b.n])balls[b.n].material.opacity=b.ghost?.25:1,balls[b.n].material.transparent=!!b.ghost;
   {const L=anim&&anim.log.icep||[];iceDots.count=L.length;const M=new T.Matrix4(),Q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),S1=new T.Vector3(1,1,1);L.forEach((q,i)=>{M.compose(new T.Vector3(wx(q[0]),.7,wz(q[1])),Q,S1);iceDots.setMatrixAt(i,M)});iceDots.instanceMatrix.needsUpdate=true}
-  {const P=anim?anim.log.pt:(mine&&cueKind===10?portals:null);ptlRing.forEach((m,i)=>{const q=P&&P[i];m.visible=!!q;if(q){m.position.set(wx(q[0]),.8,wz(q[1]));m.rotation.z=t/400*(i?-1:1)}})}
+  {const P=anim?anim.log.pt:(mine&&cueKind===10?portals:null);ptlRing.forEach((m,i)=>{const q=P&&P[i];m.visible=!!q;const ar=m.userData.ar;ar.visible=!!q;if(q){m.position.set(wx(q[0]),.8,wz(q[1]));m.rotation.z=t/400*(i?-1:1);ar.position.set(wx(q[0]),.9,wz(q[1]));ar.rotation.z=-(q[2]||0)}})}
   {const g=anim?anim.log.gv:(mine&&cueKind===11?gravP:null);gravRing.visible=g!=null&&(!anim||anim.log.t<2);if(gravRing.visible){gravRing.position.set(wx(PK[g][0]),.8,wz(PK[g][1]));gravRing.rotation.z=t/300}}
   clM.forEach((m,i)=>{const q=anim&&anim.log.cl&&anim.log.cl[i];m.visible=!!(q&&q.a);if(m.visible)m.position.set(wx(q.x),R,wz(q.y))});
   const pos=lineGeo.attributes.position.array;
@@ -1302,7 +1303,7 @@ cv.addEventListener('pointerup',()=>{drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function applyChalk(){if(!canAct()||chalkAnim||anim)return;audioOn();chalkAnim={t:0};setTimeout(()=>{snd('chalk',0);chalk=1;ui()},280)}
 $('gz').onclick=applyChalk;
-function uiPw(){const m=PODERES[cueKind],x={9:'Voltar no tempo (Z)',10:'Portais: P coloca no mouse ('+portals.length+'/2)',11:'Gravidade: clique numa caçapa'}[cueKind];$('pw').hidden=!m&&!x;$('pw').textContent=m?'Poder: '+m[poder[cueKind]]+' (Y)':x||''}
+function uiPw(){const m=PODERES[cueKind],x={9:'Voltar no tempo (Z)',10:'Portais: P coloca no mouse, saída na direção da mira ('+portals.length+'/2)',11:'Gravidade: clique numa caçapa'}[cueKind];$('pw').hidden=!m&&!x;$('pw').textContent=m?'Poder: '+m[poder[cueKind]]+' (Y)':x||''}
 const nextPw=()=>{if(cueKind===9){doRewind();return}if(cueKind===10){portals=[];uiPw();return}const m=PODERES[cueKind];if(!m||stroke||charge)return;poder[cueKind]=(poder[cueKind]+1)%m.length;try{localStorage.setItem('sinuca-poder',JSON.stringify(poder))}catch(e){}uiPw()};
 function uiTk(){uiPw();$('tk').textContent='Taco: '+TACOS[cueKind]+' (T)'+(gxOk&&cueKind!==4?' ✨':'');$('tk').setAttribute('aria-pressed',cueKind!==0)}
 function setCue(k){if(stroke||charge)return;if(k===4&&!gxOk)k=5;if(k===4&&cueKind!==4)prevKind=cueKind;cueKind=k;try{if(k<4)localStorage.setItem('sinuca-taco',k)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;bend=0;uiTk()}
@@ -1343,7 +1344,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='t
   else if(e.key==='t'||e.key==='T')nextCue()
   else if(e.key==='y'||e.key==='Y')nextPw()
   else if(e.key==='z'||e.key==='Z')doRewind()
-  else if((e.key==='p'||e.key==='P')&&cueKind===10&&canAct()&&ptrT){if(portals.length>=2)portals=[];portals.push([Math.round(ptrT.x),Math.round(ptrT.y)]);snd('magic',0,ptrT.x,ptrT.y);uiPw()}
+  else if((e.key==='p'||e.key==='P')&&cueKind===10&&canAct()&&ptrT){if(portals.length>=2)portals=[];portals.push([Math.round(ptrT.x),Math.round(ptrT.y),Math.round(aim*1000)/1000]);snd('magic',0,ptrT.x,ptrT.y);uiPw()}
   else if(e.key==='c'||e.key==='C'){look=0;pitch=.3}
   else if(e.key==='v'||e.key==='V')$('vw').click()});
 addEventListener('keyup',e=>{fkeys.delete(e.key.toLowerCase());if(e.key==='Shift')fkeys.delete('shift');if(e.key==='Control')endStroke(true)});
