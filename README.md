@@ -20,6 +20,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Bola 8:** clique na caçapa para cantar (a azul é a cantada).
 - **Celular:** arraste para mirar e segure o botão Tacar.
 - **V** alterna para a visão de cima.
+- **F** liga a câmera livre: WASD anda, mouse olha (clique para travar o mouse), E/Q sobe/desce, Shift corre, roda muda a velocidade. Dá para sair pela porta até a calçada.
+- **H** esconde a interface (bom para prints).
 
 ## Online
 
