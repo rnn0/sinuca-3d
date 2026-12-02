@@ -443,13 +443,13 @@ function newGame(){const loser=st.winner==null?0:1-st.winner;st=fresh(loser,st.s
 /* ---------- cena 3D ---------- */
 if(!window.THREE){$('load').textContent='Não consegui carregar o motor 3D. Recarregue a página.';throw new Error('three')}
 const T=THREE,game=$('game');
-const rd=new T.WebGLRenderer({antialias:true});
+const rd=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.outputEncoding=T.sRGBEncoding;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 game.insertBefore(rd.domElement,game.firstChild);rd.domElement.tabIndex=0;rd.domElement.setAttribute('aria-label','Mesa de sinuca 3D');
 $('load').remove();
 const scene=new T.Scene();scene.background=new T.Color('#140d0a');scene.fog=new T.Fog('#140d0a',4500,9000);
-const cam=new T.PerspectiveCamera(50,16/9,2,90000);
+const cam=new T.PerspectiveCamera(50,16/9,4,90000);
 const wx=x=>x-W/2,wz=y=>y-H/2;
 
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
@@ -550,10 +550,10 @@ for(const y of[FY+600,FY+760]){box(1500,12,100,mWood2,-1100,y,-RZ+52);
     const b=new T.Mesh(new T.CylinderGeometry(18,18,85,14),m);b.position.set(x,y+48,-RZ+55);scene.add(b);const n=new T.Mesh(new T.CylinderGeometry(6,14,36,10),m);n.position.set(x,y+108,-RZ+55);scene.add(n);
     const ck=new T.Mesh(new T.CylinderGeometry(6.5,6.5,10,8),std({color:'#8a5a2b'}));ck.position.set(x,y+130,-RZ+55);scene.add(ck)}}
 plane(420,110,std({map:sign(420,110,(g,w,h)=>{g.fillStyle='#fff7dc';g.fillRect(0,0,w,h);g.strokeStyle='#b0151b';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);
-  g.fillStyle='#b0151b';let fs=50;do{g.font=`bold ${fs}px Arial`;fs-=2}while(g.measureText('FIADO SÓ AMANHÃ').width>w-50&&fs>12);g.textAlign='center';g.textBaseline='middle';g.fillText('FIADO SÓ AMANHÃ',w/2,h/2+3)}),roughness:.8}),300,FY+640,-RZ+3);
+  g.fillStyle='#b0151b';let fs=50;do{g.font=`bold ${fs}px Arial`;fs-=2}while(g.measureText('FIADO SÓ AMANHÃ').width>w-50&&fs>12);g.textAlign='center';g.textBaseline='middle';g.fillText('FIADO SÓ AMANHÃ',w/2,h/2+3)}),roughness:.8}),300,FY+640,-RZ+9);
 plane(520,380,std({map:sign(520,380,(g,w,h)=>{g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);g.fillStyle='#f4f1e6';g.font='bold 40px "Comic Sans MS",cursive';g.textAlign='center';g.fillText('CARDÁPIO',w/2,62);
   g.font='28px "Comic Sans MS",cursive';g.textAlign='left';const it=[['Cerveja 600ml','12,00'],['Dose de cachaça','5,00'],['Coxinha','7,00'],['Porção de fritas','25,00'],['Ficha da sinuca','2,00']];
-  it.forEach(([a,b],i)=>{g.fillText(a,34,122+i*50);g.textAlign='right';g.fillText(b,w-34,122+i*50);g.textAlign='left'})}),roughness:.9}),RX-3,FY+640,-120,0,-Math.PI/2);
+  it.forEach(([a,b],i)=>{g.fillText(a,34,122+i*50);g.textAlign='right';g.fillText(b,w-34,122+i*50);g.textAlign='left'})}),roughness:.9}),RX-14,FY+640,-120,0,-Math.PI/2);
 // TV com futebol
 box(30,250,420,std({color:'#151515',roughness:.4}),RX-60,FY+790,-850);box(50,20,20,std({color:'#333',metalness:.6}),RX-25,FY+790,-850);
 /* TV: Grenal ao vivo */
@@ -588,7 +588,7 @@ function tvTick(now){
   tvT.needsUpdate=true;
 }
 tvTick(1000);
-plane(390,222,new T.MeshBasicMaterial({map:tvT}),RX-76,FY+790,-850,0,-Math.PI/2);
+plane(390,222,new T.MeshBasicMaterial({map:tvT}),RX-80,FY+790,-850,0,-Math.PI/2);
 // taqueira
 box(14,620,380,mWood2,RX-8,FY+470,650);box(40,22,380,mWoodB,RX-28,FY+690,650);box(46,26,380,mWoodB,RX-30,FY+175,650);
 for(let i=0;i<5;i++){const z=520+i*65,x=RX-34,g=new T.Group();g.position.set(x,FY+188,z);g.rotation.z=.03;scene.add(g);
@@ -597,8 +597,8 @@ for(let i=0;i<5;i++){const z=520+i*65,x=RX-34,g=new T.Group();g.position.set(x,F
   pc(5,4.8,6,220,std({color:'#c0c0c0',metalness:.8,roughness:.3}));pc(4.8,2.7,300,226,std({color:'#e3c18a',roughness:.35}));pc(2.7,2.6,9,526,std({color:'#f6f1e4'}));pc(2.5,2.5,3,535,std({color:'#3f88d6',roughness:.9}))}
 // geladeira de cerveja
 {const fx_=RX-130,fz=-RZ+170;box(200,760,250,std({color:'#e9e9e9',roughness:.5}),fx_,FY+380,fz);
-  plane(220,560,new T.MeshBasicMaterial({map:ctex(220,560,(g,w,h)=>{g.fillStyle='#d9ecf5';g.fillRect(0,0,w,h);for(let r=0;r<5;r++){g.fillStyle='#9fb3bb';g.fillRect(0,100+r*105,w,5);for(let i=0;i<7;i++){g.fillStyle='#5a2e0e';g.fillRect(10+i*30,30+r*105,20,70);g.fillStyle='#d9b45a';g.fillRect(10+i*30,60+r*105,20,18)}}})}),fx_-101,FY+330,fz,0,-Math.PI/2);
-  plane(230,120,std({map:sign(230,120,(g,w,h)=>{g.fillStyle='#b0151b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 30px Arial';g.textAlign='center';g.fillText('CERVEJA',w/2,50);g.fillText('GELADA',w/2,92)}),roughness:.6}),fx_-101,FY+680,fz,0,-Math.PI/2)}
+  plane(220,560,new T.MeshBasicMaterial({map:ctex(220,560,(g,w,h)=>{g.fillStyle='#d9ecf5';g.fillRect(0,0,w,h);for(let r=0;r<5;r++){g.fillStyle='#9fb3bb';g.fillRect(0,100+r*105,w,5);for(let i=0;i<7;i++){g.fillStyle='#5a2e0e';g.fillRect(10+i*30,30+r*105,20,70);g.fillStyle='#d9b45a';g.fillRect(10+i*30,60+r*105,20,18)}}})}),fx_-106,FY+330,fz,0,-Math.PI/2);
+  plane(230,120,std({map:sign(230,120,(g,w,h)=>{g.fillStyle='#b0151b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 30px Arial';g.textAlign='center';g.fillText('CERVEJA',w/2,50);g.fillText('GELADA',w/2,92)}),roughness:.6}),fx_-106,FY+680,fz,0,-Math.PI/2)}
 // engradados
 {const cols=['#c4161c','#e3b21c'];for(let s=0;s<3;s++)for(let k=0;k<4-s%2;k++){const x=RX-180,z=RZ-200-s*190,y=FY+55+k*110;box(170,105,170,std({color:cols[(s+k)%2],roughness:.55}),x,y,z);
   if(k===3-s%2)for(let i=0;i<4;i++)for(let j=0;j<4;j++){const b=new T.Mesh(new T.CylinderGeometry(6,6,22,8),std({color:'#4a240c',roughness:.3}));b.position.set(x-60+i*40,y+62,z-60+j*40);scene.add(b)}}}
@@ -635,8 +635,8 @@ function signTex(txt,bg,fg,w=512,h=128,font='bold 64px Arial'){return ctex(w,h,(
 function signAt(txt,bg,fg,w,h,x,y,z,ry=0,emis=false){const t=signTex(txt,bg,fg);const m=emis?new T.MeshBasicMaterial({map:t}):std({map:t,roughness:.6});return plane(w,h,m,x,y,z,0,ry)}
 // paredes externas do bar (casca) + teto
 {const mx=std({map:rep(paintT,1,1),color:'#f0d892',roughness:.9}),T0=60;
-  gbox(-RX-T0,-RX-4,FY,CY+T0,-RZ-T0,RZ+T0,mx);gbox(RX+4,RX+T0,FY,CY+T0,-RZ-T0,RZ+T0,mx);gbox(-RX-T0,RX+T0,FY,CY+T0,-RZ-T0,-RZ-4,mx);
-  gbox(-RX-T0,DX0-4,FY,CY+T0,RZ+4,RZ+T0,mx);gbox(DX1+4,RX+T0,FY,CY+T0,RZ+4,RZ+T0,mx);gbox(DX0-4,DX1+4,DTOP+4,CY+T0,RZ+4,RZ+T0,mx,false);
+  gbox(-RX-T0,-RX-4,FY,CY+T0,-RZ-T0,RZ+T0,mx);gbox(RX+4,RX+T0,FY,CY+T0,-RZ-T0,RZ+T0,mx);gbox(-RX-4,RX+4,FY,CY+T0,-RZ-T0,-RZ-4,mx);
+  gbox(-RX-4,DX0-4,FY,CY+T0,RZ+4,RZ+T0,mx);gbox(DX1+4,RX+4,FY,CY+T0,RZ+4,RZ+T0,mx);gbox(DX0-4,DX1+4,DTOP+4,CY+T0,RZ+4,RZ+T0,mx,false);
   box(2*RX+2*T0,40,2*RZ+2*T0,mU('#6d5a4a'),0,CY+T0+20,0);
   gbox(-RX-T0,DX0-4,FY,FY+420,RZ+T0,RZ+T0+8,faceMats(tileT,DX0+RX+T0,420,8,236,.3),false);gbox(DX1+4,RX+T0,FY,FY+420,RZ+T0,RZ+T0+8,faceMats(tileT,RX+T0-DX1,420,8,236,.3),false);
   signAt('BAR DO ZÉ · SINUCA','#b0151b','#fff8e0',1800,300,-700,DTOP+60,RZ+T0+10,0,true);
@@ -646,19 +646,19 @@ const asphT=ctex(256,256,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);noi
 const roadT=ctex(512,128,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);noise(g,w,h,.12,5000);g.fillStyle='#e8c23a';for(let x=0;x<w;x+=128)g.fillRect(x+20,h/2-4,70,8)});
 const walkT=ctex(256,256,(g,w,h)=>{g.fillStyle='#9a958b';g.fillRect(0,0,w,h);g.strokeStyle='rgba(60,55,50,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}noise(g,w,h,.08,3000)});
 const grassT=ctex(256,256,(g,w,h)=>{g.fillStyle='#355f2a';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`hsl(${95+Math.random()*25},${35+Math.random()*20}%,${20+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,3)}});
-flat(CITY.x0-2000,CITY.x1+2000,Z0,CITY.z1+2000,FY-3,std({map:rep(asphT,16,16),roughness:1}));
-const road=(x0,x1,z0,z1,alongX)=>{const L=alongX?x1-x0:z1-z0,tx=rep(roadT,L/2400,1);if(!alongX){tx.rotation=Math.PI/2;tx.center.set(.5,.5);tx.repeat.set(1,L/2400)}flat(x0,x1,z0,z1,FY-1,std({map:tx,roughness:.95}))};
+flat(CITY.x0-2000,CITY.x1+2000,Z0,CITY.z1+2000,FY-10,std({map:rep(asphT,16,16),roughness:1}));
+const road=(x0,x1,z0,z1,alongX)=>{const L=alongX?x1-x0:z1-z0,tx=rep(roadT,L/2400,1);if(!alongX){tx.rotation=Math.PI/2;tx.center.set(.5,.5);tx.repeat.set(1,L/2400)}flat(x0,x1,z0,z1,FY-3,std({map:tx,roughness:.95}))};
 const walkway=(x0,x1,z0,z1)=>gbox(x0,x1,FY-3,FY+14,z0,z1,faceMats(walkT,Math.abs(x1-x0),17,Math.abs(z1-z0),600,.9),false);
-const lawn=(x0,x1,z0,z1)=>flat(x0,x1,z0,z1,FY+16,std({map:rep(grassT,Math.abs(x1-x0)/900,Math.abs(z1-z0)/900),roughness:1}));
+const lawn=(x0,x1,z0,z1)=>flat(x0,x1,z0,z1,FY+22,std({map:rep(grassT,Math.abs(x1-x0)/900,Math.abs(z1-z0)/900),roughness:1}));
 // rua Barão do Rio Branco (em frente ao bar)
-walkway(CITY.x0,CITY.x1,Z0,Z0+500);road(CITY.x0,CITY.x1,Z0+500,Z0+2100,true);walkway(CITY.x0,CITY.x1,Z0+2100,Z0+2600);
+walkway(CITY.x0,CITY.x1,Z0+66,Z0+500);walkway(DX0-2,DX1+2,Z0+2,Z0+66);road(CITY.x0,CITY.x1,Z0+500,Z0+2100,true);walkway(CITY.x0,CITY.x1,Z0+2100,Z0+2600);
 // Av. Maripá (com canteiro central)
 walkway(CITY.x0,CITY.x1,Z0+10600,Z0+11100);road(CITY.x0,CITY.x1,Z0+11100,Z0+12500,true);
 walkway(CITY.x0,CITY.x1,Z0+12500,Z0+13100);lawn(CITY.x0,CITY.x1,Z0+12560,Z0+13040);road(CITY.x0,CITY.x1,Z0+13100,Z0+14500,true);walkway(CITY.x0,CITY.x1,Z0+14500,Z0+15000);
 // ruas transversais
 for(const cx of[-4800]){road(cx-500,cx+500,Z0+2600,Z0+10600,false);walkway(cx-800,cx-500,Z0+2600,Z0+10600);walkway(cx+500,cx+800,Z0+2600,Z0+10600)}
 // placas de rua
-function streetSign(txt,x,z,ry){gbox(x-6,x+6,FY,FY+760,z-6,z+6,std({color:'#555',metalness:.6,roughness:.4}),false);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z+8,ry);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z-8,ry+Math.PI)}
+function streetSign(txt,x,z,ry){gbox(x-6,x+6,FY,FY+760,z-6,z+6,std({color:'#555',metalness:.6,roughness:.4}),false);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z+12,ry);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z-12,ry+Math.PI)}
 streetSign('Av. Min. Cirne Lima',-4100,Z0+2450,0);streetSign('Av. Maripá',-3900,Z0+10750,0);streetSign('Av. Maripá',5700,Z0+14850,Math.PI);
 // prédios com janelas (mapa + emissão)
 function winTex(base,lit){const mk=(em)=>ctex(128,128,(g,w,h)=>{g.fillStyle=em?'#000':base;g.fillRect(0,0,w,h);if(!em)noise(g,w,h,.06,800);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const on=Math.random()<lit;g.fillStyle=em?(on?'#ffd88a':'#000'):(on?'#f6d68a':'#1d2230');g.fillRect(16+i*64,22+j*64,34,40)}});return[mk(false),mk(true)]}
@@ -692,8 +692,8 @@ const tm=(t,w,h,u,r=.4)=>std({map:rep(t,Math.max(1,w/u),Math.max(1,h/u)),roughne
 function tbox(x0,x1,y0,y1,z0,z1,t,u,col=false,r=.4){const w=Math.abs(x1-x0),h=Math.abs(y1-y0),d=Math.abs(z1-z0);return gbox(x0,x1,y0,y1,z0,z1,faceMats(t,w,h,d,u,r),col)}
 lawn(-4000,5800,Z0+3150,Z0+10600);
 // calçada de bloquinho vermelho e meio-fio amarelo
-flat(-4000,15400,Z0+2100,Z0+2600,FY+16,tm(paverT,15400+4000,500,500,.9));gbox(-4000,15400,FY,FY+40,Z0+2090,Z0+2130,mU('#e8c21c'),false);
-flat(-4000,5800,Z0+2600,Z0+3150,FY+17,tm(paverT,9800,550,500,.9));
+flat(-4000,15400,Z0+2100,Z0+2600,FY+22,tm(paverT,15400+4000,500,500,.9));gbox(-4000,15400,FY,FY+40,Z0+2090,Z0+2130,mU('#e8c21c'),false);
+flat(-4000,5800,Z0+2600,Z0+3150,FY+22,tm(paverT,9800,550,500,.9));
 // grade na frente (com vãos nas escadarias)
 {const mF=std({color:'#3a3f45',metalness:.6,roughness:.4});for(const[a0,a1]of[[-4000,EX-3600],[EX+3600,5800]]){box(a1-a0,12,12,mF,(a0+a1)/2,FY+800,Z0+2640);box(a1-a0,12,12,mF,(a0+a1)/2,FY+120,Z0+2640);
   for(let x=a0;x<=a1;x+=160)box(8,800,8,mF,x,FY+410,Z0+2640);solid(a0,a1,Z0+2620,Z0+2660)}}
@@ -702,7 +702,7 @@ flat(-4000,5800,Z0+2600,Z0+3150,FY+17,tm(paverT,9800,550,500,.9));
   const ads=[['VESTIBULAR','#1f3f7a','#ffffff'],['EAD','#2b2d70','#f2c230'],['PÓS-GRADUAÇÃO','#6a1f6e','#ffffff'],['BOLSAS','#e3b21c','#2b2d30']];
   ads.forEach((a,i)=>{const x=k0+150+i*(k1-k0-300)/3.6+260;signAt(a[0],a[1],a[2],600,880,x,FY+560,kz-205,Math.PI,true)});box(k1-k0,900,20,mU('#f2f2ee'),(k0+k1)/2,FY+560,kz-180);solid(k0,k1,kz-220,kz-160)}
 // canteiro central de pastilha azul com palmeiras
-tbox(EX-1500,EX+1500,FY,FY+230,Z0+3150,Z0+3900,tileBlue,300,true);flat(EX-1460,EX+1460,Z0+3190,Z0+3860,FY+232,mU('#2d4a22'));
+tbox(EX-1500,EX+1500,FY,FY+230,Z0+3150,Z0+3900,tileBlue,300,true);flat(EX-1460,EX+1460,Z0+3190,Z0+3860,FY+240,mU('#2d4a22'));
 function palm(x,z,h=1000){const tr=new T.Mesh(new T.CylinderGeometry(26,40,h,8),mU('#7a6248'));tr.position.set(x,FY+230+h/2,z);scene.add(tr);
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,lf=new T.Mesh(new T.BoxGeometry(520,6,90),std({color:i%2?'#3d7a2c':'#2f6a25',roughness:.8}));lf.position.set(x+Math.cos(a)*230,FY+230+h-40,z+Math.sin(a)*230);lf.rotation.set(0,-a,-.45);scene.add(lf)}}
 palm(EX-1050,Z0+3300,950);palm(EX+950,Z0+3280,820);palm(EX-300,Z0+3250,560);palm(EX+380,Z0+3330,640);
@@ -711,30 +711,30 @@ for(let i=0;i<7;i++){const s=new T.Mesh(new T.IcosahedronGeometry(110+i%3*30,0),
 {const A=3800,TOP=2500,OUT=1800,BOT=260,vs=new T.Shape();vs.moveTo(-A,TOP);vs.lineTo(A,TOP);vs.lineTo(A,OUT);vs.lineTo(140,BOT);vs.lineTo(-140,BOT);vs.lineTo(-A,OUT);vs.closePath();
   const vm=new T.Mesh(new T.ExtrudeGeometry(vs,{depth:170,bevelEnabled:false}),std({color:'#e7e7e3',roughness:.55}));vm.position.set(EX,FY,Z0+3480);vm.castShadow=true;scene.add(vm);
   for(const s of[-1,1]){signAt('CENTRO UNIVERSITÁRIO','#e7e7e3','#8f908c',3100,300,EX+s*2050,FY+2230,Z0+3476,Math.PI);
-    const p=new T.Mesh(new T.PlaneGeometry(720,820),new T.MeshBasicMaterial({map:signTex('FAG','#fbfbf8','#1f7a3a',256,256,'bold 110px Arial')}));p.position.set(EX+s*1150,FY+1750,Z0+3474);p.rotation.y=Math.PI;scene.add(p)}}
+    const p=new T.Mesh(new T.PlaneGeometry(720,820),new T.MeshBasicMaterial({map:signTex('FAG','#fbfbf8','#1f7a3a',256,256,'bold 110px Arial')}));p.position.set(EX+s*1150,FY+1750,Z0+3466);p.rotation.y=Math.PI;scene.add(p)}}
 // escadarias laterais com corrimão laranja e terraço
 {const mS=std({color:'#a9a59c',roughness:.8}),mO=std({color:'#d46a3a',roughness:.5,metalness:.2});
-  for(const s of[-1,1]){const xa=EX+s*1600,xb=EX+s*3500,x0=Math.min(xa,xb),x1=Math.max(xa,xb);for(let i=0;i<5;i++)gbox(x0,x1,FY,FY+40*(i+1),Z0+3150+i*100,Z0+3650,mS,false);
+  for(const s of[-1,1]){const xa=EX+s*1600,xb=EX+s*3500,x0=Math.min(xa,xb),x1=Math.max(xa,xb);for(let i=0;i<5;i++)gbox(x0+2,x1-2,FY,FY+40*(i+1),Z0+3150+i*100,Z0+3250+i*100-(i===4?2:0),mS,false);
     for(const rx of[x0+60,(x0+x1)/2,x1-60]){const len=Math.hypot(500,160),r=new T.Mesh(new T.CylinderGeometry(9,9,len,8),mO);r.position.set(rx,FY+120+330,Z0+3400);r.rotation.x=Math.PI/2-Math.atan2(160,500);scene.add(r);
       for(const[zz,yy]of[[Z0+3170,FY+20],[Z0+3640,FY+200]])box(14,330,14,mO,rx,yy+165,zz)}}
   tbox(EX-3500,EX+3500,FY,FY+TER,Z0+3650,FZ,walkT,600,false,.9);gbox(EX-3560,EX-3500,FY,FY+TER,Z0+3150,FZ,mS);gbox(EX+3500,EX+3560,FY,FY+TER,Z0+3150,FZ,mS)}
 // prédio principal: pastilha azul, faixa vermelha ondulada, bloco rosa no meio e entradas laterais
 {const y0=FY+TER,x0=EX-4700,x1=EX+4700,z1=Z0+7400,h=2300;tbox(x0,x1,y0,y0+h,FZ,z1,tileBlue,300,true);
   box(x1-x0,40,z1-FZ,mU('#7d8288'),EX,y0+h+20,(FZ+z1)/2);
-  tbox(x0,x1,y0+1250,y0+1950,FZ-40,FZ,corrRed,250);for(let x=x0+500;x<x1;x+=1200)box(30,700,50,mU('#f0eee8'),x,y0+1600,FZ-45);
-  tbox(EX-950,EX+950,y0,y0+h+300,FZ-60,FZ+400,corrRed,250);gbox(EX-950,EX+950,y0+h+200,y0+h+300,FZ-60,FZ+400,std({color:'#d8336c',roughness:.6}),false);
+  tbox(x0,x1,y0+1250,y0+1950,FZ-40,FZ,corrRed,250);for(let x=x0+500;x<x1;x+=1200)box(30,690,50,mU('#f0eee8'),x,y0+1600,FZ-45);
+  tbox(EX-950,EX+950,y0,y0+h+300,FZ-60,FZ+400,corrRed,250);gbox(EX-956,EX+956,y0+h+300,y0+h+360,FZ-66,FZ+406,std({color:'#d8336c',roughness:.6}),false);
   for(const s of[-1,1]){const cx=EX+s*2500;plane(1300,1000,std({color:'#9cc4dc',metalness:.3,roughness:.1,emissive:'#3a5a70',emissiveIntensity:.6}),cx,y0+520,FZ-42,0,Math.PI);
     for(let i=0;i<4;i++)box(20,1000,20,mU('#c9ced3'),cx-650+i*433,y0+520,FZ-48);tbox(cx-750,cx+750,y0+1050,y0+1250,FZ-260,FZ-40,corrRed,250);
     box(1800,30,700,mU('#f2f2ee'),cx,y0+1080,FZ-350)}
   for(const z of[Z0+8400,Z0+9900]){const hg=new T.Mesh(new T.CylinderGeometry(1500,1500,x1-x0,24,1,true,0,Math.PI),std({color:'#a8adb2',metalness:.5,roughness:.5,side:T.DoubleSide}));
-    hg.rotation.z=Math.PI/2;hg.position.set(EX,FY+600,z);scene.add(hg);gbox(x0,x1,FY,FY+600,z-1500,z+1500,mU('#d9d5cc'));}}
+    hg.rotation.z=Math.PI/2;hg.position.set(EX,FY+600,z);scene.add(hg)}gbox(x0+6,x1-6,FY,FY+600,Z0+7404,Z0+11400,mU('#d9d5cc'))}
 // estacionamento à direita
 {const p0=6000,p1=8800,q0=Z0+2700,q1=Z0+10400;
   const pk=ctex(256,256,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);noise(g,w,h,.1,4000);g.fillStyle='#f2f2ee';for(let y=0;y<h;y+=64)g.fillRect(0,y,70,5),g.fillRect(w-70,y,70,5)});
-  flat(p0,p1,q0,q1,FY+15,std({map:rep(pk,1,(q1-q0)/1400),roughness:.95}));for(const[a,b,c,d]of[[p0-30,p0,q0,q1],[p1,p1+30,q0,q1]])gbox(a,b,FY,FY+40,c,d,mU('#e8c21c'),false);
-  const cs=['#2b2b2b','#e9e9e9','#7a7f84','#c4161c','#1f4fc4'];let k=0;for(let z=q0+600;z<q1-500;z+=700){for(const[x,ry]of[[p0+500,Math.PI/2],[p1-500,-Math.PI/2]]){if((k*5)%7===2){k++;continue}
+  flat(p0,p1,q0,q1,FY+22,std({map:rep(pk,1,(q1-q0)/1400),roughness:.95}));for(const[a,b,c,d]of[[p0-30,p0,q0,q1],[p1,p1+30,q0,q1]])gbox(a,b,FY,FY+40,c,d,mU('#e8c21c'),false);
+  const cs=['#2b2b2b','#e9e9e9','#7a7f84','#c4161c','#1f4fc4'];let k=0;const spots=[];for(let z=q0+600;z<q1-500;z+=950)spots.push([p0+900,z,0]);for(let z=q0+1100;z<q1-1000;z+=2100)spots.push([p1-430,z,Math.PI/2]);for(const[x,z,ry]of spots){{if((k*5)%7===2){k++;continue}
     const g=new T.Group();g.position.set(x,FY,z);g.rotation.y=ry;scene.add(g);const c=cs[k++%cs.length];const b=new T.Mesh(new T.BoxGeometry(1700,320,720),std({color:c,metalness:.4,roughness:.35}));b.position.y=260;g.add(b);
-    const cab=new T.Mesh(new T.BoxGeometry(900,280,660),std({color:'#1d2a33',metalness:.2,roughness:.1}));cab.position.set(-80,560,0);g.add(cab);solid(x-380,x+380,z-300,z+300)}}
+    const cab=new T.Mesh(new T.BoxGeometry(900,280,660),std({color:'#1d2a33',metalness:.2,roughness:.1}));cab.position.set(-80,560,0);g.add(cab);solid(x-860,x+860,z-370,z+370)}}
   signAt('ESTACIONAMENTO','#1f3f7a','#fff',1400,200,(p0+p1)/2,FY+900,q0-10,Math.PI,true);box(12,900,12,mU('#555'),(p0+p1)/2-600,FY+450,q0-14);box(12,900,12,mU('#555'),(p0+p1)/2+600,FY+450,q0-14)}
 // blocos de 3 andares (pilares de pastilha azul, faixas vermelhas, janelas com brise) e a área entre eles
 function bloco(x0,x1,z0,z1,fl=3){const fh=1100,h=fl*fh;gbox(x0,x1,FY,FY+h+120,z0,z1,mU('#eae6da'));box(x1-x0+80,80,z1-z0+80,mU('#d8282e'),(x0+x1)/2,FY+h+120,(z0+z1)/2);
@@ -745,37 +745,37 @@ function bloco(x0,x1,z0,z1,fl=3){const fh=1100,h=fl*fh;gbox(x0,x1,FY,FY+h+120,z0
       else{tbox(x0,x1,yb,yb+330,c-40,c,tileRed,300);plane(L,700,std({map:rep(winBay,L/1100,1),roughness:.6}),mid,yb+330+350,c-42,0,Math.PI)}}
     for(let m=m0+300;m<m0+L;m+=1600){if(ax==='x')tbox(c,c+s*80,FY,FY+h+120,m-130,m+130,tileBlue,300);else tbox(m-130,m+130,FY,FY+h+120,c-80,c,tileBlue,300)}}}
 bloco(9400,11800,Z0+3700,Z0+10200);bloco(13200,15300,Z0+3700,Z0+10200);
-lawn(8800,15400,Z0+2600,Z0+10600);flat(12200,12800,Z0+2600,Z0+10200,FY+18,tm(walkT,600,7600,600,.9));
+lawn(8800,15400,Z0+2600,Z0+10600);flat(12200,12800,Z0+2600,Z0+10200,FY+30,tm(walkT,600,7600,600,.9));
 function globeLamp(x,z){box(18,1200,18,mU('#2b2d30'),x,FY+600,z);box(220,12,12,mU('#2b2d30'),x,FY+1150,z);for(const s of[-1,1]){const g=new T.Mesh(new T.SphereGeometry(70,14,10),new T.MeshBasicMaterial({color:'#fff6e0'}));g.position.set(x+s*110,FY+1230,z);scene.add(g)}}
 for(const z of[Z0+3600,Z0+5600,Z0+7600,Z0+9600])globeLamp(12050,z);globeLamp(EX-2500,Z0+2900);globeLamp(EX+2500,Z0+2900);
 
 // Praça Willy Barth + Catedral Cristo Rei (estilizada), ao lado do lago
 const CX=-12200;
 {const cz=Z0+19800,mc=std({color:'#e9e4da',roughness:.7});
-  flat(CX-3400,CX+3400,cz-3400,cz+3400,FY+18,std({map:rep(walkT,11,11),roughness:.9}));
+  flat(CX-3400,CX+3400,cz-3400,cz+3400,FY+30,std({map:rep(walkT,11,11),roughness:.9}));
   const base=new T.Mesh(new T.CylinderGeometry(2300,2400,1300,8),mc);base.position.set(CX,FY+650,cz);scene.add(base);solid(CX-2300,CX+2300,cz-2300,cz+2300);
   const coneG=new T.ConeGeometry(2300,7600,8,1,true);const cone=new T.Mesh(coneG,std({color:'#d9d3c7',roughness:.6,side:T.DoubleSide}));cone.position.set(CX,FY+1300+3800,cz);scene.add(cone);
   const vit=ctex(64,256,(g,w,h)=>{const cs=['#d23a3a','#2f6fc4','#f2c230','#1f8a4c','#7a3fb0'];for(let y=0;y<h;y+=16){g.fillStyle=cs[(y/16)%cs.length];g.fillRect(0,y,w,16)}g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,2)});
   const sl=Math.atan(2300/7600);for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,st_=new T.Mesh(new T.PlaneGeometry(240,5600),new T.MeshBasicMaterial({map:vit,side:T.DoubleSide}));
     const r=1150+25;st_.position.set(CX+Math.cos(a)*r,FY+1300+3800,cz+Math.sin(a)*r);st_.lookAt(st_.position.x+Math.cos(a)*Math.cos(sl),st_.position.y+Math.sin(sl),st_.position.z+Math.sin(a)*Math.cos(sl));scene.add(st_)}
   const cm=std({color:'#d9c27a',metalness:.6,roughness:.3});box(40,900,40,cm,CX,FY+1300+7600+300,cz);box(420,40,40,cm,CX,FY+1300+7600+500,cz);
-  box(1400,700,30,mU('#cfc9bd'),CX,FY+350,cz-2330);plane(900,560,new T.MeshBasicMaterial({color:'#f6d68a'}),CX,FY+330,cz-2348,0,Math.PI);
+  box(1400,700,30,mU('#cfc9bd'),CX,FY+350,cz-2330);plane(900,560,new T.MeshBasicMaterial({color:'#f6d68a'}),CX,FY+330,cz-2356,0,Math.PI);
   signAt('CATEDRAL CRISTO REI','#e9e4da','#4a3a28',2200,220,CX,FY+1180,cz-2420,Math.PI);
   signAt('PRAÇA WILLY BARTH','#2f5a2a','#fff',1500,220,CX,FY+300,cz-3300,Math.PI);
   for(const[x,z]of[[CX-2900,cz-1500],[CX+2900,cz-1500],[CX-2900,cz+1500],[CX+2900,cz+1500]]){gbox(x-300,x+300,FY,FY+110,z-90,z+90,std({map:woodBT,roughness:.6}),false);box(600,140,20,std({map:woodBT}),x,FY+190,z+90)}}
 // Lago Municipal com ilha, pista de caminhada, quiosques, pedalinhos e letreiro
 lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
-{const ring=new T.Mesh(new T.RingGeometry(1,1.12,96),std({color:'#b4865a',roughness:1,side:T.DoubleSide}));ring.scale.set(LK.rx+300,LK.rz+300,1);ring.rotation.x=-Math.PI/2;ring.position.set(LK.x,FY+22,LK.z);scene.add(ring);
+{const ring=new T.Mesh(new T.RingGeometry(1,1.12,96),std({color:'#b4865a',roughness:1,side:T.DoubleSide}));ring.scale.set(LK.rx+300,LK.rz+300,1);ring.rotation.x=-Math.PI/2;ring.position.set(LK.x,FY+38,LK.z);scene.add(ring);
   const wt=ctex(256,256,(g,w,h)=>{g.fillStyle='#173a4e';g.fillRect(0,0,w,h);for(let i=0;i<220;i++){g.strokeStyle=`rgba(140,190,220,${Math.random()*.25})`;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+20+Math.random()*30,y);g.stroke()}});
-  const water=new T.Mesh(new T.CircleGeometry(1,96),std({map:rep(wt,30,18),roughness:.15,metalness:.3,color:'#9fc3d8'}));water.scale.set(LK.rx,LK.rz,1);water.rotation.x=-Math.PI/2;water.position.set(LK.x,FY+19,LK.z);scene.add(water);
-  const isl=new T.Mesh(new T.CircleGeometry(1500,40),std({map:rep(grassT,3,3),roughness:1}));isl.rotation.x=-Math.PI/2;isl.position.set(LK.x,FY+24,LK.z);scene.add(isl);
+  const water=new T.Mesh(new T.CircleGeometry(1,96),std({map:rep(wt,30,18),roughness:.15,metalness:.3,color:'#9fc3d8'}));water.scale.set(LK.rx,LK.rz,1);water.rotation.x=-Math.PI/2;water.position.set(LK.x,FY+30,LK.z);scene.add(water);
+  const isl=new T.Mesh(new T.CircleGeometry(1500,40),std({map:rep(grassT,3,3),roughness:1}));isl.rotation.x=-Math.PI/2;isl.position.set(LK.x,FY+46,LK.z);scene.add(isl);
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2,x=LK.x+Math.cos(a)*(LK.rx+1500),z=LK.z+Math.sin(a)*(LK.rz+1500);
     const k=new T.Mesh(new T.CylinderGeometry(500,500,40,10),mU('#c9a46a'));k.position.set(x,FY+30,z);scene.add(k);for(const[dx,dz]of[[-380,-380],[380,-380],[-380,380],[380,380]])box(30,600,30,std({map:woodBT}),x+dx,FY+320,z+dz);
     const rf=new T.Mesh(new T.ConeGeometry(720,420,10),mU('#8a4a2a'));rf.position.set(x,FY+830,z);scene.add(rf);solid(x-520,x+520,z-520,z+520)}
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.4,x=LK.x+Math.cos(a)*LK.rx*.6,z=LK.z+Math.sin(a)*LK.rz*.6,g=new T.Group();g.position.set(x,FY+10,z);g.rotation.y=-a;scene.add(g);
     const hull=new T.Mesh(new T.BoxGeometry(420,120,260),mU(['#f4f4f0','#f2c230','#e86a1c'][i%3]));hull.position.y=60;g.add(hull);
     const neck=new T.Mesh(new T.CylinderGeometry(30,40,260,10),mU('#f4f4f0'));neck.position.set(200,200,0);neck.rotation.z=-.3;g.add(neck);const hd=new T.Mesh(new T.SphereGeometry(55,12,10),mU('#f4f4f0'));hd.position.set(250,330,0);g.add(hd)}
-  const lt=['T','O','L','E','D','O'],lz=LK.z-LK.rz-2200;lt.forEach((c,i)=>{signAt(c,'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz-3,Math.PI,false);signAt(lt[lt.length-1-i],'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz+3,0,false);gbox(-1500+i*520,-1100+i*520,FY,FY+20,lz,lz+120,mU('#cfc9bd'),false)});
+  const lt=['T','O','L','E','D','O'],lz=LK.z-LK.rz-2200;lt.forEach((c,i)=>{signAt(c,'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz-3,Math.PI,false);signAt(lt[lt.length-1-i],'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz+3,0,false);gbox(-1500+i*520,-1100+i*520,FY,FY+45,lz+8,lz+120,mU('#cfc9bd'),false)});
   signAt('LAGO MUNICIPAL DE TOLEDO','#2f5a2a','#fff',2400,240,3200,FY+300,lz,Math.PI);
   building(-3200,-1200,LK.z+LK.rz+2200,LK.z+LK.rz+3800,1300,1,['AQUÁRIO MUNICIPAL','#1d6fc4','#fff'],-1)}
 // silos de cooperativa (capital do agronegócio)
@@ -800,7 +800,7 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
     bulb=new T.InstancedMesh(new T.SphereGeometry(55,10,8),new T.MeshBasicMaterial({color:'#ffd28a'}),n),
     poolT=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,200,120,.55)');r.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),
     pool=new T.InstancedMesh(new T.PlaneGeometry(1800,1800),new T.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),n),M=new T.Matrix4(),Q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),S=new T.Vector3(1,1,1);
-  pos.forEach(([x,z],i)=>{M.makeTranslation(x,FY+750,z);pole.setMatrixAt(i,M);M.makeTranslation(x,FY+1500,z);bulb.setMatrixAt(i,M);M.compose(new T.Vector3(x,FY+22,z),Q,S);pool.setMatrixAt(i,M)});
+  pos.forEach(([x,z],i)=>{M.makeTranslation(x,FY+750,z);pole.setMatrixAt(i,M);M.makeTranslation(x,FY+1500,z);bulb.setMatrixAt(i,M);M.compose(new T.Vector3(x,FY+44,z),Q,S);pool.setMatrixAt(i,M)});
   pool.renderOrder=1;scene.add(pole,bulb,pool);
   for(const[x,z]of[[900,Z0+3000],[12500,Z0+6000],[0,LK.z-LK.rz-1500],[-9600,Z0+2400]]){const p=new T.PointLight('#ffcf8a',.9,6500);p.position.set(x,FY+1500,z);scene.add(p)}}
 // carros estacionados
@@ -1038,7 +1038,7 @@ function walkStep(dt){
   cam.position.copy(eye);cam.up.set(0,1,0);cam.lookAt(eye.clone().add(d));camPos.copy(eye);camLook.copy(eye).addScaledVector(d,200);
   const now=performance.now();if(net&&now-lastWalkSent>110){lastWalkSent=now;const v=[Math.round(wpos.x),Math.round(wpos.z),Math.round(wyaw*100)/100,wMoving?1:0],k=v.join();if(k!==walkKey){walkKey=k;net.presence({walk:v}).catch(()=>{})}}
 }
-if(/[?&]debug\b/.test(location.search))window.__shout=d=>npcShout(d);window.__npc=()=>({t:npcShoutT,now:performance.now()/1000,b:NPCS.map(n=>[n.bub.visible,n.until,n.bub.position.y,n.bub.scale.x]),arm:NPCS.map(n=>n.av.userData.arms[0].rotation.x)});if(/[?&]debug\b/.test(location.search))window.__cam=(x,y,z,yw,pt)=>{if(!freeCam)toggleFree();fpos.set(x,y,z);fyaw=yw;fpit=pt};
+if(/[?&]debug\b/.test(location.search))window.__shout=d=>npcShout(d);window.__scene=scene;window.__npc=()=>({t:npcShoutT,now:performance.now()/1000,b:NPCS.map(n=>[n.bub.visible,n.until,n.bub.position.y,n.bub.scale.x]),arm:NPCS.map(n=>n.av.userData.arms[0].rotation.x)});if(/[?&]debug\b/.test(location.search))window.__cam=(x,y,z,yw,pt)=>{if(!freeCam)toggleFree();fpos.set(x,y,z);fyaw=yw;fpit=pt};
 /* laço principal */
 let last=performance.now(),firstCam=true;
 function frame(t){
