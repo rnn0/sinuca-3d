@@ -15,7 +15,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Câmera:** arraste com o botão direito; roda do mouse aproxima; **C** recentraliza.
 - **Tacar:** segure **Ctrl**, puxe o mouse para trás para dar força e solte o Ctrl. Esc cancela.
 - **Pancada:** acima de 100% (faixa vermelha, até 135%) a tacada sai bem mais forte, com estalo alto, mesa tremendo, a branca dando um pulinho e o taco subindo depois da batida. Com pouco giz, a pancada pode falhar o taco.
-- **Crítico:** toda pancada tem 25% de chance de sair crítica, com o dobro de força e velocidade (aviso CRÍTICO! na tela, estrondo e branca pulando mais alto).
+- **Crítico aleatório:** toda pancada tem 25% de chance de sair crítica, com **3x** a força e a velocidade (aviso CRÍTICO! 3x, estrondo e branca pulando alto).
+- **Crítico forçado:** aperte **X** (ou o botão Forçar crítico) para armar; a próxima pancada sai crítica com certeza, com **2,1x** a força. Depois de usado, desarma.
 - **Efeito:** clique na bolinha branca do painel.
 - **Giz:** clique no giz azul da mesa ou aperte **G**.
 - **Bola na mão:** arraste a branca.
