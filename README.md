@@ -23,6 +23,12 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **GRAXA VÉIA (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Aperte **T** até achar o taco preto e dourado. Toda bola que encostar na branca fica escorregadia e anda o **dobro**, e os gêmeos gritam a cada batida. Vale só uma tacada; depois volta para o seu taco.
 - **Cajado Estelar:** varinha rosa e branca com estrela dourada. Aperte **Y** para escolher o poder: **Cartas mágicas** (cada tacada sorteia uma carta: Vento = a branca faz curva sozinha; Gelo = a bola atingida para seco; Espelho = a tacada sai duas vezes, a branca ganha um segundo empurrão; Sono = uma bola do adversário fica parada como pedra nessa jogada), **Selar** (a primeira bola que a branca tocar vira fantasma e nada bate nela nessa jogada) ou **Estrela guia** (mostra em dourado o caminho da branca até a segunda batida).
 - **Cajado de Mago:** cajado de madeira com orbe. **Y** escolhe: **Bola de fogo** (a branca pega fogo e atravessa a primeira bola sem perder velocidade, empurrando ela) ou **Raio em cadeia** (cada bola que a branca acerta dá um choque na bola mais próxima, que leva um tranco).
+- **Martelo do Trovão:** bate de cima como a marreta (sem pulo). Quando a branca para, cai um raio nela e empurra todas as bolas em volta para fora.
+- **Lança de Gelo:** a branca deixa um rastro de gelo azul; qualquer bola que cruzar o rastro desliza sem atrito até bater em algo (no máximo 2 vezes por bola).
+- **Cajado do Tempo:** depois de tacar, aperte **Z** (ou o botão Voltar no tempo) enquanto as bolas rolam: tudo rebobina e você mira de novo. A tacada seguinte não pode voltar.
+- **Taco Portal:** com o mouse sobre a mesa, aperte **P** para colocar o portal laranja e de novo para o azul (um terceiro P recomeça). Bola que entra num portal sai pelo outro com a mesma velocidade.
+- **Varinha da Gravidade:** clique numa caçapa para escolher (anel roxo). Por 2 segundos depois da tacada, todas as bolas perto são puxadas para ela.
+- **Taco Clone:** a branca sai junto com 2 clones translúcidos em leque. Os clones empurram a primeira bola que tocarem e somem; só a branca do meio conta para as regras.
 - **Efeito:** clique na bolinha branca do painel.
 - **Giz:** clique no giz azul da mesa ou aperte **G**.
 - **Bola na mão:** arraste a branca.
