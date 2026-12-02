@@ -25,6 +25,17 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **V** alterna para a visão de cima.
 - **F** liga a câmera livre: WASD anda, mouse olha (clique para travar o mouse), E/Q sobe/desce, Shift corre, roda muda a velocidade. Dá para sair pela porta até a calçada.
 - **H** esconde a interface (bom para prints).
+- **R** (para quem está assistindo numa mesa online): anda com o próprio personagem, em primeira pessoa, com colisão. Os outros veem o seu avatar caminhando. Dá para sair pela porta e explorar a cidade.
+
+## A cidade lá fora (inspirada em Toledo-PR)
+
+Saindo pela porta do Bar do Zé:
+- Rua Barão do Rio Branco, com padaria, farmácia, mercado e lanchonete vizinhos do bar e carros estacionados
+- Praça Willy Barth com a Catedral Cristo Rei (versão estilizada, com vitrais)
+- Teatro Municipal de vidro e concreto, agropecuária, supermercado e prédios
+- Av. Maripá com canteiro central e ipês
+- Lago Municipal com ilha, pista de caminhada, quiosques, pedalinhos, aquário e letreiro TOLEDO
+- Silos de cooperativa (capital do agronegócio)
 
 ## Online
 
