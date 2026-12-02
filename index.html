@@ -115,11 +115,11 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
   <div class="ctl">
     <div class="grp"><canvas id="spin" width="128" height="128" aria-label="Efeito na branca"></canvas><span class="lbl">Efeito<br>toque duplo zera</span></div>
     <div class="grp"><button class="g" id="al" aria-label="Girar mira à esquerda">◀</button><button class="g" id="ar" aria-label="Girar mira à direita">▶</button></div>
-    <div class="grp touch"><button id="go">Segure para tacar</button></div>
+    <div class="grp touch"><button id="go">Segure para tacar</button><button id="gf">Disparar</button></div>
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
     <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
-    <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; segure <kbd>Ctrl</kbd> para carregar a mola (não precisa mexer o mouse) e solte para disparar; segurar na carga máxima dá 1,25x de força. Não gasta giz, mas o efeito na branca é mais fraco.</div>
+    <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
   <details class="rules"><summary>Regras da bola 8</summary><ul>
     <li>Na abertura, a branca é posicionada atrás da linha de cabeceira. A 8 que cair na abertura volta para a marca.</li>
@@ -186,7 +186,7 @@ let anim=null,pending=null,fx=[];
 let aim=0,pull=0,drag=null,pullStart=null,spin={x:0,y:0},charge=null,look=0;
 let standing=false,myCor=-1,autoSeat=true,myLook={b:0,h:0,hc:0,s:1};
 try{const v=JSON.parse(localStorage.getItem('sinuca-look')||'null');if(v)myLook={b:v.b|0,h:v.h|0,hc:v.hc|0,s:v.s|0}}catch(e){}
-let cueKind=0,gunHold=0,gunT0=0;try{cueKind=localStorage.getItem('sinuca-taco')==='1'?1:0}catch(e){}
+let cueKind=0,gunN=0,pumpT=0;const GMAX=15,gunMult=n=>.25*Math.pow(40,(n-1)/(GMAX-1));try{cueKind=localStorage.getItem('sinuca-taco')==='1'?1:0}catch(e){}
 let call=-1,manualCall=false,stroke=false,chalk=1,chalkAnim=null,toast='',toastUntil=0;
 function setToast(s){toast=s;toastUntil=Date.now()+2600;try{ui()}catch(e){}setTimeout(()=>{try{ui()}catch(e){}},2700)}
 let mode='local',net=null,room=null,mySeat=null,myPeer=null,seatReady=false;
@@ -214,10 +214,10 @@ function step(B,dt,log){
       let p=PK[0],pi=0,bd=1e9;PK.forEach((q,i)=>{const dd=(q[0]-b.x)**2+(q[1]-b.y)**2;if(dd<bd){bd=dd;p=q;pi=i}});log.where[b.n]=pi;snd('pocket',0,b.x,b.y);fx.push({n:b.n,x:b.x,y:b.y,px:p[0],py:p[1],t:0})}}
 }
 const moving=B=>B.some(b=>!b.in&&(b.vx||b.vy));
-function startShot(B,a,p,sx,sy,local,call=-1,mc=0,crit=0,kind=0){
-  const v=(60+p*(VMAX-60))*(crit||1),c=B[0];snd(kind?'gun':mc?'miscue':'cue',crit?p+.6:p,c.x,c.y);if(crit){snd('crit',crit,c.x,c.y);showCrit(crit)}c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;
+function startShot(B,a,p,sx,sy,local,call=-1,mc=0,crit=0,kind=0,gm=1){
+  const v=(60+p*(VMAX-60))*(crit||1)*gm,c=B[0];snd(kind?'gun':mc?'miscue':'cue',crit?p+.6:p,c.x,c.y);if(crit){snd('crit',crit,c.x,c.y);showCrit(crit)}c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;
   anim={B,local,acc:0,el:0,hop:crit?(crit>=3?2.2:crit>=2?1.7:1.3):p>1.06&&!mc?Math.min(1,(p-1.06)/.29):0,landed:false,log:{first:null,pocketed:[],scratch:false,rail:false,railed:false,dx:Math.cos(a),dy:Math.sin(a),sx,sy,call,where:{}}};
-  anim.p=p;anim.crit=crit;strokeFx={t:0,a,p:crit?PMAX:p,x:c.x,y:c.y,mc,k:kind,puff:false};trailNew=true;if(p>1)shake=.35*Math.min(1,(p-.95)/.4);if(crit)shake=crit>=3?1.1:.75;
+  anim.p=p;anim.crit=crit;if(gm>1)anim.hop=Math.max(anim.hop,Math.min(3,.6+gm*.25));strokeFx={t:0,a,p:crit?PMAX:p,x:c.x,y:c.y,mc,k:kind,puff:false,gm};trailNew=true;if(p>1)shake=.35*Math.min(1,(p-.95)/.4);if(crit)shake=crit>=3?1.1:.75;if(gm>1)shake=Math.max(shake,Math.min(1.2,gm*.12));
 }
 let strokeFx=null,shake=0,trailNew=false,forceCrit=false;
 function showCrit(m){const e=document.getElementById('crit');if(!e)return;e.firstChild.textContent=m>=3?'CRÍTICO! 3x':m<2?'CARGA MÁXIMA!':'CRÍTICO FORÇADO';e.querySelector('small').textContent=m>=3?'triplo de força':m<2?'mola no talo · 1,25x de força':'2,1x de força';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1700)}
@@ -272,7 +272,7 @@ function readState(d){
 function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
-  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1||(+d.crit===1.25&&d.k===1))?+d.crit:0,d.k===1?1:0);if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
+  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k===1?1:0,d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1);if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
 function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
   const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
@@ -426,16 +426,15 @@ function shoot(p){
   if(!canAct()||p<.02)return;const B=clone(st.B);
   const cl=on8()?(call>=0?call:autoCall(B)):-1;
   let a=aim,sxx=spin.x,syy=-spin.y,mc=0;const off=Math.min(1,Math.hypot(spin.x,spin.y));
-  const gk=cueKind===1;
+  const gk=cueKind===1;let gm=1;if(gk){if(!gunN)return;const m=gunMult(gunN);p=Math.min(PMAX,m*PMAX);gm=Math.max(1,m)}
   const risk=gk?0:Math.min(.9,(off<.25?0:(off-.25)*Math.pow(1-chalk,1.3)*1.8)+Math.max(0,p-1)*.5*Math.pow(1-chalk,1.5));
   if(Math.random()<risk){mc=1;p*=.25+Math.random()*.35;a+=(Math.random()-.5)*.12+(spin.x<0?-.04:.04);sxx=0;syy=0;setToast('Falhou o taco! Faltou giz.')}
   else if(gk){sxx*=.6;syy*=.6;a+=(Math.random()-.5)*.005*p}
   else{const eff=.55+.45*chalk;sxx*=eff;syy*=eff}
   if(!gk)chalk=Math.max(0,chalk-(.2+.35*off));
   let crit=0;if(!mc&&p>1){if(forceCrit){crit=2.1;forceCrit=false}else if(Math.random()<.25)crit=3}
-  if(gk&&!crit&&p>=PMAX-.001&&gunHold>=.4)crit=1.25;gunHold=0;
-  if(mode==='online')send('shot',{seq:st.seq,start:pack(B),a,p,sx:sxx,sy:syy,c:cl,mc,crit,k:cueKind});
-  startShot(B,a,p,sxx,syy,true,cl,mc,crit,cueKind);pull=0;drag=null;charge=null;stroke=false;ui();
+  if(mode==='online')send('shot',{seq:st.seq,start:pack(B),a,p,sx:sxx,sy:syy,c:cl,mc,crit,k:cueKind,g:gk?gunN:0});
+  startShot(B,a,p,sxx,syy,true,cl,mc,crit,cueKind,gm);gunN=0;pull=0;drag=null;charge=null;stroke=false;ui();
 }
 function finish(){
   const a=anim;anim=null;
@@ -809,7 +808,7 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
     pool=new T.InstancedMesh(new T.PlaneGeometry(1800,1800),new T.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),n),M=new T.Matrix4(),Q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),S=new T.Vector3(1,1,1);
   pos.forEach(([x,z],i)=>{M.makeTranslation(x,FY+750,z);pole.setMatrixAt(i,M);M.makeTranslation(x,FY+1500,z);bulb.setMatrixAt(i,M);M.compose(new T.Vector3(x,FY+44,z),Q,S);pool.setMatrixAt(i,M)});
   pool.renderOrder=1;scene.add(pole,bulb,pool);
-  for(const[x,z]of[[900,Z0+3000],[12500,Z0+6000],[0,LK.z-LK.rz-1500],[-9600,Z0+2400]]){const p=new T.PointLight('#ffcf8a',.9,6500);p.position.set(x,FY+1500,z);scene.add(p)}}
+}
 // carros estacionados
 {const cs=['#c4161c','#1f4fc4','#e9e9e9','#2b2b2b','#e3b21c','#7a7f84'];let k=0;
   for(const[z,dir]of[[Z0+780,1],[Z0+1820,-1],[Z0+11400,1],[Z0+14200,-1]])for(let x=CITY.x0+1800;x<CITY.x1-1500;x+=2900){if(Math.abs(x-(DX0+DX1)/2)<1400||((k*7)%5===0)){k++;continue}
@@ -823,7 +822,7 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
 {const sk=ctex(1024,512,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'#03050d');r.addColorStop(.5,'#0b1330');r.addColorStop(.58,'#1f2440');r.addColorStop(1,'#120f14');g.fillStyle=r;g.fillRect(0,0,w,h);
   for(let i=0;i<700;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;g.fillRect(Math.random()*w,Math.random()*h*.5,1.2,1.2)}g.fillStyle='#f4f1e0';g.beginPath();g.arc(780,90,16,0,7);g.fill()});
   const sky=new T.Mesh(new T.SphereGeometry(60000,32,16),new T.MeshBasicMaterial({map:sk,side:T.BackSide,fog:false}));scene.add(sky)}
-{const moon=new T.DirectionalLight('#9fb4ff',.25);moon.position.set(-3000,8000,9000);scene.add(moon)}
+{const moon=new T.DirectionalLight('#c8c4ff',.6);moon.position.set(-3000,8000,9000);scene.add(moon)}
 // colisores do interior do bar
 const WALLS=[[-RX-60,-RX+20,-RZ-60,RZ+60],[RX-20,RX+60,-RZ-60,RZ+60],[-RX-60,RX+60,-RZ-60,-RZ+20],[-RX-60,DX0,RZ-20,RZ+60],[DX1,RX+60,RZ-20,RZ+60]];WALLS.forEach(w=>COLS.push(w));
 solid(-W/2-110,W/2+110,-H/2-110,H/2+110);solid(-1700,700,-RZ+430,-RZ+610);solid(RX-230,RX-30,-RZ+45,-RZ+295);solid(RX-265,RX-95,RZ-200-2*190-85,RZ-200+85);
@@ -1065,10 +1064,9 @@ if(/[?&]debug\b/.test(location.search))window.__shout=d=>npcShout(d);window.__sc
 let last=performance.now(),firstCam=true,pfN=0,pfT=performance.now(),pxR=Math.min(1.5,devicePixelRatio||1);
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){step(anim.B,STEP,anim.log);anim.acc-=STEP;n++}if(!moving(anim.B))finish()}
-  if(cueKind===1&&(stroke||charge)&&canAct()){if(!gunT0)gunT0=t;const pv=pull,e=(t-gunT0)/1000;pull=Math.min(PMAX,e/1.8*PMAX);if(Math.floor(pv*14)!==Math.floor(pull*14))snd('ratchet',0);const h=Math.max(0,e-1.8);if(gunHold<.4&&h>=.4)snd('ratchet',0);gunHold=h}
-  else{gunT0=0;if(charge){const k=((t-charge)/1500)%2;pull=(k<1?k:2-k)*PMAX}}
-  {const f=Math.min(1,pull/PMAX);$('pf').style.height=(f*100).toFixed(1)+'%';$('pf').style.setProperty('--fh',(f>0?100/f:100).toFixed(1)+'%');$('pl').classList.toggle('on',pull>1||(forceCrit&&canAct()));$('pl').classList.toggle('armed',forceCrit);$('pl').textContent=forceCrit?(pull>1?'CRÍTICO FORÇADO!':'CRÍTICO ARMADO'):'PANCADA!';$('fcr').classList.toggle('armed',forceCrit);$('fcr').setAttribute('aria-pressed',forceCrit);$('fcr').textContent=forceCrit?'Crítico armado (X)':'Forçar crítico (X)';$('pp').textContent=pull>.01?Math.round(pull*100)+'%':'';if(cueKind===1&&(stroke||charge)&&canAct()){$('pl').classList.toggle('on',pull>.02);$('pl').textContent=forceCrit&&pull>1?'CRÍTICO FORÇADO!':gunHold>=.4?'CARGA MÁXIMA!':'CARREGANDO…'}}
+  if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){let vm=0;for(const b of anim.B)if(!b.in)vm=Math.max(vm,Math.abs(b.vx||0)+Math.abs(b.vy||0));const k=Math.max(1,Math.ceil(vm*STEP/(R*.5)));for(let i=0;i<k;i++)step(anim.B,STEP/k,anim.log);anim.acc-=STEP;n+=k}if(!moving(anim.B))finish()}
+  if(charge&&cueKind===0){const k=((t-charge)/1500)%2;pull=(k<1?k:2-k)*PMAX}
+  {const f=Math.min(1,pull/PMAX);$('pf').style.height=(f*100).toFixed(1)+'%';$('pf').style.setProperty('--fh',(f>0?100/f:100).toFixed(1)+'%');$('pl').classList.toggle('on',pull>1||(forceCrit&&canAct()));$('pl').classList.toggle('armed',forceCrit);$('pl').textContent=forceCrit?(pull>1?'CRÍTICO FORÇADO!':'CRÍTICO ARMADO'):'PANCADA!';$('fcr').classList.toggle('armed',forceCrit);$('fcr').setAttribute('aria-pressed',forceCrit);$('fcr').textContent=forceCrit?'Crítico armado (X)':'Forçar crítico (X)';$('pp').textContent=pull>.01?Math.round(pull*100)+'%':'';if(cueKind===1&&canAct()){const m=gunMult(gunN);$('pp').textContent=gunN?gunN+'/'+GMAX:'';$('pl').classList.toggle('on',gunN>0||forceCrit);$('pl').textContent=(forceCrit?'CRÍTICO ARMADO · ':'')+(gunN?(gunN>=GMAX?'CARGA MÁXIMA':'CARGA '+gunN+'/'+GMAX)+' · '+m.toFixed(m<1?2:1).replace('.',',')+'x':'')}}
   fx=fx.filter(f=>(f.t+=dt)<.4);
   const B=anim?anim.B:st.B;
   let c=B[0],va=aim;const mine=canAct();
@@ -1097,7 +1095,7 @@ function frame(t){
     gunRod.position.z=k<.03?f*45*(1-q)-8*q:-8+Math.min(1,(k-.03)/.3)*8;gunHandle.position.z=150+70*f*(1-q);
     const rec=k<.03?0:Math.sin(Math.min(1,(k-.03)/.3)*Math.PI/2)*(6+s.p*22),up=k<.03?0:Math.min(1,(k-.03)/.2)*hard*55,tilt=k<.03?0:Math.min(1,(k-.03)/.2)*hard*.12;
     const tip=new T.Vector3(wx(s.x)-dx*(R+1+rec),R+1+up,wz(s.y)-dz*(R+1+rec));
-    if(!s.puff&&k>.03){s.puff=true;puff(tip.x+dx*2,tip.y,tip.z+dz*2,-dx,-dz,3+Math.round(f*6))}
+    if(!s.puff&&k>.03){s.puff=true;puff(tip.x+dx*2,tip.y,tip.z+dz*2,-dx,-dz,3+Math.round(f*6+Math.min(10,s.gm||1)))}
     gun.visible=true;gun.position.copy(tip);gunBody.rotation.set(0,0,0);gun.lookAt(tip.x-dx*100*Math.cos(tilt),tip.y+6-100*Math.sin(tilt),tip.z-dz*100*Math.cos(tilt))}}
   if(strokeFx&&strokeFx.k!==1){const s=strokeFx;s.t+=dt;if(s.t>.9)strokeFx=null;else{
     const dx=Math.cos(s.a),dz=Math.sin(s.a),k=s.t,hard=Math.max(0,Math.min(1,(s.p-.9)/.45)),start=R+3+Math.min(PMAX,s.p)*95;
@@ -1109,8 +1107,8 @@ function frame(t){
     const back=R+3+pw*95+(chalkAnim&&mine?60:0),rx=-dz,rz=dx,sx_=mine?spin.x*R*.55:0,sy_=mine?-spin.y*R*.55:0;
     const tip=new T.Vector3(wx(c.x)-dx*back+rx*sx_,R+sy_+1,wz(c.y)-dz*back+rz*sx_);cue.position.copy(tip);
     cue.lookAt(tip.x-dx*100,tip.y+9,tip.z-dz*100);
-    if(kind===1){const f=Math.min(1,pw/PMAX),g=gunHold>=.4&&mine;const gt=new T.Vector3(wx(c.x)-dx*(R+1+(chalkAnim&&mine?60:0))+rx*sx_,R+sy_+1,wz(c.y)-dz*(R+1+(chalkAnim&&mine?60:0))+rz*sx_);
-      gun.position.copy(gt);gun.lookAt(gt.x-dx*100,gt.y+6,gt.z-dz*100);gunRod.position.z=f*45;gunHandle.position.z=150+70*f;const sw=f*f*(g?.006:.003);gunBody.rotation.set(Math.sin(t/61)*sw,Math.sin(t/47)*sw,0)}}
+    if(kind===1){const f=Math.min(1,pw/PMAX),g=mine&&gunN>=GMAX,pk=mine?Math.max(0,1-(t-pumpT)/180):0;const gt=new T.Vector3(wx(c.x)-dx*(R+1+(chalkAnim&&mine?60:0))+rx*sx_,R+sy_+1,wz(c.y)-dz*(R+1+(chalkAnim&&mine?60:0))+rz*sx_);
+      gun.position.copy(gt);gun.lookAt(gt.x-dx*100,gt.y+6,gt.z-dz*100);gunRod.position.z=f*45;gunHandle.position.z=150+70*f+Math.sin(pk*Math.PI)*35;const sw=f*f*(g?.006:.003);gunBody.rotation.set(Math.sin(t/61)*sw,Math.sin(t/47)*sw,0)}}
   const pos=lineGeo.attributes.position.array;
   if(mine&&!anim&&!c.in&&drag!=='place'){const p=predict(B,c,aim);
     pos.set([wx(c.x),R*.4,wz(c.y),wx(p.x),R*.4,wz(p.y)],0);
@@ -1128,7 +1126,7 @@ function frame(t){
   if(pvAv&&pvVis&&((t/33)|0)%2===0){pvAv.rotation.y=Math.sin(t/1400)*.9;pvR.render(pvS,pvCam)}
   npcTick(t/1000,dt);trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
-  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(ms>24&&pxR>1){pxR=Math.max(1,pxR-.25);rd.setPixelRatio(pxR);resize()}}
+  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}}
   rd.render(scene,cam);requestAnimationFrame(frame);
 }
 
@@ -1202,20 +1200,23 @@ cv.addEventListener('pointerup',()=>{drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function applyChalk(){if(!canAct()||chalkAnim||anim)return;audioOn();chalkAnim={t:0};setTimeout(()=>{snd('chalk',0);chalk=1;ui()},280)}
 $('gz').onclick=applyChalk;
-function setCue(k){if(stroke||charge)return;cueKind=k?1:0;try{localStorage.setItem('sinuca-taco',cueKind)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunHold=0;$('tk').textContent=cueKind?'Taco: Canhão de mola (T)':'Taco: Clássico (T)';$('tk').setAttribute('aria-pressed',cueKind===1)}
+function setCue(k){if(stroke||charge)return;cueKind=k?1:0;try{localStorage.setItem('sinuca-taco',cueKind)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;$('tk').textContent=cueKind?'Taco: Canhão de mola (T)':'Taco: Clássico (T)';$('tk').setAttribute('aria-pressed',cueKind===1)}
 $('tk').onclick=()=>setCue(1-cueKind);setCue(cueKind);
 const toggleForce=()=>{if(!canAct())return;forceCrit=!forceCrit};$('fcr').onclick=toggleForce;
 $('snd').onclick=()=>{audioOn();muted=!muted;if(MG)MG.gain.value=muted?0:1;try{localStorage.setItem('sinuca-mute',muted?'1':'0')}catch(e){}$('snd').textContent=muted?'Som: desligado':'Som: ligado'};
 $('snd').textContent=muted?'Som: desligado':'Som: ligado';
 addEventListener('pointermove',e=>{if(stroke&&cueKind===0&&e.pointerType==='mouse')pull=Math.max(0,Math.min(PMAX,pull+e.movementY/300))});
-const endStroke=fire=>{if(!stroke)return;stroke=false;const p=pull;if(fire&&p>.02)shoot(p);else{pull=0;gunHold=0}};
+const endStroke=fire=>{if(!stroke)return;stroke=false;const p=pull;if(fire&&p>.02)shoot(p);else pull=0};
+function pump(){if(cueKind!==1||!canAct()||drag==='place')return;audioOn();if(gunN>=GMAX){snd('ratchet',0);return}gunN++;pull=gunN/GMAX*PMAX;pumpT=performance.now();snd('ratchet',0);setTimeout(()=>snd('ratchet',0),90)}
+const fireGun=()=>{if(cueKind===1&&gunN)shoot(PMAX)};const dropGun=()=>{gunN=0;pull=0};
 addEventListener('blur',()=>{endStroke(false);fkeys.clear()});
 cv.addEventListener('pointercancel',()=>{drag=null;if(!charge)pull=0});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(walking)return;if(freeCam){fspeed=clampN(fspeed*(1-e.deltaY*.001),.2,4);return}dist=Math.max(110,Math.min(1100,dist*(1+e.deltaY*.0012)))},{passive:false});
-const startCharge=()=>{if(canAct()&&!charge){charge=performance.now();pull=0;gunHold=0}};
+const startCharge=()=>{if(cueKind===1){pump();return}if(canAct()&&!charge){charge=performance.now();pull=0}};
 const release=()=>{if(!charge)return;const p=pull;charge=null;if(p>.02)shoot(p);else pull=0};
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();startCharge()});
 addEventListener('pointerup',release);
+$('gf').onclick=fireGun;
 $('al').onclick=()=>{aim-=.004};$('ar').onclick=()=>{aim+=.004};
 $('vw').onclick=()=>{topView=!topView;$('vw').textContent=topView?'Visão 3D':'Visão de cima'};
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():game.requestFullscreen().catch(()=>{})}catch(e){}};
@@ -1228,8 +1229,9 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='t
   if(freeCam||walking){if(['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(lk)){fkeys.add(lk);e.preventDefault()}return}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(canAct())aim+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.0015:.012);e.preventDefault()}
   else if(e.key==='ArrowUp'||e.key==='ArrowDown'){pitch=Math.max(.1,Math.min(1.35,pitch+(e.key==='ArrowUp'?.04:-.04)));e.preventDefault()}
-  else if(e.key==='Control'){if(!e.repeat&&!stroke&&canAct()&&drag!=='place'){stroke=true;pull=0;gunHold=0;drag=null}e.preventDefault()}
-  else if(e.key==='Escape')endStroke(false)
+  else if(e.key==='Control'){if(cueKind===1){if(!e.repeat)pump()}else if(!e.repeat&&!stroke&&canAct()&&drag!=='place'){stroke=true;pull=0;drag=null}e.preventDefault()}
+  else if(e.key===' '&&cueKind===1){fireGun();e.preventDefault()}
+  else if(e.key==='Escape'){endStroke(false);dropGun()}
   else if(e.key==='g'||e.key==='G')applyChalk()
   else if(e.key==='x'||e.key==='X')toggleForce()
   else if(e.key==='t'||e.key==='T')setCue(1-cueKind)
