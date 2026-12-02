@@ -39,6 +39,11 @@ h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0}
 #pm{right:14px;top:50%;transform:translateY(-50%);width:26px;height:68%;background:rgba(8,12,10,.78);border:1px solid rgba(255,255,255,.25);border-radius:13px;overflow:hidden}
 #pm::before{content:'';position:absolute;left:0;right:0;top:0;height:25.9%;background:repeating-linear-gradient(135deg,rgba(226,67,47,.28) 0 6px,rgba(226,67,47,.12) 6px 12px);border-bottom:2px solid #e2432f;z-index:1}
 #pl{right:46px;top:16%;font:700 15px/1 "Barlow Condensed",sans-serif;color:#ff6a4d;letter-spacing:.04em;opacity:0;transition:opacity .15s;text-shadow:0 1px 3px #000}#pl.on{opacity:1}
+#crit{left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font:800 clamp(44px,9vw,96px)/1 "Barlow Condensed",sans-serif;color:#ffd23a;text-shadow:0 0 18px rgba(255,80,30,.9),0 4px 0 #8a1a0e;opacity:0;text-align:center;letter-spacing:.03em}
+#crit small{display:block;font:700 clamp(16px,2.4vw,24px)/1.2 Barlow,sans-serif;color:#fff;text-shadow:0 2px 6px #000}
+#crit.on{animation:crit 1.6s ease-out}
+@keyframes crit{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#crit.on{animation:none;opacity:1}}
 #pp{right:8px;bottom:calc(16% - 22px);font:600 13px/1 Barlow,sans-serif;color:var(--ink);text-shadow:0 1px 3px #000}
 #pf{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#5fb0ea 0,#f2c230 55%,#ff8a2a 74%,#e2432f 75%,#ff2a1a 100%);background-size:100% var(--fh,100%);background-position:bottom}
 .over{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,7,.55)}
@@ -89,7 +94,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="hud pl" id="p0"><b id="n0">Jogador 1</b><small id="g0">Mesa aberta</small><div class="pips" id="k0"></div></div>
     <div class="hud pl" id="p1"><b id="n1">Jogador 2</b><small id="g1">Mesa aberta</small><div class="pips" id="k1"></div></div>
     <div class="hud" id="msg">Jogador 1 abre.</div>
-    <div class="hud" id="pm"><div id="pf"></div></div><div class="hud" id="pl">PANCADA!</div><div class="hud" id="pp"></div>
+    <div class="hud" id="pm"><div id="pf"></div></div><div class="hud" id="pl">PANCADA!</div><div class="hud" id="crit">CRÍTICO!<small>dobro de força</small></div><div class="hud" id="pp"></div>
     <div class="hud" id="fh" hidden><b>Câmera livre</b> · <kbd>W A S D</kbd> anda · mouse olha (clique para travar o mouse) · <kbd>E</kbd>/<kbd>Q</kbd> sobe/desce · <kbd>Shift</kbd> corre · roda muda a velocidade · <kbd>H</kbd> esconde a interface · <kbd>F</kbd> sai
       <span class="touch fbtn"><button class="g" data-k="btnf">Frente</button><button class="g" data-k="btnb">Trás</button><button class="g" data-k="btnu">Sobe</button><button class="g" data-k="btnd">Desce</button></span></div>
     <div class="over" id="over"><div><h2 id="wtxt">Fim de jogo</h2><button id="again">Revanche</button></div></div>
@@ -134,7 +139,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 <script src="config.js"></script>
 <script>
 {
-const W=1000,H=500,R=11.5,CG=32,SG=24,STEP=1/300,PMAX=1.35,FR=230,VMAX=1900,EB=.95,EC=.78;
+const W=1000,H=500,R=11.5,CG=32,SG=24,STEP=1/600,PMAX=1.35,FR=230,VMAX=1900,EB=.95,EC=.78;
 const COL={1:'#f2c230',2:'#1f4fc4',3:'#d12a2a',4:'#5d2d8c',5:'#f0761b',6:'#14804a',7:'#7d1f24',8:'#141414'};
 const col=n=>COL[n>8?n-8:n];
 const grp=n=>n<8?'lisas':'listradas';
@@ -183,12 +188,13 @@ function step(B,dt,log){
       let p=PK[0],pi=0,bd=1e9;PK.forEach((q,i)=>{const dd=(q[0]-b.x)**2+(q[1]-b.y)**2;if(dd<bd){bd=dd;p=q;pi=i}});log.where[b.n]=pi;snd('pocket',0,b.x,b.y);fx.push({n:b.n,x:b.x,y:b.y,px:p[0],py:p[1],t:0})}}
 }
 const moving=B=>B.some(b=>!b.in&&(b.vx||b.vy));
-function startShot(B,a,p,sx,sy,local,call=-1,mc=0){
-  const v=60+p*(VMAX-60),c=B[0];snd(mc?'miscue':'cue',p,c.x,c.y);c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;
-  anim={B,local,acc:0,el:0,hop:p>1.06&&!mc?Math.min(1,(p-1.06)/.29):0,landed:false,log:{first:null,pocketed:[],scratch:false,rail:false,railed:false,dx:Math.cos(a),dy:Math.sin(a),sx,sy,call,where:{}}};
-  strokeFx={t:0,a,p,x:c.x,y:c.y,mc};trailNew=true;if(p>1)shake=.35*Math.min(1,(p-.95)/.4);
+function startShot(B,a,p,sx,sy,local,call=-1,mc=0,crit=0){
+  const v=(60+p*(VMAX-60))*(crit?2:1),c=B[0];snd(mc?'miscue':'cue',crit?p+.6:p,c.x,c.y);if(crit){snd('crit',1,c.x,c.y);showCrit()}c.vx=Math.cos(a)*v;c.vy=Math.sin(a)*v;
+  anim={B,local,acc:0,el:0,hop:crit?1.7:p>1.06&&!mc?Math.min(1,(p-1.06)/.29):0,landed:false,log:{first:null,pocketed:[],scratch:false,rail:false,railed:false,dx:Math.cos(a),dy:Math.sin(a),sx,sy,call,where:{}}};
+  strokeFx={t:0,a,p:crit?PMAX:p,x:c.x,y:c.y,mc};trailNew=true;if(p>1)shake=.35*Math.min(1,(p-.95)/.4);if(crit)shake=.75;
 }
 let strokeFx=null,shake=0,trailNew=false;
+function showCrit(){const e=document.getElementById('crit');if(!e)return;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1700)}
 const clone=B=>B.map(b=>({n:b.n,x:b.x,y:b.y,in:b.in}));
 const pack=B=>B.map(b=>[b.n,Math.round(b.x*100)/100,Math.round(b.y*100)/100,b.in?1:0]);
 const unpack=A=>Array.isArray(A)&&A.length===16?A.map(r=>({n:+r[0]|0,x:+r[1]||0,y:+r[2]||0,in:!!r[3]})):null;
@@ -240,7 +246,7 @@ function readState(d){
 function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
-  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0);if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
+  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,d.crit&&!d.mc&&+d.p>1?1:0);if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
 function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
   const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
@@ -367,6 +373,7 @@ function snd(type,v,x,y){
   else if(type==='rail'){const k=Math.min(1,v/1000);if(k<.03)return;tone(o,t,140,60,.14,.7*k);burst(o,t,'lowpass',500,.7,.08,.5*k)}
   else if(type==='cue'){const k=.25+.75*Math.min(1,v);tone(o,t,1100,520,.05,.45*k,'triangle');burst(o,t,'bandpass',1800,1.2,.04,.5*k);tone(o,t,180,90,.08,.25*k);
     if(v>1){const q=Math.min(1,(v-1)/.35);burst(o,t,'highpass',1400,.5,.09,.9*q+.3);tone(o,t,2600,900,.06,.5*q,'square');tone(o,t+.01,95,38,.32,.9*q+.2);burst(o,t+.02,'lowpass',260,.7,.3,.6*q+.2)}}
+  else if(type==='crit'){tone(o,t,70,28,.6,1);burst(o,t,'lowpass',180,.7,.55,.9);burst(o,t+.02,'highpass',3000,.5,.15,.6);tone(o,t+.05,1800,400,.25,.35,'sawtooth')}
   else if(type==='land'){const k=Math.min(1,v);tone(o,t,170,70,.16,.6*k);burst(o,t,'bandpass',2200,1.5,.04,.5*k)}
   else if(type==='miscue'){burst(o,t,'highpass',2500,.7,.12,.5);tone(o,t,700,300,.06,.25,'square');tone(o,t+.03,2400,1600,.05,.15,'sawtooth')}
   else if(type==='pocket'){tone(o,t,180,60,.2,.7);burst(o,t,'lowpass',700,.8,.12,.5);for(const d of[.16,.25,.31,.36])tone(o,t+d,900+Math.random()*500,600,.04,.12,'triangle')}
@@ -394,8 +401,9 @@ function shoot(p){
   if(Math.random()<risk){mc=1;p*=.25+Math.random()*.35;a+=(Math.random()-.5)*.12+(spin.x<0?-.04:.04);sxx=0;syy=0;setToast('Falhou o taco! Faltou giz.')}
   else{const eff=.55+.45*chalk;sxx*=eff;syy*=eff}
   chalk=Math.max(0,chalk-(.2+.35*off));
-  if(mode==='online')send('shot',{seq:st.seq,start:pack(B),a,p,sx:sxx,sy:syy,c:cl,mc});
-  startShot(B,a,p,sxx,syy,true,cl,mc);pull=0;drag=null;charge=null;stroke=false;ui();
+  const crit=!mc&&p>1&&Math.random()<.25?1:0;
+  if(mode==='online')send('shot',{seq:st.seq,start:pack(B),a,p,sx:sxx,sy:syy,c:cl,mc,crit});
+  startShot(B,a,p,sxx,syy,true,cl,mc,crit);pull=0;drag=null;charge=null;stroke=false;ui();
 }
 function finish(){
   const a=anim;anim=null;
@@ -705,7 +713,7 @@ function freeStep(dt){
 let last=performance.now(),firstCam=true;
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
-  if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<80){step(anim.B,STEP,anim.log);anim.acc-=STEP;n++}if(!moving(anim.B))finish()}
+  if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<180){step(anim.B,STEP,anim.log);anim.acc-=STEP;n++}if(!moving(anim.B))finish()}
   if(charge){const k=((t-charge)/1500)%2;pull=(k<1?k:2-k)*PMAX}
   {const f=Math.min(1,pull/PMAX);$('pf').style.height=(f*100).toFixed(1)+'%';$('pf').style.setProperty('--fh',(f>0?100/f:100).toFixed(1)+'%');$('pl').classList.toggle('on',pull>1);$('pp').textContent=pull>.01?Math.round(pull*100)+'%':''}
   fx=fx.filter(f=>(f.t+=dt)<.4);
