@@ -616,7 +616,7 @@ function drawBoards(err){
   show(1,'RANKING DO BAR',Object.entries(wins).sort((a,b)=>b[1]-a[1]).map(([n,v],j)=>[(j+1)+'º '+disp[n],v+(v===1?' vitória':' vitórias')]),err||'Ninguém venceu ainda.\nSeja o primeiro!');
 }
 async function loadScores(){const d=db();if(!d){drawBoards('Placar disponível\nsó no site online.');return}
-  try{const{data,error}=await d.from('partidas').select('mesa,vencedor,perdedor').order('id',{ascending:false}).limit(5000);if(error)throw error;scoreRows=data||[];drawBoards()}catch(e){drawBoards('Placar fora do ar\n(tabela não encontrada).')}}
+  try{const{data,error}=await d.from('partidas').select('mesa,vencedor,perdedor').order('id',{ascending:false}).limit(5000);if(error)throw error;scoreRows=data||[];drawBoards()}catch(e){console.warn('placar',e);drawBoards('Placar fora do ar\n('+String(e&&(e.code||e.message)||'erro').slice(0,30)+')')}}
 async function saveMatch(w,l){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l))return;
   try{const{error}=await d.from('partidas').insert({mesa:mesaCode,vencedor:w.slice(0,24),perdedor:l.slice(0,24)});if(error)throw error}catch(e){console.warn('placar',e)}loadScores()}
 drawBoards();loadScores();setInterval(loadScores,60000);
