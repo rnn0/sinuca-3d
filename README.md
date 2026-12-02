@@ -27,6 +27,10 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **H** esconde a interface (bom para prints).
 - **R** (para quem está assistindo numa mesa online): anda com o próprio personagem, em primeira pessoa, com colisão. Os outros veem o seu avatar caminhando. Dá para sair pela porta e explorar a cidade.
 
+## Márcio e Marcelo (Graxa Véia)
+
+Os gêmeos andam pelo boteco. Quando alguém dá uma **pancada** (acima de 100%) e encaçapa alguma bola, os dois pulam e gritam **"OOOOOOOH GRAXA VÉIIIIA"** (balão + voz sintetizada do navegador). Clique neles, ou chegue perto andando/na câmera livre e aperte **E**, para conversar.
+
 ## A cidade lá fora (inspirada em Toledo-PR)
 
 Saindo pela porta do Bar do Zé:
