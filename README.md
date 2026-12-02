@@ -31,8 +31,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 
 Saindo pela porta do Bar do Zé:
 - Av. Ministro Cirne Lima, com padaria, farmácia, mercado e lanchonete vizinhos do bar e carros estacionados
-- **FAG Toledo** (Centro Universitário Assis Gurgacz) bem em frente: a porta do bar fica de frente para o portão e a entrada da faculdade
-- Praça Willy Barth com a Catedral Cristo Rei (versão estilizada, com vitrais)
+- **FAG Toledo** (Centro Universitário Assis Gurgacz) bem em frente, com a porta do bar de frente para a entrada: painel em V "Centro Universitário", canteiro de pastilha azul com palmeiras, escadarias laterais com corrimão laranja, prédio de pastilha azul e faixas vermelhas, galpões em arco, abrigo com propagandas, estacionamento e blocos de 3 andares com a área entre eles
+- Praça Willy Barth com a Catedral Cristo Rei (versão estilizada, com vitrais), ao lado do lago
 - Teatro Municipal de vidro e concreto e prédios
 - Av. Maripá com canteiro central e ipês
 - Lago Municipal com ilha, pista de caminhada, quiosques, pedalinhos, aquário e letreiro TOLEDO
