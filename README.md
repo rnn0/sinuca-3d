@@ -1,17 +1,21 @@
-# Sinuca 3D · bola 8
+# Sinuca de Boteco 3D · bola 8
 
-Jogo de sinuca (bola 8) em 3D no navegador, com multiplayer online. Inspirado no *Bilhar 3D Pool* da Steam.
+Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com multiplayer online. Inspirado no *Bilhar 3D Pool* da Steam.
 
-- 3D com [three.js](https://threejs.org/) (r128), salão com bar, luminárias e sombras
+- 3D com [three.js](https://threejs.org/) (r128): boteco com azulejo, piso de caquinho, balcão com estufa de salgados, geladeira de cerveja, mesas de plástico, engradados, TV com futebol e porta de aço
+- Sons sintetizados (Web Audio): tacada, batida entre bolas, tabela, caçapa, giz e burburinho do bar
+- Giz de verdade: o giz gasta a cada tacada; sem giz, efeito forte pode falhar o taco
 - Física própria: colisões, tabelas, bocas das caçapas, efeito (alto, baixo e lateral)
 - Regras da bola 8: mesa aberta, lisas e listradas, faltas, bola na mão só quando o adversário não acerta nenhuma bola ou a branca cai, bola 8 cantada
 - Multiplayer via [Supabase Realtime](https://supabase.com/docs/guides/realtime) (broadcast + presence), sem servidor próprio
 
 ## Como jogar
 
-- **Mirar:** arraste na mesa (também mexe a câmera). Roda do mouse aproxima. Setas giram a mira (Shift = fino).
+- **Mirar:** arraste com o botão esquerdo. Setas giram a mira (Shift = fino).
+- **Câmera:** arraste com o botão direito; roda do mouse aproxima; **C** recentraliza.
 - **Tacar:** segure **Ctrl**, puxe o mouse para trás para dar força e solte o Ctrl. Esc cancela.
 - **Efeito:** clique na bolinha branca do painel.
+- **Giz:** clique no giz azul da mesa ou aperte **G**.
 - **Bola na mão:** arraste a branca.
 - **Bola 8:** clique na caçapa para cantar (a azul é a cantada).
 - **Celular:** arraste para mirar e segure o botão Tacar.
