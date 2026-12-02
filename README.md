@@ -25,8 +25,10 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 
 ## Online
 
-1. Clique em **Criar mesa** e passe o código de 4 letras (ou o link da mesa) para o amigo.
-2. O amigo abre o site e entra com o código.
+1. Clique em **Criar mesa** e passe o código de 4 letras (ou o link da mesa) para os amigos.
+2. Quem entra primeiro senta nas duas vagas; o resto **assiste**. Use **Levantar** e **Sentar** para trocar quem joga.
+3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC); em algumas redes mais fechadas (4G, empresa) a conexão pode não fechar.
+4. **Avatares:** cada pessoa aparece no boteco com um avatar 3D e o nome em cima (fica verde quando ela fala). Escolha a cor da camisa no painel online.
 
 ## Rodar / publicar
 

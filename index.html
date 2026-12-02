@@ -58,6 +58,13 @@ input[type=text]{background:#0b110e;color:var(--ink);border:1px solid var(--line
 .on-line h3{margin:0;font:700 22px/1 "Barlow Condensed",sans-serif;flex-basis:100%}
 .code{font:700 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:var(--chalk)}
 #nst{color:var(--mute);font-size:14px;flex-basis:100%}
+.sl{display:block;font-size:12px;color:var(--mute)}
+.cores{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cores .sl{display:inline}
+.sw{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid transparent}.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--chalk)}
+.lobby{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.seat,.specs,.voice{background:#0f1613;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.seat b{font:700 20px/1.1 "Barlow Condensed",sans-serif}.voice{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}
+.chip{min-height:36px;padding:0 12px;font-size:14px;border-radius:18px}.chip.talk{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.chip.mute{text-decoration:line-through;opacity:.6}
 kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink)}
 .rules{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .rules summary{cursor:pointer;font:700 20px/1.4 "Barlow Condensed",sans-serif}
@@ -110,6 +117,13 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <button class="g hide" id="cp">Copiar link da mesa</button>
     <button class="g hide" id="lv">Sair da mesa</button>
     <div id="nst">Conectando…</div>
+    <div class="cores"><span class="sl">Cor da camisa do seu avatar</span><span id="cores"></span></div>
+    <div id="lobby" class="lobby hide">
+      <div class="seat"><span class="sl">Jogador 1</span><b id="sn0">vaga</b><button class="g" id="sb0">Sentar</button></div>
+      <div class="seat"><span class="sl">Jogador 2</span><b id="sn1">vaga</b><button class="g" id="sb1">Sentar</button></div>
+      <div class="specs"><span class="sl">Assistindo</span><span id="spl">ninguém</span></div>
+      <div class="voice"><button id="mic">Ligar microfone</button><span class="lbl" id="vst">Voz: ninguém falando</span><span id="vpl"></span></div>
+    </div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -138,6 +152,7 @@ function fresh(turn=0,seq=0){return{seq,B:rack(),turn,groups:[null,null],bih:tru
 let st=fresh();
 let anim=null,pending=null,fx=[];
 let aim=0,pull=0,drag=null,pullStart=null,spin={x:0,y:0},charge=null,look=0;
+let standing=false,myCor=-1,autoSeat=true;
 let call=-1,manualCall=false,stroke=false,chalk=1,chalkAnim=null,toast='',toastUntil=0;
 function setToast(s){toast=s;toastUntil=Date.now()+2600;try{ui()}catch(e){}setTimeout(()=>{try{ui()}catch(e){}},2700)}
 let mode='local',net=null,room=null,mySeat=null,myPeer=null,seatReady=false;
@@ -225,26 +240,72 @@ function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
   const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
   let want=mySeat;if(want===0||want===1){const o=taken.get(want);if(o&&myPeer&&o<myPeer)want=null}
-  if(want!==0&&want!==1)want=!taken.has(0)?0:!taken.has(1)?1:-1;
+  if(want!==0&&want!==1)want=standing||!autoSeat?-1:!taken.has(0)?0:!taken.has(1)?1:-1;
+  autoSeat=false;
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}ui();
 }
 async function joinTable(code){
   if(!room)return;code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
-  mode='online';mySeat=null;seatReady=false;st=fresh();anim=null;pending=null;
-  net.on('state',onState);net.on('shot',onShot);net.on('hello',m=>{if(!m.sameTab)sendState()});
-  net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();settleSeat();ui()});
-  net.presence({nick:clean($('nick').value),seat:null}).catch(()=>{});
+  mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh();anim=null;pending=null;
+  net.on('state',onState);net.on('shot',onShot);net.on('rtc',onRtc);net.on('hello',m=>{if(!m.sameTab)sendState()});
+  net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();settleSeat();if(ch.joined.length||ch.left.length){ui();vEnsure()}});
+  net.presence({nick:clean($('nick').value),seat:null,cor:myCor,mic:micOn}).catch(()=>{});
   send('hello',{});setTimeout(()=>{seatReady=true;settleSeat()},1500);
   $('code').textContent=code.toUpperCase();try{history.replaceState(null,'','#mesa-'+code)}catch(e){}
   ui();
 }
 async function leaveTable(quiet){
-  if(net){try{await net.leave()}catch(e){}}net=null;mySeat=null;
+  vCloseAll();if(net){try{await net.leave()}catch(e){}}net=null;mySeat=null;
   if(!quiet){mode='local';st=fresh();anim=null;pending=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}ui()}
 }
 setInterval(()=>{if(mode==='online'&&!anim&&st.turn===mySeat)sendState()},4000);
+/* ---------- chat de voz ---------- */
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+const voiceOK=!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!window.claude;
+let micStream=null,micOn=false,micAn=null;const pcs=new Map(),iceQ=new Map(),vMuted=new Set(),talkAt={};
+function micTrack(){return micOn&&micStream?micStream.getAudioTracks()[0]:null}
+function vEnsure(){if(!voiceOK||!net)return;const me=net.peers().find(p=>p.sameTab);if(me)myPeer=me.peer;if(!myPeer)return;
+  const others=net.peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>p.peer);
+  for(const id of others)if(!pcs.has(id)&&myPeer<id)vOpen(id,true);
+  for(const id of[...pcs.keys()])if(!others.includes(id))vClose(id)}
+function vOpen(id,init){
+  const pc=new RTCPeerConnection({iceServers:ICE}),o={pc,sender:null,audio:null,an:null,init,t0:Date.now()};pcs.set(id,o);
+  if(init){const tr=pc.addTransceiver('audio',{direction:'sendrecv'});o.sender=tr.sender;const tk=micTrack();if(tk)tr.sender.replaceTrack(tk)}
+  pc.onicecandidate=e=>{if(e.candidate)send('rtc',{to:id,k:'ice',c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{const ms=e.streams[0]||new MediaStream([e.track]);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=ms;a.muted=vMuted.has(id);document.body.appendChild(a);
+    o.audio=a;a.play().catch(()=>{});audioOn();try{if(AC){const src=AC.createMediaStreamSource(ms),an=AC.createAnalyser();an.fftSize=512;src.connect(an);o.an=an}}catch(err){}};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'||s==='closed'){vClose(id);setTimeout(vEnsure,2500)}uiLobby()};
+  if(init)(async()=>{try{const of=await pc.createOffer();await pc.setLocalDescription(of);send('rtc',{to:id,k:'offer',sdp:pc.localDescription.sdp})}catch(e){}})();
+  return o}
+function vClose(id){const o=pcs.get(id);if(!o)return;pcs.delete(id);try{o.pc.close()}catch(e){}if(o.audio){o.audio.srcObject=null;o.audio.remove()}}
+function vCloseAll(){for(const id of[...pcs.keys()])vClose(id)}
+async function onRtc(m){
+  if(!voiceOK||m.sameTab)return;const d=m.data||{},from=m.peer;if(!d||d.to!==myPeer||!from)return;
+  try{
+    if(d.k==='offer'&&typeof d.sdp==='string'){vClose(from);const o=vOpen(from,false),pc=o.pc;await pc.setRemoteDescription({type:'offer',sdp:d.sdp});
+      const tr=pc.getTransceivers()[0];if(tr){tr.direction='sendrecv';o.sender=tr.sender;const tk=micTrack();if(tk)await tr.sender.replaceTrack(tk)}
+      const an=await pc.createAnswer();await pc.setLocalDescription(an);send('rtc',{to:from,k:'answer',sdp:pc.localDescription.sdp});
+      for(const c of iceQ.get(from)||[])await pc.addIceCandidate(c).catch(()=>{});iceQ.delete(from)}
+    else if(d.k==='answer'&&typeof d.sdp==='string'){const o=pcs.get(from);if(o&&o.pc.signalingState==='have-local-offer'){await o.pc.setRemoteDescription({type:'answer',sdp:d.sdp});for(const c of iceQ.get(from)||[])await o.pc.addIceCandidate(c).catch(()=>{});iceQ.delete(from)}}
+    else if(d.k==='ice'&&d.c){const o=pcs.get(from);if(o&&o.pc.remoteDescription)await o.pc.addIceCandidate(d.c).catch(()=>{});else{const q=iceQ.get(from)||[];q.push(d.c);iceQ.set(from,q.slice(-40))}}
+  }catch(e){}
+}
+setInterval(()=>{for(const[id,o]of pcs)if(o.init&&o.pc.connectionState!=='connected'&&Date.now()-o.t0>9000){vClose(id)}vEnsure()},4000);
+async function toggleMic(){
+  audioOn();
+  if(!micOn){try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      micOn=true;try{const src=AC.createMediaStreamSource(micStream);micAn=AC.createAnalyser();micAn.fftSize=512;src.connect(micAn)}catch(e){}}
+    catch(e){$('vst').textContent='Não consegui acessar o microfone. Libere a permissão no navegador.';return}}
+  else micOn=false;
+  const tk=micTrack();for(const o of pcs.values())if(o.sender)o.sender.replaceTrack(tk).catch(()=>{});
+  if(net)net.presence({mic:micOn}).catch(()=>{});uiLobby();
+}
+const vbuf=new Uint8Array(512);
+function level(an){if(!an)return 0;an.getByteTimeDomainData(vbuf);let s=0;for(let i=0;i<vbuf.length;i++){const v=(vbuf[i]-128)/128;s+=v*v}return Math.sqrt(s/vbuf.length)}
+function talking(id){return Date.now()-(talkAt[id]||0)<350}
+function voiceTick(){const now=Date.now();for(const[id,o]of pcs)if(level(o.an)>.035&&!vMuted.has(id))talkAt[id]=now;if(micOn&&level(micAn)>.035)talkAt[myPeer||'me']=now}
 let lastAim='';
 setInterval(()=>{if(!net||!(mySeat===0||mySeat===1)||st.turn!==mySeat)return;const c=st.B[0];
   const v=[Math.round(aim*1000)/1000,Math.round(pull*100)/100,Math.round(c.x),Math.round(c.y),on8()?(call>=0?call:autoCall(st.B)):-1];const k=v.join();if(k!==lastAim){lastAim=k;net.presence({aim:v}).catch(()=>{})}},60);
@@ -547,6 +608,55 @@ function camTarget(c,a){
   return[new T.Vector3(cx_-dx*dist*Math.cos(pitch),R+dist*Math.sin(pitch)+6,cz-dz*dist*Math.cos(pitch)),new T.Vector3(cx_+dx*90,R,cz+dz*90)];
 }
 
+/* avatares */
+const CORES=['#2f6fc4','#c4161c','#f2c230','#1f8a4c','#e86a1c','#7a3fb0'],PELES=['#e6bf98','#c8946a','#9a6a46','#6b4630'];
+const SPEC=[[-1300,-760],[-900,-760],[-500,-760],[-100,-760],[1100,-650],[1500,-520],[-1750,450],[-1750,50],[-1750,-350]];
+const hashS=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const avs=new Map();let shootSpot=null;
+function makeAvatar(id){
+  const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8}),skin=std({color:PELES[hashS(id)%PELES.length],roughness:.7}),jeans=std({color:'#2b3a55',roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hair=std({color:'#1d1410',roughness:.9});
+  const cyl=(r1,r2,h,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,14),m);o.castShadow=true;return o};
+  for(const s of[-1,1]){const l=cyl(22,19,300,jeans);l.position.set(s*30,170,0);g.add(l);box(46,22,84,dark,s*30,11,14,g)}
+  box(112,52,62,jeans,0,320,0,g);
+  const torso=new T.Group();torso.position.y=330;g.add(torso);
+  const body=cyl(54,46,240,shirt);body.position.y=120;body.scale.z=.62;torso.add(body);
+  const neck=cyl(16,16,28,skin);neck.position.y=252;torso.add(neck);
+  const head=new T.Mesh(new T.SphereGeometry(46,20,16),skin);head.position.y=302;head.castShadow=true;torso.add(head);
+  const hr=new T.Mesh(new T.SphereGeometry(48,20,12,0,Math.PI*2,0,Math.PI/2.2),hair);hr.position.y=306;hr.rotation.x=-.3;torso.add(hr);
+  for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(5,8,6),dark);e.position.set(s*16,308,41);torso.add(e)}
+  const arms=[];for(const s of[-1,1]){const sh=new T.Group();sh.position.set(s*62,222,0);torso.add(sh);const up=cyl(18,16,110,shirt);up.position.y=-55;sh.add(up);
+    const fo=cyl(13,11,140,skin);fo.position.y=-180;sh.add(fo);const hd=new T.Mesh(new T.SphereGeometry(14,10,8),skin);hd.position.y=-255;sh.add(hd);arms.push(sh)}
+  const stick=cyl(3,6,560,std({color:'#e3c18a',roughness:.4}));stick.position.set(-88,290,22);g.add(stick);
+  const tag=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));tag.scale.set(230,58,1);tag.position.y=780;g.add(tag);
+  g.userData={shirt,torso,arms,stick,tag,key:'',ph:hashS(id)%100,init:false};scene.add(g);return g}
+function setTag(av,text,talk){const u=av.userData,k=text+'|'+talk;if(u.key===k)return;u.key=k;const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+  g.fillStyle=talk?'rgba(31,138,76,.95)':'rgba(10,14,12,.8)';g.beginPath();g.roundRect(4,8,248,48,14);g.fill();g.fillStyle='#fff';g.font='bold 26px Barlow,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text.slice(0,16),128,33);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;if(u.tag.material.map)u.tag.material.map.dispose();u.tag.material.map=tx;u.tag.material.needsUpdate=true}
+function standSpot(c,a){const dx=Math.cos(a),dy=Math.sin(a),X0=-112,X1=W+112,Y0=-112,Y1=H+112;let t=1e9;
+  if(dx>1e-6)t=Math.min(t,(c.x-X0)/dx);else if(dx<-1e-6)t=Math.min(t,(c.x-X1)/dx);if(dy>1e-6)t=Math.min(t,(c.y-Y0)/dy);else if(dy<-1e-6)t=Math.min(t,(c.y-Y1)/dy);
+  t=Math.min(Math.max(t+60,420),720);let x=c.x-dx*t,y=c.y-dy*t;
+  if(x>X0-50&&x<X1+50&&y>Y0-50&&y<Y1+50){const d=[[x-(X0-60),'l'],[(X1+60)-x,'r'],[y-(Y0-60),'t'],[(Y1+60)-y,'b']].sort((p,q)=>p[0]-q[0])[0][1];if(d==='l')x=X0-60;else if(d==='r')x=X1+60;else if(d==='t')y=Y0-60;else y=Y1+60}
+  return{x,y}}
+function updAvatars(t,dt,c,va){
+  const want=[];
+  if(!anim||!shootSpot)shootSpot=standSpot(c,va);
+  const occ=s=>{if(mode==='local')return{id:'L'+s,name:seatName(s),cor:s,me:true};if(s===mySeat)return{id:myPeer||'me',name:seatName(s),cor:myCor>=0?myCor:s,me:true};
+    const p=seatPeer(s);return p?{id:p.peer,name:seatName(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s}:null};
+  for(const s of[0,1]){const o=occ(s);if(!o)continue;const sh=st.winner==null&&st.turn===s;let pos,face;
+    if(sh){pos=shootSpot;face=anim?{x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}:c}else{const side=shootSpot.y<H/2?1:-1;pos={x:W/2+(s?200:-200),y:side>0?H+260:-260};face={x:W/2,y:H/2}}
+    want.push({...o,role:sh?'shoot':'wait',pos,face,hide:o.me&&sh&&!freeCam&&!topView&&!anim})}
+  if(net){let i=0;for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab)continue;const s=p.presence&&p.presence.seat;if(s===0||s===1)continue;const sl=SPEC[i++%SPEC.length];
+    const cr=p.presence&&p.presence.cor;want.push({id:p.peer,name:clean(p.presence&&p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,role:'spec',pos:{x:sl[0]+W/2,y:sl[1]+H/2},face:{x:W/2,y:H/2}})}}
+  const seen=new Set();
+  for(const w of want){seen.add(w.id);let av=avs.get(w.id);if(!av){av=makeAvatar(w.id);avs.set(w.id,av)}const u=av.userData;av.visible=!w.hide;
+    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY,wz(w.pos.y));if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*5));
+    av.lookAt(wx(w.face.x),FY,wz(w.face.y));
+    if(Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)av.visible=false;
+    const lean=w.role==='shoot'&&!anim?.85:0;u.torso.rotation.x+=(lean+Math.sin(t*1.1+u.ph)*.02-u.torso.rotation.x)*Math.min(1,dt*6);
+    if(w.role==='shoot'&&!anim){u.arms[0].rotation.set(-2.05,0,.1);u.arms[1].rotation.set(-.45-(w.me?pull:0)*.5,0,-.15)}else{u.arms[0].rotation.set(0,0,.1);u.arms[1].rotation.set(w.role==='wait'?-.25:0,0,w.role==='wait'?-.3:-.1)}
+    u.stick.visible=w.role==='wait';setTag(av,w.name,talking(w.me?(myPeer||'me'):w.id))}
+  for(const[id,av]of avs)if(!seen.has(id)){scene.remove(av);avs.delete(id)}
+}
 /* câmera livre */
 let freeCam=false,fyaw=0,fpit=0,fspeed=1;const fpos=new T.Vector3(),fkeys=new Set();
 function toggleFree(){
@@ -607,6 +717,7 @@ function frame(t){
   if(chalkAnim){chalkAnim.t+=dt;const k=chalkAnim.t,tip=cue.visible?cue.position.clone().add(new T.Vector3(Math.cos(aim)*6,0,Math.sin(aim)*6)):chalkRest.clone().add(new T.Vector3(0,30,0));
     if(k<.25)chalkM.position.lerpVectors(chalkRest,tip,k/.25);else if(k<.8){chalkM.position.copy(tip);chalkM.rotation.set(0,Math.sin(k*40)*.6,Math.PI/2)}else chalkM.position.lerpVectors(tip,chalkRest,Math.min(1,(k-.8)/.25));
     if(k>1.05){chalkAnim=null;chalkM.position.copy(chalkRest);chalkM.rotation.set(0,0,0)}}
+  voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   rd.render(scene,cam);requestAnimationFrame(frame);
 }
 
@@ -617,6 +728,19 @@ function pips(s){
   for(const n of[...ns,8]){const d=document.createElement('span');d.className='pip';const c=col(n);
     d.style.background=n>8?`linear-gradient(#f4efe2 0 26%,${c} 26% 74%,#f4efe2 74%)`:c;
     const i=document.createElement('i');i.textContent=n;d.appendChild(i);if(st.B.find(b=>b.n===n).in)d.classList.add('gone');el.appendChild(d)}
+}
+function uiLobby(){
+  const on=mode==='online'&&!!net;$('lobby').classList.toggle('hide',!on);if(!on)return;
+  for(const s of[0,1]){const mine=mySeat===s,p=mine?null:seatPeer(s),b=$('sb'+s);$('sn'+s).textContent=mine?seatName(s)+' (você)':p?seatName(s):'vaga';
+    b.classList.toggle('hide',!mine&&!!p);b.textContent=mine?'Levantar':'Sentar'}
+  const specs=net.peers().filter(p=>p.kind==='viewer'&&!(p.presence&&(p.presence.seat===0||p.presence.seat===1))).map(p=>p.sameTab?(clean($('nick').value)||'Você')+' (você)':clean(p.presence&&p.presence.nick)||'Visitante');
+  $('spl').textContent=specs.length?specs.join(', '):'ninguém';
+  $('mic').classList.toggle('hide',!voiceOK);$('mic').textContent=micOn?'Microfone ligado (clique para mutar)':'Ligar microfone';
+  const vp=$('vpl');vp.textContent='';let n=0,falando=[];
+  for(const p of net.peers()){if(p.sameTab||p.kind!=='viewer')continue;const o=pcs.get(p.peer),nm=clean(p.presence&&p.presence.nick)||'Visitante',b=document.createElement('button');
+    b.className='g chip'+(talking(p.peer)?' talk':'')+(vMuted.has(p.peer)?' mute':'');b.textContent=nm+(p.presence&&p.presence.mic?'':' · sem mic')+(o&&o.pc.connectionState==='connected'?'':' · conectando');
+    b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
+  if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
 function ui(){
   for(const s of[0,1]){$('n'+s).textContent=seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
@@ -631,6 +755,7 @@ function ui(){
   $('again').disabled=mode==='online'&&!(mySeat===0||mySeat===1);
   const ok=canAct();for(const id of['go','al','ar','gz'])$(id).disabled=!ok;$('ck').style.width=Math.round(chalk*100)+'%';
   const on=mode==='online';$('code').classList.toggle('hide',!on);if(!window.claude&&room)$('cp').classList.toggle('hide',!on);$('lv').classList.toggle('hide',!on);
+  uiLobby();
   $('mode').textContent=on?'Mesa online '+$('code').textContent:'Modo local: dois jogadores no mesmo aparelho';
   if(room){if(on){const n=net?net.peers().filter(p=>p.kind==='viewer').length:0;
       $('nst').textContent=`Mesa ${$('code').textContent}: ${n} na sala. ${mySeat===0||mySeat===1?'Você é o '+(mySeat?'jogador 2':'jogador 1')+'.':''} Passe o código para seu amigo abrir esta mesma página e entrar.`}
@@ -709,6 +834,11 @@ $('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let 
 $('jn').onclick=()=>joinTable($('cin').value);
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable($('cin').value)});
 $('lv').onclick=()=>leaveTable(false);
+for(const s of[0,1])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(!seatPeer(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
+$('mic').onclick=toggleMic;
+try{const v=+localStorage.getItem('sinuca-cor');if(v>=0&&v<6&&localStorage.getItem('sinuca-cor')!==null)myCor=v}catch(e){}
+CORES.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(i===myCor?' on':'');b.style.background=c;b.setAttribute('aria-label','Cor '+(i+1));
+  b.onclick=()=>{myCor=i;try{localStorage.setItem('sinuca-cor',i)}catch(e){}document.querySelectorAll('.sw').forEach((x,j)=>x.classList.toggle('on',j===i));if(net)net.presence({cor:i}).catch(()=>{})};$('cores').appendChild(b)});
 $('cp').onclick=()=>{const u=location.origin+location.pathname+'#mesa-'+$('code').textContent.toLowerCase();
   const done=ok=>{$('cp').textContent=ok?'Link copiado!':u;setTimeout(()=>{$('cp').textContent='Copiar link da mesa'},2500)};
   try{navigator.clipboard.writeText(u).then(()=>done(true),()=>done(false))}catch(e){done(false)}};
