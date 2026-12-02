@@ -683,7 +683,7 @@ function updAvatars(t,dt,c,va){
   for(const w of want){seen.add(w.id);let av=avs.get(w.id);if(!av){av=makeAvatar(w.id);avs.set(w.id,av)}const u=av.userData;av.visible=!w.hide;
     u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY,wz(w.pos.y));if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*5));
     av.lookAt(wx(w.face.x),FY,wz(w.face.y));
-    if(Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)av.visible=false;
+    {const hp=new T.Vector3(0,302,0);u.torso.localToWorld(hp);if((Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)||cam.position.distanceTo(hp)<150)av.visible=false}
     const lean=w.role==='shoot'&&!anim?.85:0;u.torso.rotation.x+=(lean+Math.sin(t*1.1+u.ph)*.02-u.torso.rotation.x)*Math.min(1,dt*6);
     if(w.role==='shoot'&&strokeFx&&anim){const h=Math.max(0,Math.min(1,(strokeFx.p-.9)/.45));u.torso.rotation.x=.85-h*.35*Math.min(1,strokeFx.t*4);u.arms[0].rotation.set(-2.05+h*.5,0,.1);u.arms[1].rotation.set(-1.1-h*.9,0,-.15)}
     else if(w.role==='shoot'&&!anim){u.arms[0].rotation.set(-2.05,0,.1);u.arms[1].rotation.set(-.45-(w.me?pull:0)*.4,0,-.15)}else{u.arms[0].rotation.set(0,0,.1);u.arms[1].rotation.set(w.role==='wait'?-.25:0,0,w.role==='wait'?-.3:-.1)}
@@ -726,7 +726,10 @@ function frame(t){
   for(const b of B){const m=balls[b.n];if(sinking[b.n])continue;const bx=b.n===0?c.x:b.x,by=b.n===0?c.y:b.y;m.visible=!b.in;if(b.in)continue;
     const u=m.userData;if(u.x!=null){const dx=bx-u.x,dy=by-u.y,d=Math.hypot(dx,dy);if(d>.001&&d<60){const qq=new T.Quaternion().setFromAxisAngle(new T.Vector3(dy/d,0,-dx/d),d/R);m.quaternion.premultiply(qq)}}
     u.x=bx;u.y=by;m.position.set(wx(bx),R+(b.n===0&&anim&&anim.hop&&anim.el<.34?Math.sin(Math.PI*anim.el/.34)*anim.hop*30:0),wz(by))}
-  {let p,l,sp=7;if(anim&&!topView){const dx=Math.cos(aim+look),dz=Math.sin(aim+look);p=new T.Vector3(-dx*860,400,-dz*860);l=new T.Vector3(dx*120,-40,dz*120);sp=1.6}else[p,l]=camTarget(c,viewA);
+  {let p,l,sp=7;if(anim&&!topView){const dx=Math.cos(aim+look),dz=Math.sin(aim+look);p=new T.Vector3(-dx*860,400,-dz*860);l=new T.Vector3(dx*120,-40,dz*120);sp=1.6}else if(!topView&&mode==='online'&&st.turn!==mySeat&&st.winner==null){
+      const a2=viewA+.75,D=dist*2.2,el=Math.max(.5,Math.min(1.3,pitch+.3));
+      p=new T.Vector3(wx(c.x)-Math.cos(a2)*D*Math.cos(el),R+D*Math.sin(el),wz(c.y)-Math.sin(a2)*D*Math.cos(el));l=new T.Vector3(wx(c.x)+Math.cos(va)*120,0,wz(c.y)+Math.sin(va)*120)}
+    else[p,l]=camTarget(c,viewA);
     const k=firstCam?1:1-Math.exp(-dt*sp);firstCam=false;if(!freeCam){camPos.lerp(p,k);camLook.lerp(l,k)}}
   if(freeCam)freeStep(dt);else{cam.position.copy(camPos);cam.up.set(topView?(portrait?1:0):0,topView?0:1,topView&&!portrait?-1:0);cam.lookAt(camLook)}
   lamps.visible=!topView||freeCam;fan.rotation.y+=dt*5;
