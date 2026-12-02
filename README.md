@@ -18,6 +18,9 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Crítico aleatório:** toda pancada tem 25% de chance de sair crítica, com **3x** a força e a velocidade (aviso CRÍTICO! 3x, estrondo e branca pulando alto).
 - **Crítico forçado:** aperte **X** (ou o botão Forçar crítico) para armar; a próxima pancada sai crítica com certeza, com **2,1x** a força. Depois de usado, desarma.
 - **Taco canhão de mola:** aperte **T** (ou o botão Taco) para trocar. Cada toque no **Ctrl** dá uma carga na mola (a alavanca vermelha bombeia e o pistão recolhe), até **15 cargas**. **Espaço** dispara (no celular: botões Segure para tacar = carga e Disparar). A força cresce por carga: 1 carga = 0,25x a força máxima do taco normal, 7 cargas ≈ 1,2x, 15 cargas = **10x**. Os críticos (aleatório 3x e forçado 2,1x) multiplicam por cima. **Esc** descarrega. Não gasta giz e nunca falha, mas o efeito na branca é 40% mais fraco e o coice desvia um pouquinho a mira.
+- **Varal (estilingue):** segure **Ctrl** e puxe o mouse para trás para esticar o elástico entre os dois postes; arrastar para o lado faz a branca sair em **curva** (o medidor mostra "CURVA → 40%"). Sem efeito, sem giz.
+- **Marreta:** segure **Ctrl** e puxe para levantar a marreta; ao soltar ela bate de cima e a branca **pula por cima das outras bolas** (quanto mais forte, mais tempo no ar), perde força ao cair e a mira é menos precisa.
+- **GRAXA VÉIA (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Aperte **T** até achar o taco preto e dourado. Toda bola que encostar na branca fica escorregadia e anda o **dobro**, e os gêmeos gritam a cada batida. Vale só uma tacada; depois volta para o seu taco.
 - **Efeito:** clique na bolinha branca do painel.
 - **Giz:** clique no giz azul da mesa ou aperte **G**.
 - **Bola na mão:** arraste a branca.
