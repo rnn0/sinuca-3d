@@ -30,9 +30,10 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 ## A cidade lá fora (inspirada em Toledo-PR)
 
 Saindo pela porta do Bar do Zé:
-- Rua Barão do Rio Branco, com padaria, farmácia, mercado e lanchonete vizinhos do bar e carros estacionados
+- Av. Ministro Cirne Lima, com padaria, farmácia, mercado e lanchonete vizinhos do bar e carros estacionados
+- **FAG Toledo** (Centro Universitário Assis Gurgacz) bem em frente: a porta do bar fica de frente para o portão e a entrada da faculdade
 - Praça Willy Barth com a Catedral Cristo Rei (versão estilizada, com vitrais)
-- Teatro Municipal de vidro e concreto, agropecuária, supermercado e prédios
+- Teatro Municipal de vidro e concreto e prédios
 - Av. Maripá com canteiro central e ipês
 - Lago Municipal com ilha, pista de caminhada, quiosques, pedalinhos, aquário e letreiro TOLEDO
 - Silos de cooperativa (capital do agronegócio)
