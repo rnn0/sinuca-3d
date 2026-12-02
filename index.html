@@ -1145,7 +1145,7 @@ function frame(t){
   {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
   tipMat.color.copy(tipBlue).lerp(tipWorn,1-chalk);
   const showCue=!anim&&st.winner==null&&!c.in&&drag!=='place'&&(mine||mode==='online');
-  const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(st.turn),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=4?k|0:0})();
+  const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(st.turn),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=6?k|0:0})();
   cue.visible=showCue&&kind===0;gun.visible=showCue&&kind===1;sling.visible=showCue&&kind===2;ham.visible=showCue&&kind===3;gxCue.visible=showCue&&kind===4;starW.visible=showCue&&kind===5;mageW.visible=showCue&&kind===6;zapTick(dt);puffTick(dt);
   if(strokeFx&&strokeFx.k===1){const s=strokeFx;s.t+=dt;if(s.t>.9)strokeFx=null;else{
     const dx=Math.cos(s.a),dz=Math.sin(s.a),k=s.t,f=Math.min(1,s.p/PMAX),hard=Math.max(0,Math.min(1,(s.p-.9)/.45)),q=Math.min(1,k/.03);
