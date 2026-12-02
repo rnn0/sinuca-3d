@@ -143,6 +143,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
   <div class="on-line" id="online">
     <h3>Jogar online</h3>
     <input type="text" id="nick" maxlength="16" placeholder="Seu apelido" aria-label="Apelido">
+    <button id="mm" disabled>Achar partida</button>
     <button id="mk">Criar mesa</button>
     <input type="text" id="cin" maxlength="4" placeholder="Código" aria-label="Código da mesa">
     <button class="g" id="jn">Entrar</button>
@@ -305,7 +306,7 @@ function settleSeat(){
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}ui();
 }
 async function joinTable(code){
-  if(!room)return;code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
+  if(!room)return;if(fila)filaStop();code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
   mesaCode=code;loadScores();
@@ -317,6 +318,19 @@ async function joinTable(code){
   $('code').textContent=code.toUpperCase();try{history.replaceState(null,'','#mesa-'+code)}catch(e){}
   ui();
 }
+/* matchmaking: fila pública; pares por ordem de chegada, código da mesa derivado dos dois ids */
+let fila=null,filaPair='',filaT=0;
+function filaStop(msg){const f=fila;fila=null;filaPair='';if(f)f.leave().catch(()=>{});$('mm').textContent='Achar partida';if(msg)$('nst').textContent=msg}
+async function toggleFila(){if(fila){filaStop('Busca cancelada.');return}if(!room)return;
+  $('mm').textContent='Cancelar busca';$('nst').textContent='Procurando adversário…';
+  try{fila=await room.join('fila')}catch(e){filaStop('Não consegui entrar na fila agora.');return}
+  fila.presence({t:Date.now(),nick:clean($('nick').value)}).catch(()=>{});fila.onPeers(filaCheck)}
+function filaCheck(){if(!fila)return;const ps=fila.peers().filter(p=>p.presence&&p.presence.t).sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1)),i=ps.findIndex(p=>p.sameTab);
+  $('nst').textContent='Procurando adversário… ('+ps.length+' na fila)';if(i<0)return;const o=ps[i%2?i-1:i+1];if(!o){filaPair='';return}
+  const key=[ps[i].peer,o.peer].sort().join();if(key!==filaPair){filaPair=key;filaT=Date.now();setTimeout(filaCheck,1700);return}
+  if(Date.now()-filaT<1500)return;// par precisa ficar estável para os dois chegarem no mesmo código
+  let h=7;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let k=0;k<4;k++){c+=A[h%A.length];h=Math.floor(h/A.length)}
+  filaStop('Adversário encontrado: '+(clean(o.presence.nick)||'Visitante')+'!');joinTable(c)}
 async function leaveTable(quiet){
   vCloseAll();if(net){try{await net.leave()}catch(e){}}net=null;mySeat=null;
   if(!quiet){mode='local';st=fresh();anim=null;pending=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}ui()}
@@ -1416,7 +1430,7 @@ addEventListener('hashchange',()=>{const h=location.hash.match(/^#mesa-([a-z0-9]
 (async()=>{try{room=window.claude?await window.claude.use('room'):supaRoom()}catch(e){room=null}
   if(!room){$('nst').textContent='O multiplayer não está configurado (veja config.js). Dá para jogar a dois no mesmo aparelho.';return}
   if(!window.claude){$('cp').classList.remove('hide')}
-  for(const id of['mk','jn','cin'])$(id).disabled=false;ui();
+  for(const id of['mk','jn','cin','mm'])$(id).disabled=false;$('mm').onclick=toggleFila;ui();
   const h=location.hash.match(/^#mesa-([a-z0-9]{4})$/);if(h)joinTable(h[1]);
 })();
 }
