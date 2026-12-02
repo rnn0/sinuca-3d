@@ -620,6 +620,7 @@ const CORES=['#2f6fc4','#c4161c','#f2c230','#1f8a4c','#e86a1c','#7a3fb0'],PELES=
 const SPEC=[[-1300,-760],[-900,-760],[-500,-760],[-100,-760],[1100,-650],[1500,-520],[-1750,450],[-1750,50],[-1750,-350]];
 const hashS=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const avs=new Map();let shootSpot=null;
+const WAIT=[{x:-550,y:-270},{x:1550,y:770}];
 function makeAvatar(id){
   const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8}),skin=std({color:PELES[hashS(id)%PELES.length],roughness:.7}),jeans=std({color:'#2b3a55',roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hair=std({color:'#1d1410',roughness:.9});
   const cyl=(r1,r2,h,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,14),m);o.castShadow=true;return o};
@@ -650,7 +651,7 @@ function updAvatars(t,dt,c,va){
   const occ=s=>{if(mode==='local')return{id:'L'+s,name:seatName(s),cor:s,me:true};if(s===mySeat)return{id:myPeer||'me',name:seatName(s),cor:myCor>=0?myCor:s,me:true};
     const p=seatPeer(s);return p?{id:p.peer,name:seatName(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s}:null};
   for(const s of[0,1]){const o=occ(s);if(!o)continue;const sh=st.winner==null&&st.turn===s;let pos,face;
-    if(sh){pos=shootSpot;face=anim?{x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}:c}else{const side=shootSpot.y<H/2?1:-1;pos={x:W/2+(s?200:-200),y:side>0?H+260:-260};face={x:W/2,y:H/2}}
+    if(sh){pos=shootSpot;face=anim?{x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}:c}else{pos=WAIT[s];face={x:W/2,y:H/2}}
     want.push({...o,role:sh?'shoot':'wait',pos,face,hide:o.me&&sh&&!freeCam&&!topView&&!anim})}
   if(net){let i=0;for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab)continue;const s=p.presence&&p.presence.seat;if(s===0||s===1)continue;const sl=SPEC[i++%SPEC.length];
     const cr=p.presence&&p.presence.cor;want.push({id:p.peer,name:clean(p.presence&&p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,role:'spec',pos:{x:sl[0]+W/2,y:sl[1]+H/2},face:{x:W/2,y:H/2}})}}
