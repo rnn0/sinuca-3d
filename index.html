@@ -455,10 +455,10 @@ for(const y of[FY+600,FY+760]){box(1500,12,100,mWood2,-1100,y,-RZ+52);
     const b=new T.Mesh(new T.CylinderGeometry(18,18,85,14),m);b.position.set(x,y+48,-RZ+55);scene.add(b);const n=new T.Mesh(new T.CylinderGeometry(6,14,36,10),m);n.position.set(x,y+108,-RZ+55);scene.add(n);
     const ck=new T.Mesh(new T.CylinderGeometry(6.5,6.5,10,8),std({color:'#8a5a2b'}));ck.position.set(x,y+130,-RZ+55);scene.add(ck)}}
 plane(420,110,std({map:sign(420,110,(g,w,h)=>{g.fillStyle='#fff7dc';g.fillRect(0,0,w,h);g.strokeStyle='#b0151b';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);
-  g.fillStyle='#b0151b';g.font='bold 46px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('FIADO SÓ AMANHÃ',w/2,h/2+2)}),roughness:.8}),300,FY+640,-RZ+3);
+  g.fillStyle='#b0151b';let fs=50;do{g.font=`bold ${fs}px Arial`;fs-=2}while(g.measureText('FIADO SÓ AMANHÃ').width>w-50&&fs>12);g.textAlign='center';g.textBaseline='middle';g.fillText('FIADO SÓ AMANHÃ',w/2,h/2+3)}),roughness:.8}),300,FY+640,-RZ+3);
 plane(520,380,std({map:sign(520,380,(g,w,h)=>{g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);g.fillStyle='#f4f1e6';g.font='bold 40px "Comic Sans MS",cursive';g.textAlign='center';g.fillText('CARDÁPIO',w/2,62);
   g.font='28px "Comic Sans MS",cursive';g.textAlign='left';const it=[['Cerveja 600ml','12,00'],['Dose de cachaça','5,00'],['Coxinha','7,00'],['Porção de fritas','25,00'],['Ficha da sinuca','2,00']];
-  it.forEach(([a,b],i)=>{g.fillText(a,34,122+i*50);g.textAlign='right';g.fillText(b,w-34,122+i*50);g.textAlign='left'})}),roughness:.9}),RX-3,FY+640,250,0,-Math.PI/2);
+  it.forEach(([a,b],i)=>{g.fillText(a,34,122+i*50);g.textAlign='right';g.fillText(b,w-34,122+i*50);g.textAlign='left'})}),roughness:.9}),RX-3,FY+640,-120,0,-Math.PI/2);
 // TV com futebol
 box(30,250,420,std({color:'#151515',roughness:.4}),RX-60,FY+790,-850);box(50,20,20,std({color:'#333',metalness:.6}),RX-25,FY+790,-850);
 const tvT=ctex(400,232,(g,w,h)=>{g.fillStyle='#2f8a3a';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle=i%2?'#2a7f35':'#33923f';g.fillRect(i*50,0,50,h)}
@@ -467,8 +467,11 @@ const tvT=ctex(400,232,(g,w,h)=>{g.fillStyle='#2f8a3a';g.fillRect(0,0,w,h);for(l
   g.fillStyle='rgba(0,0,0,.7)';g.fillRect(8,8,150,30);g.fillStyle='#fff';g.font='bold 20px Arial';g.fillText('BRA 2 x 1 URU',16,30)});
 plane(390,222,new T.MeshBasicMaterial({map:tvT}),RX-76,FY+790,-850,0,-Math.PI/2);
 // taqueira
-box(14,600,380,mWood2,RX-8,FY+480,650);
-for(let i=0;i<5;i++){const t=new T.Mesh(new T.CylinderGeometry(3,6,560,10),std({color:i%2?'#e1bf88':'#c99a5b',roughness:.4}));t.position.set(RX-28,FY+460,520+i*65);scene.add(t)}
+box(14,620,380,mWood2,RX-8,FY+470,650);box(40,22,380,mWoodB,RX-28,FY+690,650);box(46,26,380,mWoodB,RX-30,FY+175,650);
+for(let i=0;i<5;i++){const z=520+i*65,x=RX-34,g=new T.Group();g.position.set(x,FY+188,z);g.rotation.z=.03;scene.add(g);
+  const pc=(r0,r1,len,y,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r0,len,12),m);o.position.y=y+len/2;g.add(o)};
+  pc(6.6,6.2,30,0,std({color:'#1a1410',roughness:.6}));pc(6.2,5.6,150,30,std({map:woodBT,roughness:.35}));pc(5.6,5,40,180,std({color:['#7a1e1e','#1f3f7a','#1a1410','#2f6a3a','#5a3a1a'][i],roughness:.5}));
+  pc(5,4.8,6,220,std({color:'#c0c0c0',metalness:.8,roughness:.3}));pc(4.8,2.7,300,226,std({color:'#e3c18a',roughness:.35}));pc(2.7,2.6,9,526,std({color:'#f6f1e4'}));pc(2.5,2.5,3,535,std({color:'#3f88d6',roughness:.9}))}
 // geladeira de cerveja
 {const fx_=RX-130,fz=-RZ+170;box(200,760,250,std({color:'#e9e9e9',roughness:.5}),fx_,FY+380,fz);
   plane(220,560,new T.MeshBasicMaterial({map:ctex(220,560,(g,w,h)=>{g.fillStyle='#d9ecf5';g.fillRect(0,0,w,h);for(let r=0;r<5;r++){g.fillStyle='#9fb3bb';g.fillRect(0,100+r*105,w,5);for(let i=0;i<7;i++){g.fillStyle='#5a2e0e';g.fillRect(10+i*30,30+r*105,20,70);g.fillStyle='#d9b45a';g.fillRect(10+i*30,60+r*105,20,18)}}})}),fx_-101,FY+330,fz,0,-Math.PI/2);
