@@ -1,0 +1,36 @@
+# Sinuca 3D · bola 8
+
+Jogo de sinuca (bola 8) em 3D no navegador, com multiplayer online. Inspirado no *Bilhar 3D Pool* da Steam.
+
+- 3D com [three.js](https://threejs.org/) (r128), salão com bar, luminárias e sombras
+- Física própria: colisões, tabelas, bocas das caçapas, efeito (alto, baixo e lateral)
+- Regras da bola 8: mesa aberta, lisas e listradas, faltas, bola na mão só quando o adversário não acerta nenhuma bola ou a branca cai, bola 8 cantada
+- Multiplayer via [Supabase Realtime](https://supabase.com/docs/guides/realtime) (broadcast + presence), sem servidor próprio
+
+## Como jogar
+
+- **Mirar:** arraste na mesa (também mexe a câmera). Roda do mouse aproxima. Setas giram a mira (Shift = fino).
+- **Tacar:** segure **Ctrl**, puxe o mouse para trás para dar força e solte o Ctrl. Esc cancela.
+- **Efeito:** clique na bolinha branca do painel.
+- **Bola na mão:** arraste a branca.
+- **Bola 8:** clique na caçapa para cantar (a azul é a cantada).
+- **Celular:** arraste para mirar e segure o botão Tacar.
+- **V** alterna para a visão de cima.
+
+## Online
+
+1. Clique em **Criar mesa** e passe o código de 4 letras (ou o link da mesa) para o amigo.
+2. O amigo abre o site e entra com o código.
+
+## Rodar / publicar
+
+É um site estático: `index.html` + `config.js`. Não tem build.
+
+- Local: `python3 -m http.server` e abra `http://localhost:8000`
+- Vercel: *Add New → Project*, importe este repositório e clique em Deploy (sem configurações).
+
+### Supabase
+
+Em `config.js`, preencha a **Project URL** e a chave **publishable** (ou `anon`) do seu projeto Supabase.
+Nunca coloque a chave *secret* / `service_role` no código.
+Se o online não conectar, confira em **Realtime → Settings** se o acesso público aos canais está permitido.
