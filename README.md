@@ -75,3 +75,9 @@ Saindo pela porta do Bar do Zé:
 Em `config.js`, preencha a **Project URL** e a chave **publishable** (ou `anon`) do seu projeto Supabase.
 Nunca coloque a chave *secret* / `service_role` no código.
 Se o online não conectar, confira em **Realtime → Settings** se o acesso público aos canais está permitido.
+
+## Easter eggs
+- **Super aderência:** passe giz 5 vezes seguidas antes de tacar (taco clássico ou Graxa Véia). O taco gruda na branca: efeito em dobro, nunca falha, e o efeito lateral faz a branca andar em curva.
+- **Bola nos gêmeos:** toda pancada tem 18% de chance de uma bola voar da mesa na cabeça do Márcio ou do Marcelo. Ele fica vermelho, ganha um curativo e passa uns 25 segundos bravo, xingando e balançando o punho.
+- **Bebidas (B):** Coca-Cola tira 2 de tontura e dá +12% de força nas 2 próximas tacadas. Cachaça (+1) e Pinga (+2) deixam a mira balançando sozinha e aumentam a chance de crítico; com 4+ a tela fica embaçada e torta. A tontura cai 1 por minuto e os outros veem seu boneco cambaleando.
+- **GRAAAXAAA:** em 8% das tacadas, os gêmeos vêm até a mesa no meio da jogada e chacoalham ela gritando. As bolas tremem e qualquer bola (menos a branca e a 8) muito perto de uma caçapa cai e conta como encaçapada.
