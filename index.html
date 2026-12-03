@@ -164,7 +164,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 <script src="config.js"></script>
 <script>
 {
-const W=1200,H=600,R=11.5,CG=32,SG=24,STEP=1/900,PMAX=1.35,FR=276,VMAX=2280,EB=.95,EC=.78;
+const W=1200,H=600,R=11.5,CG=32,SG=24,STEP=1/900,PMAX=1.35,FR=276,VMAX=2280,EB=.95,EC=.86;
 const COL={1:'#f2c230',2:'#1f4fc4',3:'#d12a2a',4:'#5d2d8c',5:'#f0761b',6:'#14804a',7:'#7d1f24',8:'#141414'};
 const col=n=>COL[n>8?n-8:n];
 const grp=n=>n<8?'lisas':'listradas';
@@ -205,7 +205,7 @@ function step(B,dt,log){
   if(log.icel&&!c0.in){const L=log.icep,lp=L[L.length-1];if(!lp||(c0.x-lp[0])**2+(c0.y-lp[1])**2>400)L.length<220&&(c0.vx||c0.vy)&&L.push([c0.x,c0.y]);
     for(const b of B){if(b.in||b.n===0||b.frz||(b.fc|0)>=2||!(b.vx||b.vy))continue;for(const q of L)if((b.x-q[0])**2+(b.y-q[1])**2<(R+6)**2){b.frz=true;b.fc=(b.fc|0)+1;break}}}
   if(log.cl)for(const q of log.cl){if(!q.a)continue;const sp=Math.hypot(q.vx,q.vy),ns=sp-FR*dt;if(ns<=3){q.a=0;continue}q.vx*=ns/sp;q.vy*=ns/sp;q.x+=q.vx*dt;q.y+=q.vy*dt;
-    if(q.x<R||q.x>W-R){q.vx*=-EC;q.x=Math.max(R,Math.min(W-R,q.x))}if(q.y<R||q.y>H-R){q.vy*=-EC;q.y=Math.max(R,Math.min(H-R,q.y))}
+    if(q.x<R||q.x>W-R){q.vx*=-EC;q.vy*=EC;q.x=Math.max(R,Math.min(W-R,q.x))}if(q.y<R||q.y>H-R){q.vy*=-EC;q.vx*=EC;q.y=Math.max(R,Math.min(H-R,q.y))}
     for(const b of B){if(b.in||b.n===0||b.ghost)continue;const dx=b.x-q.x,dy=b.y-q.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;const d=Math.sqrt(d2)||1,nx=dx/d,ny=dy/d,vn=(q.vx-(b.vx||0))*nx+(q.vy-(b.vy||0))*ny;if(vn>0){const im=vn*(1+EB)/2;b.vx=(b.vx||0)+im*nx;b.vy=(b.vy||0)+im*ny;snd('ball',vn,b.x,b.y)}q.a=0;log.zaps.push([b.n,-1]);break}}
   if(log.twice&&!log.twDone&&log.t>=.6&&!c0.in){log.twDone=true;c0.vx+=log.dx*log.v0*.6;c0.vy+=log.dy*log.v0*.6}
   if(log.cv&&log.first==null&&!log.railed&&(c0.vx||c0.vy)){const r=log.cv*2.2*dt,cs=Math.cos(r),sn=Math.sin(r),vx=c0.vx;c0.vx=vx*cs-c0.vy*sn;c0.vy=vx*sn+c0.vy*cs}
@@ -231,7 +231,7 @@ function step(B,dt,log){
     for(const[x1,y1,x2,y2]of segs){const ex=x2-x1,ey=y2-y1,l2=ex*ex+ey*ey;let t=((b.x-x1)*ex+(b.y-y1)*ey)/l2;t=t<0?0:t>1?1:t;
       const px=x1+ex*t,py=y1+ey*t,dx=b.x-px,dy=b.y-py,d2=dx*dx+dy*dy;if(d2>=R*R||d2===0)continue;
       const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=px+nx*R;b.y=py+ny*R;const vn=(b.vx||0)*nx+(b.vy||0)*ny;if(vn>=0)continue;
-      b.frz=false;b.vx-=(1+EC)*vn*nx;b.vy-=(1+EC)*vn*ny;snd('rail',-vn,b.x,b.y);if(log.first!=null)log.rail=true;
+      b.frz=false;b.vx=(b.vx-2*vn*nx)*EC;b.vy=(b.vy-2*vn*ny)*EC;snd('rail',-vn,b.x,b.y);if(log.first!=null)log.rail=true;
       if(b.n===0&&!log.railed){log.railed=true;if(log.sx){b.vx+=-ny*log.sx*vn*.35;b.vy+=nx*log.sx*vn*.35}}}
     const th=R*.8;if(b.x<-th||b.x>W+th||b.y<-th||b.y>H+th){b.in=true;b.vx=b.vy=0;log.pocketed.push(b.n);if(b.n===0)log.scratch=true;
       let p=PK[0],pi=0,bd=1e9;PK.forEach((q,i)=>{const dd=(q[0]-b.x)**2+(q[1]-b.y)**2;if(dd<bd){bd=dd;p=q;pi=i}});log.where[b.n]=pi;snd('pocket',0,b.x,b.y);if(!quietSim)fx.push({n:b.n,x:b.x,y:b.y,px:p[0],py:p[1],t:0})}}
@@ -512,8 +512,8 @@ function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c
   if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
 function noise(g,w,h,a,n){for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
 const feltT=ctex(256,256,(g,w,h)=>{g.fillStyle='#1f7a30';g.fillRect(0,0,w,h);noise(g,w,h,.08,9000)},[1/110,1/110]);
-const woodDraw=(base,dark)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<140;i++){g.strokeStyle=`rgba(${Math.random()<.6?dark:'255,200,150'},${.05+Math.random()*.12})`;g.lineWidth=1+Math.random()*3;g.beginPath();const y=Math.random()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/60+i)*6);g.stroke()}};
-const woodT=ctex(512,512,woodDraw('#5b2213','20,5,0'),[1/380,1/380]);
+const woodDraw=(base,dark)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<Math.round(h*.28);i++){g.strokeStyle=`rgba(${Math.random()<.6?dark:'255,200,150'},${.05+Math.random()*.12})`;g.lineWidth=1+Math.random()*3;const y0=Math.random()*h;for(const dy of[-h,0,h]){g.beginPath();for(let x=0;x<=w;x+=16){const y=y0+dy+Math.sin(x/w*Math.PI*6+i)*6;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}};// emenda sem costura: senoide fecha no período da textura
+const woodT=ctex(1024,1024,woodDraw('#5b2213','20,5,0'),[1/260,1/260]);
 const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,woodDraw('#5b2213','20,5,0'));
 const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#d8cdb0';g.fillRect(0,0,w,h);noise(g,w,h,.05,3000);
   const sprig=(x,y,s)=>{g.save();g.translate(x,y);g.rotate(s);g.strokeStyle='rgba(120,110,60,.55)';g.fillStyle='rgba(150,140,70,.45)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-25,0,-50);g.stroke();
@@ -525,7 +525,7 @@ function ballTex(n){return ctex(512,256,(g,w,h)=>{g.fillStyle=n===0||n>8?'#f4efe
   if(n>0)for(const x of[w*.25,w*.75]){g.fillStyle='#fbf8f0';g.beginPath();g.ellipse(x,h/2,34,46,0,0,7);g.fill();g.fillStyle='#111';g.font='bold 50px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,h/2+2)}
   if(n===0){g.fillStyle='#c52b2b';for(const[x,y]of[[128,128],[384,128],[256,30],[256,226]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}}})}
 const std=(o)=>new T.MeshStandardMaterial(o);
-const mFelt=std({map:feltT,roughness:.95}),mCush=std({map:feltT,color:'#d8e8d8',roughness:.95}),mWood=std({map:woodT,roughness:.45,metalness:.05});
+const mFelt=std({map:feltT,roughness:.95}),mCush=mFelt,mWood=std({map:woodT,roughness:.45,metalness:.05});
 const mWood2=std({map:wood2T,roughness:.6}),mWoodB=std({map:woodBT,roughness:.45}),mBlack=std({color:'#060606',roughness:.9,side:T.DoubleSide});
 function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 
@@ -541,7 +541,8 @@ function ext(shape,depth,m,top){const g=new T.ExtrudeGeometry(shape,{depth,bevel
 const felt=ext(toShape(holePts),4,mFelt,0);felt.receiveShadow=true;
 const tl=[[CG,0],[W/2-SG,0],[W/2-SG+11.1,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
 const mx=p=>p.map(([x,y])=>[W-x,y]),my=p=>p.map(([x,y])=>[x,H-y]);
-for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14,mCush,14);o.receiveShadow=true;o.castShadow=true}
+for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14,mCush,14);o.receiveShadow=true;o.castShadow=true;
+  const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),d=Math.max(-x,x-W,-y,y-H,0);if(a.getZ(i)<.01&&d>20)a.setZ(i,-3.2)}a.needsUpdate=true;o.geometry.computeVertexNormals()}
 const RW=80,outer=new T.Shape();outer.moveTo(-26-RW+40,-26-RW);
 {const x0=-26-RW,y0=-26-RW,x1=W+26+RW,y1=H+26+RW,r=40;outer.lineTo(x1-r,y0);outer.quadraticCurveTo(x1,y0,x1,y0+r);outer.lineTo(x1,y1-r);outer.quadraticCurveTo(x1,y1,x1-r,y1);outer.lineTo(x0+r,y1);outer.quadraticCurveTo(x0,y1,x0,y1-r);outer.lineTo(x0,y0+r);outer.quadraticCurveTo(x0,y0,x0+r,y0)}
 outer.holes.push(toShape(holePts,T.Path));
