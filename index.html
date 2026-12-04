@@ -69,6 +69,7 @@ input[type=text]{background:#0b110e;color:var(--ink);border:1px solid var(--line
 .on-line h3{margin:0;font:700 22px/1 "Barlow Condensed",sans-serif;flex-basis:100%}
 .code{font:700 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;color:var(--chalk)}
 #nst{color:var(--mute);font-size:14px;flex-basis:100%}
+.elo{flex-basis:100%;font-size:14px;color:var(--chalk)}.elo:empty{display:none}.elo b{color:#ffd84a}
 .sl{display:block;font-size:12px;color:var(--mute)}
 .pers{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:center}
 .pers h3{margin:0 0 6px;font:700 22px/1 "Barlow Condensed",sans-serif}
@@ -151,6 +152,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <span class="code hide" id="code"></span>
     <button class="g hide" id="cp">Copiar link da mesa</button>
     <button class="g hide" id="lv">Sair da mesa</button>
+    <div id="elo" class="elo"></div>
     <div id="nst">Conectando…</div>
     <div id="lobby" class="lobby hide">
       <div class="seat"><span class="sl">Jogador 1</span><b id="sn0">vaga</b><button class="g" id="sb0">Sentar</button></div>
@@ -298,7 +300,7 @@ function readState(d){
   const g=x=>x==='lisas'||x==='listradas'?x:null;
   return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul};
 }
-function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null)setTimeout(loadScores,3000);
+function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null){setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(3),2500)}
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};if(RANK()){d.k=0;d.shk=0;d.hit=-1;d.sa=0;d.ck=0;d.g=0}const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
   startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
@@ -327,7 +329,7 @@ async function joinTable(code){
 let fila=null,filaPair='',filaT=0;
 let filaRk=false;const RANK=()=>mode==='online'&&mesaCode[0]==='0';
 function filaStop(msg){const f=fila;fila=null;filaPair='';if(f)f.leave().catch(()=>{});$('mm').textContent='Achar partida';$('rk').textContent='Fila ranqueada';$('mm').disabled=$('rk').disabled=!room;if(msg)$('nst').textContent=msg}
-async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;filaRk=!!rk;
+async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;if(rk&&!clean($('nick').value).trim()){$('nst').textContent='Digite um apelido para jogar ranqueado: é nele que fica o seu Elo.';$('nick').focus();return}filaRk=!!rk;
   $(rk?'rk':'mm').textContent='Cancelar busca';$(rk?'mm':'rk').disabled=true;$('nst').textContent=rk?'Procurando adversário ranqueado…':'Procurando adversário…';
   try{fila=await room.join(rk?'fila-rank':'fila')}catch(e){filaStop('Não consegui entrar na fila agora.');return}
   fila.presence({t:Date.now(),nick:clean($('nick').value)}).catch(()=>{});fila.onPeers(filaCheck);
@@ -505,7 +507,7 @@ function doRewind(remote){if(!anim||(!remote&&(!anim.local||!anim.rw)))return;if
 function finish(){
   const a=anim;anim=null;
   if(a.p>1&&!a.log.scratch&&a.log.pocketed.some(n=>n>0))npcShout();
-  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner))}
+  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner)).then(()=>{if(RANK())setTimeout(()=>showEloResult(3),1500)})}
   else{st={...st,B:clone(a.B)};if(pending){st=pending;pending=null}}
   call=-1;manualCall=false;
   spin={x:0,y:0};look=0;drawSpin();ui();
@@ -630,7 +632,7 @@ plane(520,380,std({map:sign(520,380,(g,w,h)=>{g.fillStyle='#1d2a22';g.fillRect(0
 // TV com futebol
 box(30,250,420,std({color:'#151515',roughness:.4}),RX-60,FY+790,-850);box(50,20,20,std({color:'#333',metalness:.6}),RX-25,FY+790,-850);
 /* placar do bar: confrontos da mesa e ranking geral (tabela partidas no Supabase) */
-let mesaCode='',scoreRows=[],dbc=null;
+let mesaCode='',scoreRows=[],dbc=null,eloRows=[],boardPg=0;
 function db(){const cfg=window.SINUCA_CONFIG||{};if(!dbc&&window.supabase&&cfg.url&&cfg.key&&!/COLE_AQUI/.test(cfg.url+cfg.key))try{dbc=window.supabase.createClient(cfg.url,cfg.key)}catch(e){}return dbc&&dbc.from?dbc:null}
 const boardC=[0,1].map(()=>{const c=document.createElement('canvas');c.width=760;c.height=540;return c}),boardT=boardC.map(c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t});
 boardT.forEach((t,i)=>{box(16,500,700,mWood2,-RX+8,FY+660,i?520:-420);plane(680,483,new T.MeshBasicMaterial({map:t,color:'#d8d8d8'}),-RX+17,FY+660,i?520:-420,0,Math.PI/2)});
@@ -639,18 +641,30 @@ function drawBoards(err){
   const show=(i,title,lines,empty)=>{const g=boardC[i].getContext('2d'),w=760,h=540;g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);
     g.fillStyle='#ffd84a';g.font='bold 44px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(title,w/2,66);g.fillStyle='#f4f1e6';g.font='38px "Comic Sans MS",cursive';
     if(!lines.length){g.font='32px "Comic Sans MS",cursive';empty.split('\n').forEach((l,j)=>g.fillText(l,w/2,h/2+j*44))}
-    lines.slice(0,8).forEach(([a,b],j)=>{const y=130+j*52;g.textAlign='left';g.fillText(a,40,y);g.textAlign='right';g.fillText(b,w-40,y)});boardT[i].needsUpdate=true};
+    lines.slice(0,8).forEach(([a,b],j)=>{const y=130+j*52;let fs=38;do{g.font=fs+'px "Comic Sans MS",cursive';fs-=2}while(g.measureText(a+b).width>w-110&&fs>18);g.textAlign='left';g.fillText(a,40,y);g.textAlign='right';g.fillText(b,w-40,y)});boardT[i].needsUpdate=true};
   const disp={};for(const r of scoreRows)for(const n of[r.vencedor,r.perdedor])if(!disp[nk(n)])disp[nk(n)]=n;
   const pairs={};for(const r of scoreRows){if(r.mesa!==mesaCode)continue;const A=nk(r.vencedor),B=nk(r.perdedor),k=[A,B].sort().join('|');const o=pairs[k]=pairs[k]||{};o[A]=(o[A]||0)+1}
   show(0,mesaCode?'CONFRONTOS · MESA '+mesaCode.toUpperCase():'CONFRONTOS DA MESA',Object.entries(pairs).map(([k,o])=>{const[A,B]=k.split('|');return[disp[A]+' x '+disp[B],(o[A]||0)+' x '+(o[B]||0)]}),err||(mesaCode?'Nenhuma partida terminada\nnesta mesa ainda.':'Entre numa mesa online\npara ver os confrontos.'));
   const wins={},rkw={};for(const r of scoreRows){const A=nk(r.vencedor);wins[A]=(wins[A]||0)+1;if(r.ranqueada)rkw[A]=(rkw[A]||0)+1;const L=nk(r.perdedor);wins[L]=wins[L]||0}
+  if(boardPg&&eloRows.length){show(1,'RANKING RANQUEADO · ELO',eloRows.slice(0,8).map((r,j)=>[(j+1)+'º '+r.nome+' · '+liga(r.elo).n,r.elo+' ('+r.vitorias+'V '+r.derrotas+'D)']),'');return}
   show(1,'RANKING DO BAR',Object.entries(wins).sort((a,b)=>b[1]-a[1]).map(([n,v],j)=>[(j+1)+'º '+disp[n],v+(v===1?' vitória':' vitórias')+(rkw[n]?' ('+rkw[n]+' rank.)':'')]),err||'Ninguém venceu ainda.\nSeja o primeiro!');
 }
 async function loadScores(){const d=db();if(!d){drawBoards('Placar disponível\nsó no site online.');return}
-  try{let{data,error}=await d.from('partidas').select('mesa,vencedor,perdedor,ranqueada').order('id',{ascending:false}).limit(5000);if(error)({data,error}=await d.from('partidas').select('mesa,vencedor,perdedor').order('id',{ascending:false}).limit(5000));if(error)throw error;scoreRows=data||[];drawBoards()}catch(e){console.warn('placar',e);drawBoards('Placar fora do ar\n('+String(e&&(e.code||e.message)||'erro').slice(0,30)+')')}}
+  try{let{data,error}=await d.from('partidas').select('mesa,vencedor,perdedor,ranqueada').order('id',{ascending:false}).limit(5000);if(error)({data,error}=await d.from('partidas').select('mesa,vencedor,perdedor').order('id',{ascending:false}).limit(5000));if(error)throw error;scoreRows=data||[];const e=await d.from('elo').select('nome,nome_key,elo,pico,partidas,vitorias,derrotas').order('elo',{ascending:false}).limit(1000);if(!e.error)eloRows=e.data||[];drawBoards();uiElo()}catch(e){console.warn('placar',e);drawBoards('Placar fora do ar\n('+String(e&&(e.code||e.message)||'erro').slice(0,30)+')')}}
 async function saveMatch(w,l){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l))return;
   const row={mesa:mesaCode,vencedor:w.slice(0,24),perdedor:l.slice(0,24)};try{let{error}=await d.from('partidas').insert({...row,ranqueada:RANK()});if(error&&!RANK())({error}=await d.from('partidas').insert(row));if(error)throw error}catch(e){console.warn('placar',e)}loadScores()}
-drawBoards();loadScores();setInterval(loadScores,60000);
+drawBoards();loadScores();setInterval(loadScores,60000);setInterval(()=>{boardPg^=1;if(eloRows.length)drawBoards()},12000);
+/* Elo do ranqueado: calculado no banco (supabase/elo.sql); aqui só mostra */
+const LIGAS=[[1500,'Lenda do Boteco'],[1350,'Mestre do Taco'],[1200,'Tubarão'],[1050,'Taco Firme'],[900,'Freguês'],[0,'Pé-Frio']];
+const liga=e=>{const i=LIGAS.findIndex(([m])=>e>=m);return{n:LIGAS[i][1],prox:i>0?LIGAS[i-1][0]:0}};
+const eloOf=n=>eloRows.find(r=>r.nome_key===nk(n))||{elo:1000,pico:1000,partidas:0,vitorias:0,derrotas:0};
+function uiElo(){const el=$('elo'),n=clean($('nick').value).trim();if(!el)return;if(!n||!db()){el.textContent='';return}const r=eloOf(n),l=liga(r.elo),pos=eloRows.findIndex(x=>x.nome_key===nk(n));
+  el.innerHTML='';const b=document.createElement('b');b.textContent=r.elo+' Elo · '+l.n;el.append('Ranqueado: ',b,r.partidas?` · ${pos+1}º lugar · ${r.vitorias}V ${r.derrotas}D`+(l.prox?` · faltam ${l.prox-r.elo} para a próxima liga`:''):' · jogue a fila ranqueada para entrar no ranking')}
+async function showEloResult(tries){const d=db();if(!d||!mesaCode)return;try{const{data}=await d.from('partidas').select('vencedor,perdedor,pts_vencedor,pts_perdedor,elo_vencedor,elo_perdedor,criado_em').eq('mesa',mesaCode).eq('ranqueada',true).order('id',{ascending:false}).limit(1);const r=data&&data[0];
+  if(!r||Date.now()-new Date(r.criado_em).getTime()>45000){if(tries>0)setTimeout(()=>showEloResult(tries-1),2500);return}
+  if(r.pts_vencedor==null){banner('PARTIDA SEM ELO','revanche repetida demais ou sem apelido');return}
+  const me=nk(clean($('nick').value)),w=nk(r.vencedor)===me,l=nk(r.perdedor)===me;
+  banner(w?'+'+r.pts_vencedor+' ELO':l?r.pts_perdedor+' ELO':'ELO ATUALIZADO',w?'agora '+r.elo_vencedor+' · '+liga(r.elo_vencedor).n:l?'agora '+r.elo_perdedor+' · '+liga(r.elo_perdedor).n:`${r.vencedor} +${r.pts_vencedor} · ${r.perdedor} ${r.pts_perdedor}`);loadScores()}catch(e){console.warn('elo',e)}}
 /* TV: Grenal ao vivo */
 const tvCv=document.createElement('canvas');tvCv.width=512;tvCv.height=288;const tvG=tvCv.getContext('2d');const tvT=new T.CanvasTexture(tvCv);tvT.encoding=T.sRGBEncoding;
 const TV={gre:0,int:0,min:23*60,ball:{x:256,y:150,vx:0,vy:0},tgt:{x:256,y:150},goal:0,goalTeam:'',last:0,pl:[]};
@@ -1311,7 +1325,7 @@ function pips(s){
 }
 function uiLobby(){
   const on=mode==='online'&&!!net;$('lobby').classList.toggle('hide',!on);if(!on)return;
-  for(const s of[0,1]){const mine=mySeat===s,p=mine?null:seatPeer(s),b=$('sb'+s);$('sn'+s).textContent=mine?seatName(s)+' (você)':p?seatName(s):'vaga';
+  for(const s of[0,1]){const mine=mySeat===s,p=mine?null:seatPeer(s),b=$('sb'+s);$('sn'+s).textContent=(mine?seatName(s)+' (você)':p?seatName(s):'vaga')+(RANK()&&(mine||p)?' · '+eloOf(seatName(s)).elo+' Elo':'');
     b.classList.toggle('hide',!mine&&!!p);b.textContent=mine?'Levantar':'Sentar'}
   const specs=net.peers().filter(p=>p.kind==='viewer'&&!(p.presence&&(p.presence.seat===0||p.presence.seat===1))).map(p=>p.sameTab?(clean($('nick').value)||'Você')+' (você)':clean(p.presence&&p.presence.nick)||'Visitante');
   $('spl').textContent=specs.length?specs.join(', '):'ninguém';
@@ -1434,7 +1448,7 @@ sp.addEventListener('pointerdown',e=>{sp.setPointerCapture(e.pointerId);setSpin(
 sp.addEventListener('pointermove',e=>{if(e.buttons)setSpin(e)});
 sp.addEventListener('dblclick',()=>{spin={x:0,y:0};drawSpin()});
 try{$('nick').value=localStorage.getItem('sinuca-nick')||''}catch(e){}
-$('nick').addEventListener('input',()=>{try{localStorage.setItem('sinuca-nick',$('nick').value)}catch(e){}if(net)net.presence({nick:clean($('nick').value)}).catch(()=>{});ui()});
+$('nick').addEventListener('input',()=>{try{localStorage.setItem('sinuca-nick',$('nick').value)}catch(e){}if(net)net.presence({nick:clean($('nick').value)}).catch(()=>{});ui();uiElo()});
 $('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];joinTable(c)};
 $('jn').onclick=()=>joinTable($('cin').value);
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable($('cin').value)});
