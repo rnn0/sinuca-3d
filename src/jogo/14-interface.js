@@ -108,6 +108,7 @@ addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key=
   if(lk==='m'&&!e.ctrlKey&&!e.metaKey&&!freeCam&&!walking){openMenu(true);e.preventDefault();return}
   if(lk==='f'&&!e.ctrlKey&&!e.metaKey){if(walking)toggleWalk();toggleFree();e.preventDefault();return}
   if(lk==='r'&&!e.ctrlKey&&!e.metaKey){toggleWalk();e.preventDefault();return}
+  if(lk==='o'&&!e.ctrlKey&&!e.metaKey){setCtl(!ctlMin);e.preventDefault();return}
   if(lk==='h'&&!e.ctrlKey){game.classList.toggle('clean');return}
   if(freeCam||walking){if(['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(lk)){fkeys.add(lk);e.preventDefault()}return}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(canAct())aim+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.0015:.012)*OPC.sen/100;e.preventDefault()}
@@ -128,3 +129,7 @@ addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key=
 addEventListener('keyup',e=>{fkeys.delete(e.key.toLowerCase());if(e.key==='Shift')fkeys.delete('shift');if(e.key==='Control')endStroke(true)});
 $('fc').onclick=()=>{if(walking)toggleWalk();toggleFree()};$('wk').onclick=toggleWalk;
 document.querySelectorAll('#fh [data-k],#wh [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();fkeys.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>fkeys.delete(k))});
+/* barra de controles recolhível: botão Recolher, pílula para mostrar de novo e tecla O; a escolha fica salva */
+let ctlMin=false;try{ctlMin=localStorage.getItem('sinuca-ctl')==='1'}catch(e){}
+function setCtl(m){ctlMin=!!m;document.body.classList.toggle('ctlmin',ctlMin);$('ctlv').hidden=!ctlMin;try{localStorage.setItem('sinuca-ctl',ctlMin?'1':'0')}catch(e){}}
+$('ctlx').onclick=()=>setCtl(true);$('ctlv').onclick=()=>setCtl(false);setCtl(ctlMin);
