@@ -179,13 +179,22 @@ function armIK(u,i,wrist,pole,qh){const sh=u.arms[i],L1=u.L1,L2=u.L2,sp=sh.getWo
 function objLen(o){if(o.userData.len)return o.userData.len;const p=o.position.clone(),q=o.quaternion.clone();o.position.set(0,0,0);o.quaternion.identity();o.updateMatrixWorld(true);
   const b=new T.Box3().setFromObject(o);o.position.copy(p);o.quaternion.copy(q);o.updateMatrixWorld(true);return o.userData.len=Math.max(120,b.max.z)}
 const ease=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
+// postura de tacada a partir do taco: o ombro direito fica acima da mão de trás (antebraço quase vertical, braço de cima um pouco para trás)
+// e a inclinação do tronco sai da altura do taco naquele ponto
+const ARMB=-.12;
+function stanceLean(av,u,c,va,co){const dx=Math.cos(va),dz=Math.sin(va),bx=wx(c.x),bz=wz(c.y),along=(x,z)=>(bx-x)*dx+(bz-z)*dz;
+  const tip=co.position,ax=_a[9].set(0,0,1).applyQuaternion(co.quaternion),hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),back=R+3,len=objLen(co),rootA=along(av.position.x,av.position.z),
+    hipY=av.position.y+u.legH+30,Ls=u.bodyH-16;let th=1;
+  for(let i=0;i<5;i++){const gA=rootA-Ls*Math.sin(th)+u.L1*Math.cos(ARMB),s=cueNowK===1?len-50:Math.min(len-25,Math.max(60,(gA-back)/hz)),
+    ty=tip.y+ax.y*s+30*u.q+u.L2*.95+u.L1*Math.sin(ARMB);th=Math.acos(Math.max(Math.cos(1.35),Math.min(Math.cos(.3),(ty-hipY)/Ls)))}
+  return th}
 function poseAvatar(av,u,w,t,dt,c,va,co){
   const sh=w.role==='shoot',mode=sh&&co?'cue':(w.role==='wait'||sh)?'stick':w.role,f=Math.min(1,dt*7),dir=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(av.quaternion);
   if(mode!==u.mode){u.mode=mode;u.modeT=t;u.G=null}
   for(let i=0;i<2;i++){u.elb[i].rotation.set(-.15,0,0);u.hands[i].rotation.set(0,(i?-1:1)*Math.PI/2,0)}
   u.headG.rotation.set(0,0,0);u.torso.rotation.z=w.dr?Math.sin(t*1.7+u.ph)*.035*w.dr:0;u.stick.visible=mode==='stick';
   const hard=sh&&strokeFx&&anim?Math.max(0,Math.min(1,(strokeFx.p-.9)/.45))*Math.min(1,strokeFx.t*4):0;
-  const lean=mode==='cue'?1.12-hard*.3:mode==='stick'?.06:0;
+  const lean=mode==='cue'?(cueNowK===3||cueNowK===7?.55:stanceLean(av,u,c,va,co))-hard*.25:mode==='stick'?.06:0;
   ease(u.torso.rotation,'x',lean+Math.sin(t*1.1+u.ph)*.02,Math.min(1,dt*(mode==='cue'?8:6)));if(u.pelvis)u.pelvis.rotation.x=u.torso.rotation.x*.3;
   // pernas: base aberta para tacar, peso de um lado esperando, passada andando
   const sw=w.moving?Math.sin(t*9+u.ph)*.6:0,wt=Math.sin(t*.45+u.ph);
@@ -202,9 +211,9 @@ function poseAvatar(av,u,w,t,dt,c,va,co){
       const hip=av.localToWorld(_a[7].set(u.shX*.95,u.legH+52,-4)),y=dir(0,.6,-.8,_a[9]),z=dir(-1,0,0,_a[8]),x=_a[6].crossVectors(y,z).normalize();y.crossVectors(z,x);
       armIK(u,1,hip,dir(1,0,-.8,_a[13]),qBasis(x,y,z,_qh[1]))}
     else{const dx=Math.cos(va),dz=Math.sin(va),fw=_a[6].set(dx,0,dz),lf=_a[7].set(dz,0,-dx),ball=_a[8].set(wx(c.x),R,wz(c.y)),along=p=>(ball.x-p.x)*dx+(ball.z-p.z)*dz,q=u.q;
-      const ax=new T.Vector3(0,0,1).applyQuaternion(co.quaternion),pr=new T.Vector3().copy(UP).addScaledVector(fw,-.7).addScaledVector(lf,-.35),pl=new T.Vector3().copy(lf).addScaledVector(UP,.25);
+      const ax=new T.Vector3(0,0,1).applyQuaternion(co.quaternion),pr=new T.Vector3().copy(UP).multiplyScalar(.45).addScaledVector(fw,-1).addScaledVector(lf,.2),pl=new T.Vector3().copy(lf).addScaledVector(UP,.25);
       {const tip=co.position,back=along(tip),len=objLen(co),Sr=u.arms[0].getWorldPosition(new T.Vector3()),Sl=u.arms[1].getWorldPosition(new T.Vector3());
-        if(u.G==null||!(strokeFx&&anim)){u.Bd=Math.max(120,along(Sl)-110);u.G=Math.min(len-22,Math.max(u.Bd+80-(R+3),along(Sr)+.45*u.L1-(R+3)))}
+        if(u.G==null||!(strokeFx&&anim)){u.Bd=Math.max(120,along(Sl)-125);u.G=Math.min(len-25,Math.max(u.Bd+80-(R+3),along(Sr)+Math.cos(ARMB)*u.L1-(R+3)))}
         const qh=gripQ(ax,lf,_qh[0]);if(cueNowK===1){armIK(u,0,gripWrist(u,co.localToWorld(new T.Vector3(0,-4,len-50)),qh,new T.Vector3()),pr,qh);const lx=new T.Vector3(1,0,0).applyQuaternion(co.quaternion),q2=gripQ(lx,DOWN,_qh[1]);armIK(u,1,gripWrist(u,gunHandle.localToWorld(new T.Vector3(-18,-1,0)),q2,new T.Vector3()),pl,q2)}else{
         armIK(u,0,gripWrist(u,tip.clone().addScaledVector(ax,u.G),qh,new T.Vector3()),pr,qh);
         const hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),pb=tip.clone().addScaledVector(ax,Math.max(20,(u.Bd-back)/hz)),
@@ -219,7 +228,7 @@ function updAvatars(t,dt,c,va){
   const occ=s=>{if(mode==='local')return{id:'L'+s,name:seatName(s),cor:s?1:(myCor>=0?myCor:0),me:true,look:s?{b:1,h:4,hc:1,s:2}:myLook,dr:bebado};if(s===mySeat)return{id:myPeer||'me',name:seatName(s),cor:myCor>=0?myCor:s,me:true,look:myLook,dr:bebado};
     const p=seatPeer(s);return p?{id:p.peer,name:seatName(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s,look:readLook(p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),dr:Math.min(6,p.presence.dr|0)}:null};
   for(const s of[0,1]){const o=occ(s);if(!o)continue;const sh=st.winner==null&&st.turn===s;let pos,face;
-    if(sh){pos=shootSpot;face=anim?{x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}:c}else{pos=WAIT[s];face={x:W/2,y:H/2}}
+    if(sh){pos=shootSpot;face={x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}}else{pos=WAIT[s];face={x:W/2,y:H/2}}
     want.push({...o,role:sh?'shoot':'wait',pos,face,hide:o.me&&sh&&!freeCam&&!topView&&!anim})}
   if(net){let i=0;for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab)continue;const s=p.presence&&p.presence.seat;if(s===0||s===1)continue;
     const wk=p.presence&&p.presence.walk;if(Array.isArray(wk)&&wk.length===4&&wk.every(v=>typeof v==='number'&&isFinite(v))){const px=Math.max(CITY.x0,Math.min(CITY.x1,wk[0]))+W/2,pz=Math.max(CITY.z0,Math.min(CITY.z1,wk[1]))+H/2;
@@ -228,8 +237,8 @@ function updAvatars(t,dt,c,va){
     const cr=p.presence&&p.presence.cor;want.push({id:p.peer,name:clean(p.presence&&p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,look:readLook(p.presence&&p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),role:'spec',pos:{x:sl[0]+W/2,y:sl[1]+H/2},face:{x:W/2,y:H/2}})}}
   const seen=new Set();
   for(const w of want){seen.add(w.id);let av=avs.get(w.id);if(av&&av.userData.lk!==lookKey(w.look)){const old=av;av=makeAvatar(w.id,w.look);av.position.copy(old.position);av.userData.init=true;scene.remove(old);avs.set(w.id,av)}if(!av){av=makeAvatar(w.id,w.look);avs.set(w.id,av)}const u=av.userData;av.visible=!w.hide&&!(topView&&!freeCam&&!walking&&w.role==='shoot');
-    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(w.role==='shoot'){tp.x+=Math.sin(va)*28;tp.z-=Math.cos(va)*28;if(cueNow)tp.y-=15}if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
-    av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));if(w.role==='shoot'&&cueNow)av.rotateY(-.15);
+    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(w.role==='shoot'){tp.x+=Math.sin(va)*40;tp.z-=Math.cos(va)*40;if(cueNow)tp.y-=15}if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
+    av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));
     {const hp=new T.Vector3(0,u.headY,0);u.torso.localToWorld(hp);if((Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)||cam.position.distanceTo(hp)<150)av.visible=false}
     poseAvatar(av,u,w,t,dt,c,va,w.role==='shoot'?cueNow:null);
     setTag(av,w.name,talking(w.me?(myPeer||'me'):w.id))}
