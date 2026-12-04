@@ -3,7 +3,7 @@ scene.add(new T.HemisphereLight('#f2f5ea','#4a2a1e',.72));
 {const o=new T.PointLight('#ffae55',.7,1800);o.position.set((DX0+DX1)/2,FY+650,RZ+450);scene.add(o);const f=new T.PointLight('#d6ecff',.35,700);f.position.set(RX-330,FY+350,-RZ+170);scene.add(f)}
 const spotL=new T.SpotLight('#fff1d8',1.1,0,.62,.65,1);spotL.position.set(0,680,0);spotL.target.position.set(0,0,0);spotL.castShadow=true;
 spotL.shadow.mapSize.set(2048,2048);spotL.shadow.camera.near=300;spotL.shadow.camera.far=1100;spotL.shadow.bias=-.0004;scene.add(spotL,spotL.target);
-const lamps=new T.Group();scene.add(lamps);
+const lamps=new T.Group();scene.add(lamps);const LAMPY=395,LAMPX=520,LAMPZ=170;/* espaço da luminária sobre a mesa (a cúpula vai de 420 a 480) */
 {const hs=std({color:'#1f5234',roughness:.45,metalness:.3,side:T.DoubleSide});const lg=new T.CylinderGeometry(70,110,60,4,1,true);lg.rotateY(Math.PI/4);const lx=new T.Mesh(lg,hs);lx.scale.set(4.2,1,1);lx.position.set(0,450,0);lamps.add(lx);
   const gl=new T.Mesh(new T.PlaneGeometry(630,140),new T.MeshBasicMaterial({color:'#fff4d6'}));gl.rotation.x=-Math.PI/2;gl.position.set(0,428,0);lamps.add(gl);
   for(const x of[-300,300]){const ch=new T.Mesh(new T.CylinderGeometry(1.5,1.5,CY-480,6),std({color:'#222'}));ch.position.set(x,480+(CY-480)/2,0);lamps.add(ch);const p=new T.PointLight('#ffe7bd',.3,1400);p.position.set(x,410,0);scene.add(p)}}
