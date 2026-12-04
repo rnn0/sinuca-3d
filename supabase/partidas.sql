@@ -14,3 +14,7 @@ create policy "qualquer um registra partida" on public.partidas for insert to an
 -- se o placar continuar "fora do ar": libera a tabela para o site e recarrega a API
 grant select, insert on public.partidas to anon;
 notify pgrst, 'reload schema';
+
+-- modo ranqueado: marca as partidas ranqueadas
+alter table public.partidas add column if not exists ranqueada boolean not null default false;
+notify pgrst, 'reload schema';

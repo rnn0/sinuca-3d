@@ -30,6 +30,7 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Varinha da Gravidade:** clique numa caçapa para escolher (anel roxo). Por 2 segundos depois da tacada, todas as bolas perto são puxadas para ela.
 - **Taco Clone:** a branca sai junto com 2 clones translúcidos em leque. Os clones empurram a primeira bola que tocarem e somem; só a branca do meio conta para as regras.
 - **Achar partida (matchmaking):** com o apelido preenchido, clique em **Achar partida**. Você entra numa fila pública; quando aparece outra pessoa, os dois são levados juntos para uma mesa nova e já sentam como jogador 1 e 2. Clique de novo para cancelar.
+- **Fila ranqueada:** botão ao lado de Achar partida. Pareia só com quem também está na fila ranqueada; a mesa (código começando com 0) só aceita o taco normal, sem bebidas, sem super aderência e sem os gêmeos atrapalhando. As vitórias ranqueadas aparecem no ranking do bar como "(N rank.)".
 - **Placar do bar:** na parede esquerda do bar ficam dois quadros: **Confrontos** (quantas vezes cada jogador ganhou de cada um, nesta mesa) e **Ranking do bar** (vitórias de todo mundo que já jogou online). As partidas ficam salvas na tabela `partidas` do Supabase; crie ela rodando `supabase/partidas.sql` no SQL Editor. Os nomes contam pelo apelido (maiúsculas não importam).
 - **Efeito:** clique na bolinha branca do painel.
 - **Giz:** clique no giz azul da mesa ou aperte **G**.
