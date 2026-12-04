@@ -17,10 +17,10 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Pancada:** acima de 100% (faixa vermelha, até 135%) a tacada sai bem mais forte, com estalo alto, mesa tremendo, a branca dando um pulinho e o taco subindo depois da batida. Com pouco giz, a pancada pode falhar o taco.
 - **Crítico aleatório:** toda pancada tem 25% de chance de sair crítica, com **3x** a força e a velocidade (aviso CRÍTICO! 3x, estrondo e branca pulando alto).
 - **Crítico forçado:** aperte **X** (ou o botão Forçar crítico) para armar; a próxima pancada sai crítica com certeza, com **2,1x** a força. Depois de usado, desarma.
-- **Taco canhão de mola:** aperte **T** (ou o botão Taco) para trocar. Cada toque no **Ctrl** dá uma carga na mola (a alavanca vermelha bombeia e o pistão recolhe), até **15 cargas**. **Espaço** dispara (no celular: botões Segure para tacar = carga e Disparar). A força cresce por carga: 1 carga = 0,25x a força máxima do taco normal, 7 cargas ≈ 1,2x, 15 cargas = **10x**. Os críticos (aleatório 3x e forçado 2,1x) multiplicam por cima. **Esc** descarrega. Não gasta giz e nunca falha, mas o efeito na branca é 40% mais fraco e o coice desvia um pouquinho a mira.
+- **Taco canhão de mola:** aperte **T** (ou o botão Taco) para abrir o menu de tacos e escolha. Cada toque no **Ctrl** dá uma carga na mola (a alavanca vermelha bombeia e o pistão recolhe), até **15 cargas**. **Espaço** dispara (no celular: botões Segure para tacar = carga e Disparar). A força cresce por carga: 1 carga = 0,25x a força máxima do taco normal, 7 cargas ≈ 1,2x, 15 cargas = **10x**. Os críticos (aleatório 3x e forçado 2,1x) multiplicam por cima. **Esc** descarrega. Não gasta giz e nunca falha, mas o efeito na branca é 40% mais fraco e o coice desvia um pouquinho a mira.
 - **Varal (estilingue):** segure **Ctrl** e puxe o mouse para trás para esticar o elástico entre os dois postes; arrastar para o lado faz a branca sair em **curva** (o medidor mostra "CURVA → 40%"). Sem efeito, sem giz.
 - **Marreta:** segure **Ctrl** e puxe para levantar a marreta; ao soltar ela bate de cima e a branca **pula por cima das outras bolas** (quanto mais forte, mais tempo no ar), perde força ao cair e a mira é menos precisa.
-- **Taco Ensebado (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Aperte **T** até achar o taco preto e dourado. Toda bola que encostar na branca fica escorregadia e anda o **dobro**. Vale só uma tacada; depois volta para o seu taco.
+- **Taco Ensebado (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Ele aparece com ✨ no menu de tacos (**T**). Toda bola que encostar na branca fica escorregadia e anda o **dobro**. Vale só uma tacada; depois volta para o seu taco.
 - **Cajado Estelar:** varinha rosa e branca com estrela dourada. Aperte **Y** para escolher o poder: **Cartas mágicas** (cada tacada sorteia uma carta: Vento = a branca faz curva sozinha; Gelo = a bola atingida para seco; Espelho = a tacada sai duas vezes, a branca ganha um segundo empurrão; Sono = uma bola do adversário fica parada como pedra nessa jogada), **Selar** (a primeira bola que a branca tocar vira fantasma e nada bate nela nessa jogada) ou **Estrela guia** (mostra em dourado o caminho da branca até a segunda batida).
 - **Cajado de Mago:** cajado de madeira com orbe. **Y** escolhe: **Bola de fogo** (a branca pega fogo e atravessa a primeira bola sem perder velocidade, empurrando ela) ou **Raio em cadeia** (cada bola que a branca acerta dá um choque na bola mais próxima, que leva um tranco).
 - **Martelo do Trovão:** bate de cima como a marreta (sem pulo). Quando a branca para, cai um raio nela e empurra todas as bolas em volta para fora.
@@ -44,6 +44,10 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **F** liga a câmera livre: WASD anda, mouse olha (clique para travar o mouse), E/Q sobe/desce, Shift corre, roda muda a velocidade. Dá para sair pela porta até a calçada.
 - **H** esconde a interface (bom para prints).
 - **R** (para quem está assistindo numa mesa online): anda com o próprio personagem, em primeira pessoa, com colisão. Os outros veem o seu avatar caminhando. Dá para sair pela porta e explorar a cidade.
+
+## Menu principal
+
+Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois jogadores no mesmo PC, treino, online, personagem, créditos e **Opções** (volume geral, ambiente do bar, voz do chat, sensibilidade da mira e qualidade gráfica, tudo salvo no navegador).
 
 ## Contra o bot e treino (modo local)
 
