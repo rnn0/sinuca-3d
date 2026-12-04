@@ -106,7 +106,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="hud" id="msg">Jogador 1 abre.</div>
     <div class="hud" id="pm"><div id="pf"></div></div><div class="hud" id="pl">PANCADA!</div><div class="hud" id="crit">CRÍTICO!<small>dobro de força</small></div><div class="hud" id="pp"></div>
     <div class="hud" id="npcp" hidden></div>
-    <div class="hud" id="wh" hidden><b>Andando</b> · <kbd>W A S D</kbd> anda · mouse olha (clique para travar o mouse) · <kbd>Shift</kbd> corre · saia pela porta para explorar Toledo · <kbd>R</kbd> para de andar
+    <div class="hud" id="wh" hidden><b>Andando</b> · <kbd>W A S D</kbd> anda · mouse olha (clique para travar o mouse) · <kbd>Shift</kbd> corre · saia pela porta para explorar a cidade · <kbd>R</kbd> para de andar
       <span class="touch fbtn"><button class="g" data-k="btnf">Frente</button><button class="g" data-k="btnb">Trás</button></span></div>
     <div class="hud" id="fh" hidden><b>Câmera livre</b> · <kbd>W A S D</kbd> anda · mouse olha (clique para travar o mouse) · <kbd>E</kbd>/<kbd>Q</kbd> sobe/desce · <kbd>Shift</kbd> corre · roda muda a velocidade · <kbd>H</kbd> esconde a interface · <kbd>F</kbd> sai
       <span class="touch fbtn"><button class="g" data-k="btnf">Frente</button><button class="g" data-k="btnb">Trás</button><button class="g" data-k="btnu">Sobe</button><button class="g" data-k="btnd">Desce</button></span></div>
@@ -718,7 +718,7 @@ box(150,90,12,std({color:'#9aa1a8',metalness:.8,roughness:.3}),0,-110,H/2+RW+26)
 const chalkM=new T.Mesh(new T.BoxGeometry(11,10,11),[...Array(2).fill(std({color:'#2f6fc4',roughness:.9})),std({color:'#173a6e',roughness:1}),...Array(3).fill(std({color:'#2f6fc4',roughness:.9}))]);
 const chalkRest=new T.Vector3(wx(90),22,wz(H+66));chalkM.position.copy(chalkRest);chalkM.castShadow=true;scene.add(chalkM);
 
-/* ---------- fachada do bar e cidade (inspirada em Toledo-PR) ---------- */
+/* ---------- fachada do bar e cidade (fictícia) ---------- */
 const Z0=RZ,CITY={x0:-15500,x1:15500,z0:-RZ-50,z1:Z0+29500},COLS=[],LK={x:0,z:Z0+22500,rx:8200,rz:4600};
 const solid=(x0,x1,z0,z1)=>COLS.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1)]);
 const mU=c=>std({color:c,roughness:.9});
@@ -747,14 +747,14 @@ const walkway=(x0,x1,z0,z1)=>gbox(x0,x1,FY-3,FY+14,z0,z1,faceMats(walkT,Math.abs
 const lawn=(x0,x1,z0,z1)=>flat(x0,x1,z0,z1,FY+22,std({map:rep(grassT,Math.abs(x1-x0)/900,Math.abs(z1-z0)/900),roughness:1}));
 // rua Barão do Rio Branco (em frente ao bar)
 walkway(CITY.x0,CITY.x1,Z0+66,Z0+500);walkway(DX0-2,DX1+2,Z0+2,Z0+66);road(CITY.x0,CITY.x1,Z0+500,Z0+2100,true);walkway(CITY.x0,CITY.x1,Z0+2100,Z0+2600);
-// Av. Maripá (com canteiro central)
+// Av. Central (com canteiro central)
 walkway(CITY.x0,CITY.x1,Z0+10600,Z0+11100);road(CITY.x0,CITY.x1,Z0+11100,Z0+12500,true);
 walkway(CITY.x0,CITY.x1,Z0+12500,Z0+13100);lawn(CITY.x0,CITY.x1,Z0+12560,Z0+13040);road(CITY.x0,CITY.x1,Z0+13100,Z0+14500,true);walkway(CITY.x0,CITY.x1,Z0+14500,Z0+15000);
 // ruas transversais
 for(const cx of[-4800]){road(cx-500,cx+500,Z0+2600,Z0+10600,false);walkway(cx-800,cx-500,Z0+2600,Z0+10600);walkway(cx+500,cx+800,Z0+2600,Z0+10600)}
 // placas de rua
 function streetSign(txt,x,z,ry){gbox(x-6,x+6,FY,FY+760,z-6,z+6,std({color:'#555',metalness:.6,roughness:.4}),false);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z+12,ry);signAt(txt,'#1d4fa8','#ffffff',560,110,x,FY+700,z-12,ry+Math.PI)}
-streetSign('Av. Min. Cirne Lima',-4100,Z0+2450,0);streetSign('Av. Maripá',-3900,Z0+10750,0);streetSign('Av. Maripá',5700,Z0+14850,Math.PI);
+streetSign('Rua das Palmeiras',-4100,Z0+2450,0);streetSign('Av. Central',-3900,Z0+10750,0);streetSign('Av. Central',5700,Z0+14850,Math.PI);
 // prédios com janelas (mapa + emissão)
 function winTex(base,lit){const mk=(em)=>ctex(128,128,(g,w,h)=>{g.fillStyle=em?'#000':base;g.fillRect(0,0,w,h);if(!em)noise(g,w,h,.06,800);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const on=Math.random()<lit;g.fillStyle=em?(on?'#ffd88a':'#000'):(on?'#f6d68a':'#1d2230');g.fillRect(16+i*64,22+j*64,34,40)}});return[mk(false),mk(true)]}
 const WTX=[winTex('#c9b79a',.5),winTex('#a7b4bd',.45),winTex('#d8d0c4',.35),winTex('#b98b6a',.55)];
@@ -775,7 +775,7 @@ building(-RX-7000,-RX-3400,-RZ-2500,Z0,3800,0,['LANCHONETE','#e3b21c','#3a2a10']
   box(x1-x0+600,40,900,mU('#a5a6a3'),(x0+x1)/2,FY+1300,z0-420);signAt('TEATRO MUNICIPAL','#2b2d30','#f2f2ee',2600,260,(x0+x1)/2,FY+1450,z0-12,Math.PI,true)}
 building(-15400,-13000,Z0+3000,Z0+6000,4200,2);building(-15400,-13000,Z0+6600,Z0+10200,7800,3);
 // quarteirão direito: prédios residenciais e lojas
-// ===== FAG Toledo (Centro Universitário Assis Gurgacz), inspirada em fotos reais; só o nome em texto, sem logotipo =====
+// ===== Faculdade Buxa (faculdade fictícia em frente ao bar) =====
 const EX=(DX0+DX1)/2,FZ=Z0+4400,TER=200;
 const tileBlue=ctex(128,128,(g,w,h)=>{g.fillStyle='#10307a';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){g.fillStyle=`hsl(${220+Math.random()*12},${62+Math.random()*20}%,${30+Math.random()*16}%)`;g.fillRect(i+1,j+1,6,6)}});
 const tileRed=ctex(128,128,(g,w,h)=>{g.fillStyle='#8a1717';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){g.fillStyle=`hsl(${355+Math.random()*8},${68+Math.random()*16}%,${40+Math.random()*12}%)`;g.fillRect(i+1,j+1,6,6)}});
@@ -805,8 +805,8 @@ for(let i=0;i<7;i++){const s=new T.Mesh(new T.IcosahedronGeometry(110+i%3*30,0),
 // painel em V "CENTRO UNIVERSITÁRIO"
 {const A=3800,TOP=2500,OUT=1800,BOT=260,vs=new T.Shape();vs.moveTo(-A,TOP);vs.lineTo(A,TOP);vs.lineTo(A,OUT);vs.lineTo(140,BOT);vs.lineTo(-140,BOT);vs.lineTo(-A,OUT);vs.closePath();
   const vm=new T.Mesh(new T.ExtrudeGeometry(vs,{depth:170,bevelEnabled:false}),std({color:'#e7e7e3',roughness:.55}));vm.position.set(EX,FY,Z0+3480);vm.castShadow=true;scene.add(vm);
-  for(const s of[-1,1]){signAt('CENTRO UNIVERSITÁRIO','#e7e7e3','#8f908c',3100,300,EX+s*2050,FY+2230,Z0+3476,Math.PI);
-    const p=new T.Mesh(new T.PlaneGeometry(720,820),new T.MeshBasicMaterial({map:signTex('FAG','#fbfbf8','#1f7a3a',256,256,'bold 110px Arial')}));p.position.set(EX+s*1150,FY+1750,Z0+3466);p.rotation.y=Math.PI;scene.add(p)}}
+  for(const s of[-1,1]){signAt('FACULDADE BUXA','#e7e7e3','#8f908c',3100,300,EX+s*2050,FY+2230,Z0+3476,Math.PI);
+    const p=new T.Mesh(new T.PlaneGeometry(720,820),new T.MeshBasicMaterial({map:ctex(256,256,(g,w,h)=>{g.fillStyle='#fbfbf8';g.fillRect(0,0,w,h);g.fillStyle='#1f7a3a';g.textAlign='center';g.textBaseline='middle';g.font='bold 44px Arial';g.fillText('Faculdade',w/2,h*.36);g.font='bold 92px Arial';g.fillText('BUXA',w/2,h*.66)})}));p.position.set(EX+s*1150,FY+1750,Z0+3466);p.rotation.y=Math.PI;scene.add(p)}}
 // escadarias laterais com corrimão laranja e terraço
 {const mS=std({color:'#a9a59c',roughness:.8}),mO=std({color:'#d46a3a',roughness:.5,metalness:.2});
   for(const s of[-1,1]){const xa=EX+s*1600,xb=EX+s*3500,x0=Math.min(xa,xb),x1=Math.max(xa,xb);for(let i=0;i<5;i++)gbox(x0+2,x1-2,FY,FY+40*(i+1),Z0+3150+i*100,Z0+3250+i*100-(i===4?2:0),mS,false);
@@ -844,7 +844,7 @@ lawn(8800,15400,Z0+2600,Z0+10600);flat(12200,12800,Z0+2600,Z0+10200,FY+30,tm(wal
 function globeLamp(x,z){box(18,1200,18,mU('#2b2d30'),x,FY+600,z);box(220,12,12,mU('#2b2d30'),x,FY+1150,z);for(const s of[-1,1]){const g=new T.Mesh(new T.SphereGeometry(70,14,10),new T.MeshBasicMaterial({color:'#fff6e0'}));g.position.set(x+s*110,FY+1230,z);scene.add(g)}}
 for(const z of[Z0+3600,Z0+5600,Z0+7600,Z0+9600])globeLamp(12050,z);globeLamp(EX-2500,Z0+2900);globeLamp(EX+2500,Z0+2900);
 
-// Praça Willy Barth + Catedral Cristo Rei (estilizada), ao lado do lago
+// Praça Central + Igreja Matriz (estilizada), ao lado do lago
 const CX=-12200;
 {const cz=Z0+19800,mc=std({color:'#e9e4da',roughness:.7});
   flat(CX-3400,CX+3400,cz-3400,cz+3400,FY+30,std({map:rep(walkT,11,11),roughness:.9}));
@@ -855,8 +855,8 @@ const CX=-12200;
     const r=1150+25;st_.position.set(CX+Math.cos(a)*r,FY+1300+3800,cz+Math.sin(a)*r);st_.lookAt(st_.position.x+Math.cos(a)*Math.cos(sl),st_.position.y+Math.sin(sl),st_.position.z+Math.sin(a)*Math.cos(sl));scene.add(st_)}
   const cm=std({color:'#d9c27a',metalness:.6,roughness:.3});box(40,900,40,cm,CX,FY+1300+7600+300,cz);box(420,40,40,cm,CX,FY+1300+7600+500,cz);
   box(1400,700,30,mU('#cfc9bd'),CX,FY+350,cz-2330);plane(900,560,new T.MeshBasicMaterial({color:'#f6d68a'}),CX,FY+330,cz-2356,0,Math.PI);
-  signAt('CATEDRAL CRISTO REI','#e9e4da','#4a3a28',2200,220,CX,FY+1180,cz-2420,Math.PI);
-  signAt('PRAÇA WILLY BARTH','#2f5a2a','#fff',1500,220,CX,FY+300,cz-3300,Math.PI);
+  signAt('IGREJA MATRIZ','#e9e4da','#4a3a28',2200,220,CX,FY+1180,cz-2420,Math.PI);
+  signAt('PRAÇA CENTRAL','#2f5a2a','#fff',1500,220,CX,FY+300,cz-3300,Math.PI);
   for(const[x,z]of[[CX-2900,cz-1500],[CX+2900,cz-1500],[CX-2900,cz+1500],[CX+2900,cz+1500]]){gbox(x-300,x+300,FY,FY+110,z-90,z+90,std({map:woodBT,roughness:.6}),false);box(600,140,20,std({map:woodBT}),x,FY+190,z+90)}}
 // Lago Municipal com ilha, pista de caminhada, quiosques, pedalinhos e letreiro
 lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
@@ -870,8 +870,8 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.4,x=LK.x+Math.cos(a)*LK.rx*.6,z=LK.z+Math.sin(a)*LK.rz*.6,g=new T.Group();g.position.set(x,FY+10,z);g.rotation.y=-a;scene.add(g);
     const hull=new T.Mesh(new T.BoxGeometry(420,120,260),mU(['#f4f4f0','#f2c230','#e86a1c'][i%3]));hull.position.y=60;g.add(hull);
     const neck=new T.Mesh(new T.CylinderGeometry(30,40,260,10),mU('#f4f4f0'));neck.position.set(200,200,0);neck.rotation.z=-.3;g.add(neck);const hd=new T.Mesh(new T.SphereGeometry(55,12,10),mU('#f4f4f0'));hd.position.set(250,330,0);g.add(hd)}
-  const lt=['T','O','L','E','D','O'],lz=LK.z-LK.rz-2200;lt.forEach((c,i)=>{signAt(c,'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz-3,Math.PI,false);signAt(lt[lt.length-1-i],'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz+3,0,false);gbox(-1500+i*520,-1100+i*520,FY,FY+45,lz+8,lz+120,mU('#cfc9bd'),false)});
-  signAt('LAGO MUNICIPAL DE TOLEDO','#2f5a2a','#fff',2400,240,3200,FY+300,lz,Math.PI);
+  const lt=['P','A','R','Q','U','E'],lz=LK.z-LK.rz-2200;lt.forEach((c,i)=>{signAt(lt[lt.length-1-i],'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz-3,Math.PI,false);signAt(c,'#e9e4da','#1d4fa8',380,560,-1300+i*520,FY+300,lz+3,0,false);gbox(-1500+i*520,-1100+i*520,FY,FY+45,lz+8,lz+120,mU('#cfc9bd'),false)});
+  signAt('LAGO MUNICIPAL','#2f5a2a','#fff',2400,240,3200,FY+300,lz,Math.PI);
   building(-3200,-1200,LK.z+LK.rz+2200,LK.z+LK.rz+3800,1300,1,['AQUÁRIO MUNICIPAL','#1d6fc4','#fff'],-1)}
 // silos de cooperativa (capital do agronegócio)
 {const ms=std({color:'#c7cbcf',metalness:.6,roughness:.35});for(let i=0;i<4;i++){const x=10200+i*1300,z=CITY.z1-2600;const s=new T.Mesh(new T.CylinderGeometry(560,560,5200,24),ms);s.position.set(x,FY+2600,z);scene.add(s);
