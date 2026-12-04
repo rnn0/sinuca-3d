@@ -44,7 +44,7 @@ function level(an){if(!an)return 0;an.getByteTimeDomainData(vbuf);let s=0;for(le
 function talking(id){return Date.now()-(talkAt[id]||0)<350}
 function voiceTick(){const now=Date.now();for(const[id,o]of pcs)if(level(o.an)>.035&&!vMuted.has(id))talkAt[id]=now;if(micOn&&level(micAn)>.035)talkAt[myPeer||'me']=now}
 let lastAim='';
-setInterval(()=>{if(!net||!(mySeat===0||mySeat===1)||st.turn!==mySeat)return;const c=st.B[0];
+setInterval(()=>{if(!net||!jog(mySeat)||atirador()!==mySeat)return;const c=st.B[0];
   const v=[Math.round(aim*1000)/1000,Math.round(pull*100)/100,Math.round(c.x),Math.round(c.y),on8()?(call>=0?call:autoCall(st.B)):-1,Math.round(elev*100)/100];const k=v.join();if(k!==lastAim){lastAim=k;net.presence({aim:v}).catch(()=>{})}},60);
 
 

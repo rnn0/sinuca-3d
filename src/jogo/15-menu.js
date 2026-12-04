@@ -4,7 +4,7 @@ const menuOn=()=>$('menu').classList.contains('on')||$('tkm').classList.contains
 function openMenu(on){$('menu').classList.toggle('on',on);if(on){$('m-sub').textContent='Escolha como jogar';$('m-main').classList.remove('hide');$('m-opc').classList.add('hide');$('m-lvl').classList.add('hide');$('m-x').classList.toggle('hide',!menuStarted);uiVolta()}}
 let menuStarted=false;
 const trMsg=md=>md==='9'?'Treino: só você joga. Mate as bolas na ordem até a 9.':md==='sb'?'Treino: só você joga. Some pontos matando as bolas da vez.':'Treino: só você joga. Encaçape todas e a 8 por último.';
-function startLocal(lvl,tr,md=gameMode){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
+function startLocal(lvl,tr,md=gameMode){if(lvl||tr)dupla=false;if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
   st=fresh(0,st.seq+1,md);if(tr)st.msg=trMsg(md);botBusy=false;menuStarted=true;openMenu(false);ui()}
 function goTo(id){menuStarted=true;openMenu(false);$('pages').classList.add('on');const el=$(id);if(el){if(el.tagName==='DETAILS')el.open=true;setTimeout(()=>el.scrollIntoView({block:'start'}),0)}}
 function pagesOff(){$('pages').classList.remove('on')}

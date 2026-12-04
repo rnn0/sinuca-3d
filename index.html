@@ -50,7 +50,7 @@
   <div id="chat" class="chat hide"><div id="chl" class="chl" aria-live="polite"></div><input type="text" id="chi" maxlength="120" placeholder="Mensagem · Enter envia · Esc fecha" aria-label="Mensagem do chat" hidden></div>
   <div id="conv" class="conv" hidden><span id="cvt"></span><button id="cvs">Entrar</button><button class="g" id="cvn">Agora não</button></div>
   <div class="ctl">
-    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g hide" id="cht">Chat (Enter)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
+    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g hide" id="cht">Chat (Enter)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="dp" aria-pressed="false">Duplas 2x2: não</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="grp"><canvas id="spin" width="128" height="128" aria-label="Efeito na branca"></canvas><span class="lbl">Efeito<br>toque duplo zera</span><label class="lbl elv" title="Taco inclinado + efeito lateral = massé (a branca curva). Bem inclinado e com força = pulo.">Taco inclinado <b id="elvn">0°</b><input type="range" id="elv" min="0" max="65" value="0" aria-label="Inclinação do taco"><small>[ e ] ajustam</small></label></div>
     <div class="grp"><button class="g" id="al" aria-label="Girar mira à esquerda">◀</button><button class="g" id="ar" aria-label="Girar mira à direita">▶</button></div>
     <div class="grp touch"><button id="go">Segure para tacar</button><button id="gf">Disparar</button></div>
@@ -135,6 +135,8 @@
     <div id="lobby" class="lobby hide">
       <div class="seat"><span class="sl">Jogador 1</span><b id="sn0">vaga</b><button class="g" id="sb0">Sentar</button></div>
       <div class="seat"><span class="sl">Jogador 2</span><b id="sn1">vaga</b><button class="g" id="sb1">Sentar</button></div>
+      <div class="seat dup"><span class="sl">Jogador 3 (dupla do 1)</span><b id="sn2">vaga</b><button class="g" id="sb2">Sentar</button></div>
+      <div class="seat dup"><span class="sl">Jogador 4 (dupla do 2)</span><b id="sn3">vaga</b><button class="g" id="sb3">Sentar</button></div>
       <div class="specs"><span class="sl">Assistindo</span><span id="spl">ninguém</span></div>
       <div class="voice"><button id="mic">Ligar microfone</button><span class="lbl" id="vst">Voz: ninguém falando</span><span id="vpl"></span></div>
     </div>

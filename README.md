@@ -68,6 +68,9 @@ Escolha no menu (M) ou no botão **Modo** embaixo da mesa (online, só quem est�
 - **9 bolas**: bolas 1 a 9 em losango; acerte sempre a menor primeiro; a 9 numa tacada válida vence; toda falta dá bola na mão; três faltas seguidas perdem.
 - **Sinuca brasileira**: 7 bolas que valem de 1 a 7 (vermelha a preta). Matar a bola da vez soma e ela sai; ganha uma tacada livre, em que qualquer bola soma e volta para a marca. Mirar em outra bola fora da tacada livre é tacada de penalidade: errar dá 7 pontos ao adversário. Branca na caçapa: 7 pontos e branca no D. Quando a preta cai por último, ganha quem tem mais pontos.
 
+## Duplas 2x2
+Botão **Duplas 2x2** na barra (vale em qualquer modo, online ou no mesmo PC; não vale no ranqueado nem contra o bot). Jogadores 1 e 3 formam uma dupla e 2 e 4 a outra. A vez passa na ordem 1, 2, 3, 4: quem encaçapa continua; quando a dupla perde a vez, o próximo dela joga na volta seguinte. Online, a mesa espera os quatro sentarem. Partidas de duplas não entram no placar nem no Elo.
+
 ## Contra o bot e treino (modo local)
 
 - **Adversário:** o botão troca entre pessoa (dois no mesmo aparelho) e bot fácil, médio ou difícil. O bot escolhe a bola e a caçapa testando várias tacadas na física do jogo; o nível muda quantas ele testa e o quanto a mira treme.

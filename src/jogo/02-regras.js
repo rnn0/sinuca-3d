@@ -1,5 +1,5 @@
 /* ---------- regras ---------- */
-function nick(s){return seatName(s)}
+function nick(s){return st.dup&&(s===0||s===1)?nomeAssento(s+2*((st.ord&&st.ord[s])|0)):seatName(s)}// nas duplas, quem taca (st ainda é o estado de antes da jogada)
 function spot(B,b,x,y){b.in=false;b.vx=b.vy=0;while(!free(B,x,y,b))x+=2*R+1;b.x=x;b.y=y}
 function sbSpot(B,b){const[x,y]=SBP[b.n];b.in=false;b.vx=b.vy=0;if(free(B,x,y,b)){b.x=x;b.y=y;return}
   for(const k of[7,6,5,4,3,2,1]){const q=SBP[k];if(free(B,q[0],q[1],b)){b.x=q[0];b.y=q[1];return}}spot(B,b,x,y)}

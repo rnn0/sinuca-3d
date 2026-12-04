@@ -189,8 +189,8 @@ async function contaAcao(criar){const d=db(),em=$('cem').value.trim(),pw=$('cpw'
 async function contaBotao(){if(temConta(await contaUser())){const d=db();try{await d.auth.signOut()}catch(e){}authP=null;await uiConta();$('nst').textContent='Você saiu da conta.';return}const f=$('cfm');f.hidden=!f.hidden;if(!f.hidden)$('cem').focus()}
 $('cbt').onclick=contaBotao;$('ccr').onclick=()=>contaAcao(true);$('cen').onclick=()=>contaAcao(false);$('cpw').addEventListener('keydown',e=>{if(e.key==='Enter')contaAcao(false)});
 {const d=db();if(d&&d.auth){d.auth.onAuthStateChange(()=>setTimeout(()=>{uiConta();transferirApelidos()},0));uiConta()}else $('cbt').hidden=true}
-async function saveMatch(w,l,shooter){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l))return;
-  const me=nk(clean($('nick').value));if((mySeat===0||mySeat===1)&&(me===nk(w)||me===nk(l))){const rs=await reservarNick();
+async function saveMatch(w,l,shooter){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l)||st.dup)return;// duplas não entram no placar nem no Elo
+  const me=nk(clean($('nick').value));if(jog(mySeat)&&(me===nk(w)||me===nk(l))){const rs=await reservarNick();
     if(rs==='ok'){try{const{data,error}=await d.rpc('reportar_partida',{p_mesa:mesaCode,p_vencedor:w.slice(0,24),p_perdedor:l.slice(0,24)});if(error)throw error;
         if(data==='nao_conta')setToast('Esta partida não entra no placar.');else if(data==='sem_conta')setToast('Valeu só como partida normal: alguém jogou sem conta.');else if(data==='aguardando')setToast('Resultado enviado. Esperando o adversário confirmar.');}catch(e){console.warn('placar',e)}loadScores();return}
     if(rs==='ocupado'){setToast('Seu apelido é de outra pessoa: a partida não entra no placar.');return}

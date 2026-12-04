@@ -27,8 +27,14 @@ function rack(md='8'){
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)B.push({n:ORDER[k++],x:ax+i*dx,y:H/2+(j-i/2)*(2*R+.4),in:false});
   return B;
 }
-function fresh(turn=0,seq=0,md=gameMode){if(!MODOS[md])md='8';return{seq,mode:md,B:rack(md),turn,groups:[null,null],bih:true,brk:md!=='sb',kit:md==='sb',winner:null,msg:'',foul:false,pts:[0,0],sbf:false,fl:[0,0]}}
+function fresh(turn=0,seq=0,md=gameMode){if(!MODOS[md])md='8';return{seq,mode:md,B:rack(md),turn,groups:[null,null],bih:true,brk:md!=='sb',kit:md==='sb',winner:null,msg:'',foul:false,pts:[0,0],sbf:false,fl:[0,0],dup:!!dupla,ord:[0,0]}}
 function placeClamp(x,y){if(st.mode==='sb'&&st.kit){x=Math.min(SBX,x);const dx=x-SBX,dy=y-H/2,d=Math.hypot(dx,dy);if(d>SBD){x=SBX+dx/d*SBD;y=H/2+dy/d*SBD}return[Math.max(R,x),y]}return[Math.max(R,Math.min(st.brk||st.kit?W/4:W-R,x)),Math.max(R,Math.min(H-R,y))]}
+/* duplas (2x2): assentos 0 e 2 são a dupla A, 1 e 3 a dupla B; st.turn é a dupla da vez e st.ord diz qual dos dois taca.
+   A vez passa A1, B1, A2, B2: quando a dupla perde a vez, o próximo dela fica para a volta seguinte. */
+let dupla=false;
+const jog=s=>s===0||s===1||!!st.dup&&(s===2||s===3);
+const atirador=()=>st.dup?st.turn+2*((st.ord&&st.ord[st.turn])|0):st.turn;
+const assentos=()=>st.dup?[0,1,2,3]:[0,1];
 let st=fresh();
 let anim=null,pending=null,fx=[];
 let elev=0;const EMAX=1.13;/* elevação do taco (rad): massé e pulo com o taco normal */

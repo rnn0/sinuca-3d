@@ -15,14 +15,14 @@ function frame(t){
   let rwB=null;if(rw){rw.i-=4;if(rw.i<=0)rw=null;else rwB=rw.h[rw.i]}
   const B=anim?anim.B:rwB||st.B;
   let c=B[0],va=aim;const mine=canAct();
-  if(mode==='online'&&!anim&&st.turn!==mySeat&&st.winner==null){const p=seatPeer(st.turn),a=p&&Array.isArray(p.presence.aim)?p.presence.aim:null;
+  if(mode==='online'&&!anim&&atirador()!==mySeat&&st.winner==null){const p=seatPeer(atirador()),a=p&&Array.isArray(p.presence.aim)?p.presence.aim:null;
     if(a){va=+a[0]||0;if(st.bih)c={...c,x:+a[2]||c.x,y:+a[3]||c.y}}}
   const viewA=va+look;
   const sinking={};for(const f of fx){const k=f.t/.4,m=balls[f.n];sinking[f.n]=1;m.visible=true;m.position.set(wx(f.x+(f.px-f.x)*Math.min(1,k*2)),R-Math.max(0,k-.4)*90,wz(f.y+(f.py-f.y)*Math.min(1,k*2)))}
   for(const b of B){const m=balls[b.n];if(sinking[b.n])continue;const bx=b.n===0?c.x:b.x,by=b.n===0?c.y:b.y;m.visible=!b.in;if(b.in)continue;
     const u=m.userData;if(u.x!=null){const dx=bx-u.x,dy=by-u.y,d=Math.hypot(dx,dy);if(d>.001&&d<60){const qq=new T.Quaternion().setFromAxisAngle(new T.Vector3(dy/d,0,-dx/d),d/R);m.quaternion.premultiply(qq)}}
     u.x=bx;u.y=by;m.position.set(wx(bx),R+(b.n===0&&anim&&anim.log.air&&!anim.log.landed?Math.sin(Math.PI*Math.min(1,anim.log.t/anim.log.air))*(anim.log.ah||30+anim.p*70):b.n===0&&anim&&anim.hop&&anim.el<.34?Math.sin(Math.PI*anim.el/.34)*anim.hop*30:0),wz(by))}
-  {let p,l,sp=7;if(anim&&!topView){const dx=Math.cos(aim+look),dz=Math.sin(aim+look);p=new T.Vector3(-dx*860,400,-dz*860);l=new T.Vector3(dx*120,-40,dz*120);sp=1.6}else if(!topView&&mode==='online'&&st.turn!==mySeat&&st.winner==null){
+  {let p,l,sp=7;if(anim&&!topView){const dx=Math.cos(aim+look),dz=Math.sin(aim+look);p=new T.Vector3(-dx*860,400,-dz*860);l=new T.Vector3(dx*120,-40,dz*120);sp=1.6}else if(!topView&&mode==='online'&&atirador()!==mySeat&&st.winner==null){
       const a2=viewA+.75,D=dist*2.2,el=Math.max(.5,Math.min(1.3,pitch+.3));
       p=new T.Vector3(wx(c.x)-Math.cos(a2)*D*Math.cos(el),R+D*Math.sin(el),wz(c.y)-Math.sin(a2)*D*Math.cos(el));l=new T.Vector3(wx(c.x)+Math.cos(va)*120,0,wz(c.y)+Math.sin(va)*120)}
     else[p,l]=camTarget(c,viewA);
@@ -35,7 +35,7 @@ function frame(t){
   {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
   tipMat.color.copy(tipBlue).lerp(tipWorn,1-chalk);
   const showCue=!anim&&st.winner==null&&!c.in&&drag!=='place'&&(mine||mode==='online');
-  const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(st.turn),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=12?k|0:0})();
+  const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(atirador()),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=12?k|0:0})();
   cue.visible=showCue&&kind===0;gun.visible=showCue&&kind===1;sling.visible=showCue&&kind===2;gxCue.visible=showCue&&kind===4;starW.visible=showCue&&kind===5;mageW.visible=showCue&&kind===6;iceW.visible=showCue&&kind===8;timeW.visible=showCue&&kind===9;ptlW.visible=showCue&&kind===10;gravW.visible=showCue&&kind===11;clnW.visible=showCue&&kind===12;zapTick(dt);puffTick(dt);
   if(strokeFx&&strokeFx.k===1){const s=strokeFx;s.t+=dt;if(s.t>.9)strokeFx=null;else{
     const dx=Math.cos(s.a),dz=Math.sin(s.a),k=s.t,f=Math.min(1,s.p/PMAX),hard=Math.max(0,Math.min(1,(s.p-.9)/.45)),q=Math.min(1,k/.03);
@@ -52,9 +52,9 @@ function frame(t){
     const up=k<.06?0:Math.min(1,(k-.06)/.2)*(6+hard*110),tilt=k<.06?0:Math.min(1,(k-.06)/.2)*(.02+hard*.16);
     const ce=Math.cos(s.el||0),se=Math.sin(s.el||0),tip=new T.Vector3(wx(s.x)-dx*(R+3+fwd)*ce,R+1+up+(R+3+fwd)*se+(s.mc?18*Math.min(1,k*8):0),wz(s.y)-dz*(R+3+fwd)*ce);
     co.visible=true;co.position.copy(tip);co.lookAt(tip.x-dx*100*Math.cos(tilt)*ce,tip.y+9*ce+100*se-100*Math.sin(tilt),tip.z-dz*100*Math.cos(tilt)*ce)}}
-  if(showCue){const dx=Math.cos(va),dz=Math.sin(va),pw=mine?pull:(()=>{const p=seatPeer(st.turn);return p&&Array.isArray(p.presence.aim)?Math.min(PMAX,+p.presence.aim[1]||0):0})();
+  if(showCue){const dx=Math.cos(va),dz=Math.sin(va),pw=mine?pull:(()=>{const p=seatPeer(atirador());return p&&Array.isArray(p.presence.aim)?Math.min(PMAX,+p.presence.aim[1]||0):0})();
     const back=R+3+pw*95+(chalkAnim&&mine?60:0),rx=-dz,rz=dx,sx_=mine?spin.x*R*.55:0,sy_=mine?-spin.y*R*.55:0;
-    const ev=kind===0||kind===4?mine?elev:(()=>{const p=seatPeer(st.turn);return p&&Array.isArray(p.presence.aim)?Math.max(0,Math.min(EMAX,+p.presence.aim[5]||0)):0})():0,ce=Math.cos(ev),se=Math.sin(ev);
+    const ev=kind===0||kind===4?mine?elev:(()=>{const p=seatPeer(atirador());return p&&Array.isArray(p.presence.aim)?Math.max(0,Math.min(EMAX,+p.presence.aim[5]||0)):0})():0,ce=Math.cos(ev),se=Math.sin(ev);
     const tip=new T.Vector3(wx(c.x)-dx*back*ce+rx*sx_,R+sy_+1+back*se,wz(c.y)-dz*back*ce+rz*sx_),co=[cue,cue,cue,cue,gxCue,starW,mageW,cue,iceW,timeW,ptlW,gravW,clnW][kind];co.position.copy(tip);
     co.lookAt(tip.x-dx*100*ce,tip.y+9*ce+100*se,tip.z-dz*100*ce);
     if(kind===2){const f=Math.min(1,pw/PMAX),bd=mine?bend:0;sling.position.set(wx(c.x),R,wz(c.y));sling.lookAt(wx(c.x)-dx*100,R,wz(c.y)-dz*100);slingPose(-bd*40,R+6+f*120)}
@@ -77,7 +77,7 @@ function frame(t){
     lineGeo.attributes.position.needsUpdate=true;guide.visible=true;ghost.visible=true;ghost.position.set(wx(p.x),.9,wz(p.y))}
   else{guide.visible=false;ghost.visible=false}
   {let cl=-1,show=false;if(mine&&on8()){if(!manualCall)call=autoCall(B);cl=call;show=true}
-    else if(mode==='online'&&!anim&&st.turn!==mySeat&&st.winner==null){const p=seatPeer(st.turn),a=p&&Array.isArray(p.presence.aim)?p.presence.aim:null;if(a&&a[4]>=0&&a[4]<6){cl=a[4]|0;show=true}}
+    else if(mode==='online'&&!anim&&atirador()!==mySeat&&st.winner==null){const p=seatPeer(atirador()),a=p&&Array.isArray(p.presence.aim)?p.presence.aim:null;if(a&&a[4]>=0&&a[4]<6){cl=a[4]|0;show=true}}
     rings.forEach((r,i)=>{r.visible=show&&!anim&&(mine||i===cl);r.material.color.set(i===cl?'#5fb0ea':'#ffffff');r.material.opacity=i===cl?.95:.3})}
   handRing.visible=mine&&st.bih&&!c.in;handRing.position.set(wx(c.x),.9,wz(c.y));
   if(chalkAnim){chalkAnim.t+=dt;const k=chalkAnim.t,tip=(gun.visible?gun:cue).visible?(gun.visible?gun:cue).position.clone().add(new T.Vector3(Math.cos(aim)*6,0,Math.sin(aim)*6)):chalkRest.clone().add(new T.Vector3(0,30,0));

@@ -19,7 +19,7 @@ const CORES=['#2f6fc4','#c4161c','#f2c230','#1f8a4c','#e86a1c','#7a3fb0'],PELES=
 const SPEC=[[-1300,-760],[-900,-760],[-500,-760],[-100,-760],[1100,-650],[1500,-520],[-1750,450],[-1750,50],[-1750,-350]];
 const hashS=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const avs=new Map();let shootSpot=null;
-const WAIT=[{x:-550,y:-270},{x:1550,y:770}];
+const WAIT=[{x:-550,y:-270},{x:1550,y:770},{x:-550,y:870},{x:1550,y:-170}];/* 2 e 3: duplas */
 const HCOR=['#1d1410','#5a3620','#d8b25a','#a3431f','#b8b4ad','#2f6fc4','#e06aa8'],HNOMES=['Curto','Raspado','Moicano','Black power','Comprido','Rabo de cavalo','Coque','Careca','Boné','Chanel','Topete','Espetado','Maria-chiquinha','Tranças','Dreads','Cacheado','Repartido de lado'],HALTO=[3,6,8,10,11,15];
 const PELES2=['#f1caa5','#e0b48c','#c8946a','#9a6a46','#6b4630'];
 // skins gratuitas: [nome,cor]; a cor da camisa continua sendo a do jogador
@@ -237,12 +237,12 @@ function poseAvatar(av,u,w,t,dt,c,va,co){
 function updAvatars(t,dt,c,va){
   const want=[];
   if(!anim||!shootSpot)shootSpot=standSpot(c,va,cueNow&&cueNowK!==2?objLen(cueNow):570);
-  const occ=s=>{if(mode==='local')return{id:'L'+s,name:seatName(s),cor:s?1:(myCor>=0?myCor:0),me:true,look:s?{b:1,h:4,hc:1,s:2}:myLook,dr:bebado};if(s===mySeat)return{id:myPeer||'me',name:seatName(s),cor:myCor>=0?myCor:s,me:true,look:myLook,dr:bebado};
-    const p=seatPeer(s);return p?{id:p.peer,name:seatName(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s,look:readLook(p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),dr:Math.min(6,p.presence.dr|0)}:null};
-  for(const s of[0,1]){const o=occ(s);if(!o)continue;const sh=st.winner==null&&st.turn===s;let pos,face;
+  const occ=s=>{if(mode==='local')return{id:'L'+s,name:nomeAssento(s),cor:s?s:(myCor>=0?myCor:0),me:true,look:s?[0,{b:1,h:4,hc:1,s:2},{b:0,h:2,hc:3,s:0},{b:1,h:7,hc:0,s:4}][s]:myLook,dr:bebado};if(s===mySeat)return{id:myPeer||'me',name:nomeAssento(s),cor:myCor>=0?myCor:s,me:true,look:myLook,dr:bebado};
+    const p=seatPeer(s);return p?{id:p.peer,name:nomeAssento(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s,look:readLook(p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),dr:Math.min(6,p.presence.dr|0)}:null};
+  for(const s of assentos()){const o=occ(s);if(!o)continue;const sh=st.winner==null&&atirador()===s;let pos,face;
     if(sh){pos=shootSpot;face={x:shootSpot.x+Math.cos(va)*100,y:shootSpot.y+Math.sin(va)*100}}else{pos=WAIT[s];face={x:W/2,y:H/2}}
     want.push({...o,role:sh?'shoot':'wait',pos,face,hide:o.me&&sh&&!freeCam&&!topView&&!anim})}
-  if(net){let i=0;for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab)continue;const s=p.presence&&p.presence.seat;if(s===0||s===1)continue;
+  if(net){let i=0;for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab)continue;const s=p.presence&&p.presence.seat;if(jog(s))continue;
     const wk=p.presence&&p.presence.walk;if(Array.isArray(wk)&&wk.length===4&&wk.every(v=>typeof v==='number'&&isFinite(v))){const px=Math.max(CITY.x0,Math.min(CITY.x1,wk[0]))+W/2,pz=Math.max(CITY.z0,Math.min(CITY.z1,wk[1]))+H/2;
       const cr=p.presence.cor;want.push({id:p.peer,name:clean(p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,look:readLook(p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),role:'walk',moving:!!wk[3],pos:{x:px,y:pz},face:{x:px+Math.cos(wk[2])*100,y:pz+Math.sin(wk[2])*100}});continue}
     const sl=SPEC[i++%SPEC.length];
@@ -280,7 +280,7 @@ function freeStep(dt){
 /* andar com o personagem (plateia) */
 function groundH(x,z){const dx=Math.abs(x-EX);if(z>Z0+3650&&z<FZ+20&&dx<3500)return TER;if(z>Z0+3150&&z<=Z0+3650&&dx>1600&&dx<3500)return Math.min(TER,Math.ceil((z-(Z0+3150))/100)*40);return 0}
 let walking=false,wyaw=0,wpit=0,lastWalkSent=0,walkKey='',wMoving=false,wasOut=null;const wpos={x:900,z:RZ-600};
-const canWalk=()=>mode==='online'&&!!net&&!(mySeat===0||mySeat===1);
+const canWalk=()=>mode==='online'&&!!net&&!jog(mySeat);
 function toggleWalk(){
   if(!walking){if(!canWalk()){setToast('Para andar, entre numa mesa online e fique assistindo (botão Levantar).');return}
     if(freeCam)toggleFree();walking=true;const d=camLook.clone().sub(cam.position);wyaw=Math.atan2(d.z,d.x);wpit=0;const p=collide(wpos.x,wpos.z,42);wpos.x=p.x;wpos.z=p.z;endStroke(false);drag=null}
