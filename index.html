@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sinuca de Boteco 3D</title>
+<title>Sinuqueira Raiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -95,12 +95,24 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .game.clean .hud{display:none!important}
 .ckb{display:inline-block;width:70px;height:10px;border-radius:5px;background:#0b110e;border:1px solid var(--line);overflow:hidden}.ckb i{display:block;height:100%;width:100%;background:#3f88d6;transition:width .3s}
 .hide{display:none!important}
+.menu{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,7,.72);z-index:20;overflow:auto;padding:16px}
+.menu.on{display:grid}
+.menu .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;min-width:280px;max-width:640px;display:flex;flex-direction:column;gap:10px}
+.menu h2{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-align:center}
+.menu .sub{color:var(--mute);font-size:13px;text-align:center;margin:-4px 0 6px}
+.menu .rowb{display:flex;gap:8px;flex-wrap:wrap}.menu .rowb button{flex:1}
+.menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.menu input[type=range]{width:180px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.tgrid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px;height:auto;line-height:1.25}
+.tgrid button small{font:400 12px Barlow,sans-serif;color:inherit;opacity:.75}
+.tgrid button.on{outline:2px solid var(--chalk)}
 @media(max-width:600px){h1{font-size:26px}.game{aspect-ratio:3/4}.pl{width:46%}.pl b{font-size:16px}#msg{font-size:13px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Sinuca de Boteco 3D</h1><p id="mode">Modo local: dois jogadores no mesmo aparelho</p></div>
+  <div class="top"><h1>Sinuqueira Raiz</h1><p id="mode">Modo local: dois jogadores no mesmo aparelho</p></div>
   <div class="game" id="game">
     <div id="load">Abrindo o boteco…</div>
     <div class="hud pl" id="p0"><b id="n0">Jogador 1</b><small id="g0">Mesa aberta</small><div class="pips" id="k0"></div></div>
@@ -111,6 +123,27 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
       <span class="touch fbtn"><button class="g" data-k="btnf">Frente</button><button class="g" data-k="btnb">Trás</button></span></div>
     <div class="hud" id="fh" hidden><b>Câmera livre</b> · <kbd>W A S D</kbd> anda · mouse olha (clique para travar o mouse) · <kbd>E</kbd>/<kbd>Q</kbd> sobe/desce · <kbd>Shift</kbd> corre · roda muda a velocidade · <kbd>H</kbd> esconde a interface · <kbd>F</kbd> sai
       <span class="touch fbtn"><button class="g" data-k="btnf">Frente</button><button class="g" data-k="btnb">Trás</button><button class="g" data-k="btnu">Sobe</button><button class="g" data-k="btnd">Desce</button></span></div>
+    <div class="menu" id="menu"><div class="box">
+      <h2>Sinuqueira Raiz</h2><p class="sub" id="m-sub">Escolha como jogar</p>
+      <div id="m-main" style="display:contents">
+        <button id="m-bot">Jogar contra o bot</button>
+        <div class="rowb hide" id="m-lvl"><button class="g" data-lv="1">Fácil</button><button class="g" data-lv="2">Médio</button><button class="g" data-lv="3">Difícil</button></div>
+        <button id="m-2p">Dois jogadores (mesmo PC)</button>
+        <button id="m-tr">Treino sozinho</button>
+        <button id="m-on">Jogar online</button>
+        <div class="rowb"><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-cr">Créditos</button></div>
+        <button class="g hide" id="m-x">Voltar ao jogo (M)</button>
+      </div>
+      <div id="m-opc" class="hide" style="display:contents">
+        <label>Volume geral <input type="range" id="o-vol" min="0" max="100"></label>
+        <label>Ambiente do bar <input type="range" id="o-amb" min="0" max="100"></label>
+        <label>Voz do chat <input type="range" id="o-voz" min="0" max="100"></label>
+        <label>Sensibilidade da mira <input type="range" id="o-sen" min="25" max="250"></label>
+        <label>Qualidade gráfica <select id="o-q"><option value="0">Automática</option><option value="1">Baixa</option><option value="2">Média</option><option value="3">Alta</option></select></label>
+        <button class="g" id="m-vt">Voltar</button>
+      </div>
+    </div></div>
+    <div class="menu" id="tkm"><div class="box" style="max-width:820px;width:min(820px,94%)"><h2>Escolha o taco</h2><p class="sub">T abre e fecha · Y troca o poder dos cajados</p><div class="tgrid" id="tgrid"></div><button class="g" id="tkx">Fechar (T)</button></div></div>
     <div class="over" id="over"><div><h2 id="wtxt">Fim de jogo</h2><button id="again">Revanche</button></div></div>
   </div>
   <div class="ctl">
@@ -120,7 +153,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
     <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Refri de cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
-    <div class="grp"><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
+    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
   <details class="rules"><summary>Regras da bola 8</summary><ul>
@@ -131,7 +164,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <li><b>Bola na mão</b> (mover a branca para onde quiser) só quando o adversário não acerta nenhuma bola ou deixa a branca cair. Nas outras faltas a vez passa e a branca fica onde parou. Se a branca cair na abertura, ela vai atrás da linha.</li>
     <li>Depois de limpar suas bolas, mate a 8 na caçapa cantada. A 8 antes da hora, na caçapa errada ou junto com falta dá a vitória ao adversário.</li>
   </ul></details>
-  <details class="rules"><summary>Créditos</summary><ul>
+  <details class="rules" id="cred"><summary>Créditos</summary><ul>
     <li>Jogo: Renan (rnn0).</li>
     <li>Gráficos 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128, licença MIT.</li>
     <li>Sons de sinuca: pacote "Pool And Billiards SFX", de Suraj Kispotta, domínio público (CC0).</li>
@@ -205,7 +238,8 @@ let anim=null,pending=null,fx=[];
 let aim=0,pull=0,drag=null,pullStart=null,spin={x:0,y:0},charge=null,look=0;
 let standing=false,myCor=-1,autoSeat=true,myLook={b:0,h:0,hc:0,s:1};
 try{const v=JSON.parse(localStorage.getItem('sinuca-look')||'null');if(v&&typeof v==="object")myLook=v}catch(e){}
-let cueKind=0,gunN=0,pumpT=0;const GMAX=15,gunMult=n=>.25*Math.pow(40,(n-1)/(GMAX-1));try{cueKind=+localStorage.getItem('sinuca-taco')|0;if(cueKind===4||cueKind>12)cueKind=0}catch(e){}
+const TOFF=[3,7];/* Marreta e Martelo do Trovão foram tirados do jogo */
+let cueKind=0,gunN=0,pumpT=0;const GMAX=15,gunMult=n=>.25*Math.pow(40,(n-1)/(GMAX-1));try{cueKind=+localStorage.getItem('sinuca-taco')|0;if(cueKind===4||cueKind>12||TOFF.includes(cueKind))cueKind=0}catch(e){}
 let bend=0,gxOk=false,prevKind=0,wasAct=false,lastGx=0;const TACOS=['Clássico','Canhão de mola','Varal','Marreta','Taco Ensebado','Cajado Estelar','Cajado de Mago','Martelo do Trovão','Lança de Gelo','Cajado do Tempo','Taco Portal','Varinha da Gravidade','Taco Clone'];
 let portals=[],gravP=0,rwBlock=false,rw=null,ptrT=null;
 const PODERES={5:['Cartas mágicas','Selar','Estrela guia'],6:['Bola de fogo','Raio em cadeia']},CARTAS=[['VENTO','a branca faz curva sozinha'],['GELO','a bola atingida para seco'],['ESPELHO','a tacada sai duas vezes'],['SONO','uma bola do adversário não se mexe']];
@@ -319,7 +353,7 @@ let repSeq='';
 function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null&&st.seq>0&&repSeq!==mesaCode+s.seq){repSeq=mesaCode+s.seq;saveMatch(seatName(s.winner),seatName(1-s.winner),false);setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(6),2500)}
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};d.shk=0;d.hit=-1;if(RANK()){d.k=0;d.sa=0;d.ck=0;d.g=0}const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
-  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
+  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12&&!TOFF.includes(d.k|0)?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
 function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
   const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
@@ -328,7 +362,7 @@ function settleSeat(){
   autoSeat=false;
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}ui();
 }
-async function joinTable(code){
+async function joinTable(code){openMenu(false);
   if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
@@ -379,7 +413,7 @@ function vOpen(id,init){
   const pc=new RTCPeerConnection({iceServers:ICE}),o={pc,sender:null,audio:null,an:null,init,t0:Date.now()};pcs.set(id,o);
   if(init){const tr=pc.addTransceiver('audio',{direction:'sendrecv'});o.sender=tr.sender;const tk=micTrack();if(tk)tr.sender.replaceTrack(tk)}
   pc.onicecandidate=e=>{if(e.candidate)send('rtc',{to:id,k:'ice',c:e.candidate.toJSON()})};
-  pc.ontrack=e=>{const ms=e.streams[0]||new MediaStream([e.track]);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=ms;a.muted=vMuted.has(id);document.body.appendChild(a);
+  pc.ontrack=e=>{const ms=e.streams[0]||new MediaStream([e.track]);const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=ms;a.muted=vMuted.has(id);a.volume=OPC.voz/100;document.body.appendChild(a);
     o.audio=a;a.play().catch(()=>{});audioOn();try{if(AC){const src=AC.createMediaStreamSource(ms),an=AC.createAnalyser();an.fftSize=512;src.connect(an);o.an=an}}catch(err){}};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'||s==='closed'){vClose(id);setTimeout(vEnsure,2500)}uiLobby()};
   if(init)(async()=>{try{const of=await pc.createOffer();await pc.setLocalDescription(of);send('rtc',{to:id,k:'offer',sdp:pc.localDescription.sdp})}catch(e){}})();
@@ -448,13 +482,14 @@ function supaRoom(){
   }};
 }
 /* ---------- áudio (sintetizado) ---------- */
+let AMB=null,OPC={vol:100,amb:100,voz:100,sen:100,q:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
 let AC=null,MG=null,NB=null,muted=false,sT=0,sB=0;const lastS={};
 try{muted=localStorage.getItem('sinuca-mute')==='1'}catch(e){}
 /* sons gravados (Pool And Billiards SFX, Suraj Kispotta, CC0) */
 const SFX={ball:[1,2,3,4,5,6].map(i=>'ball_collide_ball_'+i),rail:[1,2,3].map(i=>'ball_collide_wall_'+i),cue:[1,2,3,4].map(i=>'ball_shoot_'+i),pocket:['ball_dropped_in_hole']},SB={};
 function loadSfx(){for(const[k,l]of Object.entries(SFX))SB[k]=[],l.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>SB[k].push(d)).catch(()=>{}))}
 function sample(k,o,t,g,rate=1){const l=SB[k];if(!l||!l.length)return false;const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=l[(Math.random()*l.length)|0];s.playbackRate.value=rate*(.96+Math.random()*.08);gn.gain.value=g;s.connect(gn);gn.connect(o);s.start(t);return true}
-function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();loadSfx();MG=AC.createGain();MG.gain.value=muted?0:1;const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-10;cmp.ratio.value=6;MG.connect(cmp);cmp.connect(AC.destination);
+function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();loadSfx();MG=AC.createGain();MG.gain.value=muted?0:OPC.vol/100;const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-10;cmp.ratio.value=6;MG.connect(cmp);cmp.connect(AC.destination);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ambience()}catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
 function outN(pan){const g=AC.createGain();if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(MG)}else g.connect(MG);return g}
@@ -487,9 +522,9 @@ function snd(type,v,x,y){
 }
 function ambience(){
   const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.playbackRate.value=.35;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.6;
-  const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=1400;const g=AC.createGain();g.gain.value=.02;s.connect(f);f.connect(f2);f2.connect(g);g.connect(MG);s.start();
+  const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=1400;const g=AC.createGain();g.gain.value=.02;AMB=AC.createGain();AMB.gain.value=OPC.amb/100;s.connect(f);f.connect(f2);f2.connect(g);g.connect(AMB);AMB.connect(MG);s.start();
   setInterval(()=>{if(AC){g.gain.setTargetAtTime(.012+Math.random()*.03,AC.currentTime,.25);f.frequency.setTargetAtTime(380+Math.random()*400,AC.currentTime,.4)}},350);
-  const clink=()=>{if(AC&&!muted&&AC.state==='running'){const o=outN(Math.random()*1.4-.7),t=AC.currentTime,f0=3000+Math.random()*1800;tone(o,t,f0,f0*.98,.35,.05);tone(o,t,f0*1.47,f0*1.45,.25,.03)}setTimeout(clink,3000+Math.random()*7000)};
+  const clink=()=>{if(AC&&!muted&&AC.state==='running'){const o=outN(Math.random()*1.4-.7),t=AC.currentTime,f0=3000+Math.random()*1800,k=OPC.amb/100;if(k>0){tone(o,t,f0,f0*.98,.35,.05*k);tone(o,t,f0*1.47,f0*1.45,.25,.03*k)}}setTimeout(clink,3000+Math.random()*7000)};
   setTimeout(clink,4000);
 }
 addEventListener('pointerdown',audioOn,true);addEventListener('keydown',audioOn,true);
@@ -1540,7 +1575,7 @@ function frame(t){
   cueNow=null;{const L=[cue,gun,null,ham,gxCue,starW,mageW,thor,iceW,timeW,ptlW,gravW,clnW];for(let i=0;i<L.length;i++)if(L[i]&&L[i].visible){cueNow=L[i];cueNowK=i;break}}
   trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
-  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}}
+  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}}
   rd.render(scene,cam);requestAnimationFrame(frame);
 }
 
@@ -1607,7 +1642,7 @@ cv.addEventListener('pointermove',e=>{
   if(stroke)return;
   if(drag==='place'){const p=onTable(e);if(!p)return;const x=Math.max(R,Math.min(st.brk||st.kit?W/4:W-R,p.x)),y=Math.max(R,Math.min(H-R,p.y));if(free(st.B,x,y,c)){c.x=x;c.y=y}}
   else if(drag==='pull'){const p=onTable(e);if(!p)return;const d=-((p.x-pullStart.x)*Math.cos(aim)+(p.y-pullStart.y)*Math.sin(aim));pull=Math.max(0,Math.min(1,d/260))}
-  else if(drag==='aim'){if(topView){const p=onTable(e);if(p)aim=Math.atan2(p.y-c.y,p.x-c.x)}else aim=ds.a+(e.clientX-ds.x)*(e.shiftKey?.0007:.0035)}
+  else if(drag==='aim'){if(topView){const p=onTable(e);if(p)aim=Math.atan2(p.y-c.y,p.x-c.x)}else aim=ds.a+(e.clientX-ds.x)*(e.shiftKey?.0007:.0035)*OPC.sen/100}
   else if(drag==='orbit'){const dx=e.clientX-ds.x,dy=e.clientY-ds.y;if(!topView){look=ds.l+dx*.005;pitch=Math.max(.08,Math.min(1.35,ds.p+dy*.004))}}
   else if(!drag&&topView&&canAct()&&e.pointerType==='mouse'){const p=onTable(e);if(p)aim=Math.atan2(p.y-c.y,p.x-c.x)}
 });
@@ -1622,11 +1657,11 @@ $('gz').onclick=applyChalk;
 function uiPw(){const m=PODERES[cueKind],x={9:'Voltar no tempo (Z)',10:'Portais: P coloca no mouse, saída na direção da mira ('+portals.length+'/2)',11:'Gravidade: clique numa caçapa'}[cueKind];$('pw').hidden=!m&&!x;$('pw').textContent=m?'Poder: '+m[poder[cueKind]]+' (Y)':x||''}
 const nextPw=()=>{if(cueKind===9){doRewind();return}if(cueKind===10){portals=[];uiPw();return}const m=PODERES[cueKind];if(!m||stroke||charge)return;poder[cueKind]=(poder[cueKind]+1)%m.length;try{localStorage.setItem('sinuca-poder',JSON.stringify(poder))}catch(e){}uiPw()};
 function uiTk(){uiPw();$('tk').textContent='Taco: '+TACOS[cueKind]+' (T)'+(gxOk&&cueKind!==4?' ✨':'');$('tk').setAttribute('aria-pressed',cueKind!==0)}
-function setCue(k){if(stroke||charge)return;if(RANK()&&k){setToast('No ranqueado só vale o taco normal.');k=0}if(k===4&&!gxOk)k=5;if(k===4&&cueKind!==4)prevKind=cueKind;cueKind=k;try{if(k<4)localStorage.setItem('sinuca-taco',k)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;bend=0;uiTk()}
-const nextCue=()=>{let n=cueKind+1;if(n===4&&!gxOk)n=5;setCue(n>12?0:n)};
-$('tk').onclick=nextCue;$('dk').onclick=()=>{$('dkm').hidden=!$('dkm').hidden};document.querySelectorAll('#dkm [data-b]').forEach(b=>b.onclick=()=>drink(b.dataset.b));$('pw').onclick=nextPw;setCue(cueKind);
+function setCue(k){if(stroke||charge)return;if(RANK()&&k){setToast('No ranqueado só vale o taco normal.');k=0}if(TOFF.includes(k))k=0;if(k===4&&!gxOk)k=5;if(k===4&&cueKind!==4)prevKind=cueKind;cueKind=k;try{if(k<4)localStorage.setItem('sinuca-taco',k)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;bend=0;uiTk()}
+const nextCue=()=>{let n=cueKind+1;while(TOFF.includes(n)||n===4&&!gxOk)n++;setCue(n>12?0:n)};
+$('tk').onclick=()=>tkMenu(true);$('dk').onclick=()=>{$('dkm').hidden=!$('dkm').hidden};document.querySelectorAll('#dkm [data-b]').forEach(b=>b.onclick=()=>drink(b.dataset.b));$('pw').onclick=nextPw;setCue(cueKind);
 const toggleForce=()=>{if(!canAct())return;forceCrit=!forceCrit};$('fcr').onclick=toggleForce;
-$('snd').onclick=()=>{audioOn();muted=!muted;if(MG)MG.gain.value=muted?0:1;try{localStorage.setItem('sinuca-mute',muted?'1':'0')}catch(e){}$('snd').textContent=muted?'Som: desligado':'Som: ligado'};
+$('snd').onclick=()=>{audioOn();muted=!muted;if(MG)MG.gain.value=muted?0:OPC.vol/100;try{localStorage.setItem('sinuca-mute',muted?'1':'0')}catch(e){}$('snd').textContent=muted?'Som: desligado':'Som: ligado'};
 $('snd').textContent=muted?'Som: desligado':'Som: ligado';
 addEventListener('pointermove',e=>{if(stroke&&cueKind!==1&&e.pointerType==='mouse'){pull=Math.max(0,Math.min(PMAX,pull+e.movementY/300));if(cueKind===2)bend=Math.max(-1,Math.min(1,bend+e.movementX/300))}});
 const endStroke=fire=>{if(!stroke)return;stroke=false;const p=pull;if(fire&&p>.02)shoot(p);else pull=0};
@@ -1645,18 +1680,20 @@ $('vw').onclick=()=>{topView=!topView;$('vw').textContent=topView?'Visão 3D':'V
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():game.requestFullscreen().catch(()=>{})}catch(e){}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
   const lk=e.key.toLowerCase();
+  if(menuOn()){if(lk==='escape'||lk==='m'){if($('tkm').classList.contains('on'))tkMenu(false);else if(!$('m-x').classList.contains('hide'))openMenu(false)}else if(lk==='t'&&$('tkm').classList.contains('on'))tkMenu(false);e.preventDefault();return}
+  if(lk==='m'&&!e.ctrlKey&&!e.metaKey&&!freeCam&&!walking){openMenu(true);e.preventDefault();return}
   if(lk==='f'&&!e.ctrlKey&&!e.metaKey){if(walking)toggleWalk();toggleFree();e.preventDefault();return}
   if(lk==='r'&&!e.ctrlKey&&!e.metaKey){toggleWalk();e.preventDefault();return}
   if(lk==='h'&&!e.ctrlKey){game.classList.toggle('clean');return}
   if(freeCam||walking){if(['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(lk)){fkeys.add(lk);e.preventDefault()}return}
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(canAct())aim+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.0015:.012);e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(canAct())aim+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.0015:.012)*OPC.sen/100;e.preventDefault()}
   else if(e.key==='ArrowUp'||e.key==='ArrowDown'){pitch=Math.max(.1,Math.min(1.35,pitch+(e.key==='ArrowUp'?.04:-.04)));e.preventDefault()}
   else if(e.key==='Control'){if(cueKind===1){if(!e.repeat)pump()}else if(!e.repeat&&!stroke&&canAct()&&drag!=='place'){stroke=true;pull=0;bend=0;drag=null}e.preventDefault()}
   else if(e.key===' '&&cueKind===1){fireGun();e.preventDefault()}
   else if(e.key==='Escape'){endStroke(false);dropGun()}
   else if(e.key==='g'||e.key==='G')applyChalk()
   else if(e.key==='x'||e.key==='X')toggleForce()
-  else if(e.key==='t'||e.key==='T')nextCue()
+  else if(e.key==='t'||e.key==='T')tkMenu(true)
   else if(e.key==='y'||e.key==='Y')nextPw()
   else if(e.key==='b'||e.key==='B')$('dk').click()
   else if(e.key==='z'||e.key==='Z')doRewind()
@@ -1666,6 +1703,30 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='t
 addEventListener('keyup',e=>{fkeys.delete(e.key.toLowerCase());if(e.key==='Shift')fkeys.delete('shift');if(e.key==='Control')endStroke(true)});
 $('fc').onclick=()=>{if(walking)toggleWalk();toggleFree()};$('wk').onclick=toggleWalk;
 document.querySelectorAll('#fh [data-k],#wh [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();fkeys.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>fkeys.delete(k))});
+/* ---------- menu principal, opções e menu de tacos ---------- */
+const TDESC=['O taco de sempre: aceita giz e efeito','Ctrl carrega, Espaço dispara (até 10x)','Estilingue: a branca faz curva','A branca pula por cima das bolas','Lendário: as bolas ficam escorregadias','Cartas mágicas, selar ou estrela guia','Bola de fogo ou raio em cadeia','Onda de choque onde a branca para','O rastro da branca congela bolas','Z volta a tacada no tempo','P coloca dois portais na mesa','Clique numa caçapa para puxar as bolas','Duas brancas fantasmas saem junto'];
+const menuOn=()=>$('menu').classList.contains('on')||$('tkm').classList.contains('on');
+function openMenu(on){$('menu').classList.toggle('on',on);if(on){$('m-sub').textContent='Escolha como jogar';$('m-main').classList.remove('hide');$('m-opc').classList.add('hide');$('m-lvl').classList.add('hide');$('m-x').classList.toggle('hide',!menuStarted)}}
+let menuStarted=false;
+function startLocal(lvl,tr){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
+  st=fresh(0,st.seq+1);if(tr)st.msg='Treino: só você joga. Encaçape todas e a 8 por último.';botBusy=false;menuStarted=true;openMenu(false);ui()}
+function goTo(id){menuStarted=true;openMenu(false);const el=$(id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}
+$('m-bot').onclick=()=>$('m-lvl').classList.toggle('hide');
+document.querySelectorAll('#m-lvl [data-lv]').forEach(b=>b.onclick=()=>startLocal(+b.dataset.lv,false));
+$('m-2p').onclick=()=>startLocal(0,false);$('m-tr').onclick=()=>startLocal(0,true);
+$('m-on').onclick=()=>{goTo('online');setTimeout(()=>$('nick').focus(),400)};
+$('m-pe').onclick=()=>goTo('pers');$('m-cr').onclick=()=>goTo('cred');$('m-x').onclick=()=>openMenu(false);$('mnu').onclick=()=>openMenu(true);
+function saveOpc(){try{localStorage.setItem('sinuca-opc',JSON.stringify(OPC))}catch(e){}}
+function applyQ(){const d=devicePixelRatio||1,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][OPC.q|0];pxR=v;rd.setPixelRatio(v);resize()}
+$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0};
+$('m-vt').onclick=()=>{$('m-sub').textContent='Escolha como jogar';$('m-opc').classList.add('hide');$('m-main').classList.remove('hide')};
+for(const k of['vol','amb','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
+  if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
+$('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};
+function tkMenu(on){if(on&&(stroke||charge))return;if(on&&RANK()){setToast('No ranqueado só vale o taco normal.');return}$('tkm').classList.toggle('on',on);if(!on)return;
+  const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(TOFF.includes(i)||i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
+    b.innerHTML='<b></b><small></small>';b.firstChild.textContent=n+(i===4?' ✨':'');b.lastChild.textContent=TDESC[i];b.onclick=()=>{setCue(i);tkMenu(false)};g.appendChild(b)})}
+$('tkx').onclick=()=>tkMenu(false);
 $('again').onclick=newGame;
 $('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1);botBusy=false;ui()};
 $('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;st=fresh(0,st.seq+1);if(treino)st.msg='Treino: só você joga. Encaçape todas e a 8 por último.';botBusy=false;ui()};
@@ -1707,6 +1768,7 @@ $('cp').onclick=()=>{const u=location.origin+location.pathname+'#mesa-'+$('code'
   const done=ok=>{$('cp').textContent=ok?'Link copiado!':u;setTimeout(()=>{$('cp').textContent='Copiar link da mesa'},2500)};
   try{navigator.clipboard.writeText(u).then(()=>done(true),()=>done(false))}catch(e){done(false)}};
 drawSpin();resize();ui();requestAnimationFrame(frame);
+if(OPC.q)applyQ();if(!/^#mesa-/.test(location.hash))openMenu(true);
 for(const id of['mk','jn','cin'])$(id).disabled=true;
 addEventListener('hashchange',()=>{const h=location.hash.match(/^#mesa-([a-z0-9]{4})$/);if(h&&room&&!(net&&$('code').textContent.toLowerCase()===h[1]))joinTable(h[1])});
 (async()=>{try{room=window.claude?await window.claude.use('room'):supaRoom()}catch(e){room=null}
