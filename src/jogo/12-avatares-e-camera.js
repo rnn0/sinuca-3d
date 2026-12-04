@@ -170,10 +170,19 @@ function qBasis(x,y,z,out){_mb.makeBasis(x,y,z);return out.setFromRotationMatrix
 function gripQ(ax,pz,out){const x=_a[10].copy(ax).normalize(),z=_a[11].copy(pz).addScaledVector(x,-pz.dot(x)).normalize(),y=_a[12].crossVectors(z,x);return qBasis(x,y,z,out)}
 // o objeto segurado fica dentro dos dedos fechados: ponto (0,-30,8) da mão
 const gripWrist=(u,p,qh,out)=>out.set(0,30*u.q,-8*u.q).applyQuaternion(qh).add(p);
+// colisão simples: o tronco é uma cápsula (quadril até o pescoço); taco e cotovelos ficam do lado de fora
+const _ta=new T.Vector3(),_tb=new T.Vector3(),_tc=new T.Vector3(),_td=new T.Vector3(),_te=new T.Vector3(),_tf=new T.Vector3();
+function torsoSeg(u){u.torso.localToWorld(_ta.set(0,-10,0));u.torso.localToWorld(_tb.set(0,u.bodyH-30,0));return u.TR||(u.TR=34*u.q)}
+function segDist(p,a,b){const ab=_tc.copy(b).sub(a),t=Math.max(0,Math.min(1,_td.copy(p).sub(a).dot(ab)/ab.lengthSq()));return _td.copy(a).addScaledVector(ab,t).distanceTo(p)}
 function armIK(u,i,wrist,pole,qh){const sh=u.arms[i],L1=u.L1,L2=u.L2,sp=sh.getWorldPosition(_a[0]),d=_a[1].copy(wrist).sub(sp);let D=d.length();if(D<1e-3)return;d.divideScalar(D);
   D=Math.min(Math.max(D,Math.abs(L1-L2)+2),L1+L2-.5);const A=Math.acos(Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D))));
   const n=_a[2].crossVectors(d,pole);if(n.lengthSq()<1e-6)n.set(1,0,0).cross(d);n.normalize();
-  const ua=_a[3].copy(d).applyAxisAngle(n,A),e=_a[4].copy(sp).addScaledVector(ua,L1),fo=_a[5].copy(sp).addScaledVector(d,D).sub(e).normalize();
+  const ua=_a[3].copy(d).applyAxisAngle(n,A),e=_a[4].copy(sp).addScaledVector(ua,L1);
+  // cotovelo dentro do tronco? gira o braço em volta da linha ombro-punho até sair (nos dois sentidos, fica com o menor giro)
+  {const r=torsoSeg(u)+2,cl=()=>Math.min(segDist(e,_ta,_tb),segDist(_te.copy(sp).add(e).multiplyScalar(.5),_ta,_tb),segDist(_te.copy(e).add(wrist).multiplyScalar(.5),_ta,_tb));
+    if(cl()<r){const u0=ua.clone();let best=null;for(let k=1;k<=12&&!best;k++)for(const sg of[1,-1]){ua.copy(u0).applyAxisAngle(d,sg*k*.2);e.copy(sp).addScaledVector(ua,L1);if(cl()>=r){best=ua.clone();break}}
+      ua.copy(best||u0);e.copy(sp).addScaledVector(ua,L1)}}
+  const fo=_a[5].copy(sp).addScaledVector(d,D).sub(e).normalize();
   const qu=_qb.setFromUnitVectors(DOWN,ua),qf=_qc.setFromUnitVectors(DOWN,fo);
   sh.quaternion.copy(u.torso.getWorldQuaternion(_qa).invert().multiply(qu));u.elb[i].quaternion.copy(qu).invert().multiply(qf);if(qh)u.hands[i].quaternion.copy(qf).invert().multiply(qh)}
 function objLen(o){if(o.userData.len)return o.userData.len;const p=o.position.clone(),q=o.quaternion.clone();o.position.set(0,0,0);o.quaternion.identity();o.updateMatrixWorld(true);
@@ -181,28 +190,22 @@ function objLen(o){if(o.userData.len)return o.userData.len;const p=o.position.cl
 const ease=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
 // postura de tacada a partir do taco: o ombro direito fica acima da mão de trás (antebraço quase vertical, braço de cima um pouco para trás)
 // e a inclinação do tronco sai da altura do taco naquele ponto
-const ARMB=-.12;
-function stanceLean(av,u,c,va,co){const dx=Math.cos(va),dz=Math.sin(va),bx=wx(c.x),bz=wz(c.y),along=(x,z)=>(bx-x)*dx+(bz-z)*dz;
-  const tip=co.position,ax=_a[9].set(0,0,1).applyQuaternion(co.quaternion),hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),back=R+3,len=objLen(co),rootA=along(av.position.x,av.position.z),
-    hipY=av.position.y+u.legH+30,Ls=u.bodyH-16;let th=1;
-  for(let i=0;i<5;i++){const gA=rootA-Ls*Math.sin(th)+u.L1*Math.cos(ARMB),s=cueNowK===1?len-50:Math.min(len-25,Math.max(60,(gA-back)/hz)),
-    ty=tip.y+ax.y*s+30*u.q+u.L2*.95+u.L1*Math.sin(ARMB);th=Math.acos(Math.max(Math.cos(1.35),Math.min(Math.cos(.3),(ty-hipY)/Ls)))}
-  return th}
+const LEAN=1,OPEN=.55; // LEAN: tronco inclinado sobre o taco; OPEN: quadril aberto, peito virado para a direita do taco (base de jogador destro)
 function poseAvatar(av,u,w,t,dt,c,va,co){
   const sh=w.role==='shoot',mode=sh&&co?'cue':(w.role==='wait'||sh)?'stick':w.role,f=Math.min(1,dt*7),dir=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(av.quaternion);
   if(mode!==u.mode){u.mode=mode;u.modeT=t;u.G=null}
   for(let i=0;i<2;i++){u.elb[i].rotation.set(-.15,0,0);u.hands[i].rotation.set(0,(i?-1:1)*Math.PI/2,0)}
-  u.headG.rotation.set(0,0,0);u.torso.rotation.z=w.dr?Math.sin(t*1.7+u.ph)*.035*w.dr:0;u.stick.visible=mode==='stick';
+  u.headG.rotation.set(0,0,0);u.torso.rotation.order='YXZ';u.torso.rotation.y=mode==='cue'?OPEN*.8:0;u.torso.rotation.z=w.dr?Math.sin(t*1.7+u.ph)*.035*w.dr:0;u.stick.visible=mode==='stick';
   const hard=sh&&strokeFx&&anim?Math.max(0,Math.min(1,(strokeFx.p-.9)/.45))*Math.min(1,strokeFx.t*4):0;
-  const lean=mode==='cue'?(cueNowK===3||cueNowK===7?.55:stanceLean(av,u,c,va,co))-hard*.25:mode==='stick'?.06:0;
+  const lean=mode==='cue'?LEAN-hard*.25:mode==='stick'?.06:0;
   ease(u.torso.rotation,'x',lean+Math.sin(t*1.1+u.ph)*.02,Math.min(1,dt*(mode==='cue'?8:6)));if(u.pelvis)u.pelvis.rotation.x=u.torso.rotation.x*.3;
   // pernas: base aberta para tacar, peso de um lado esperando, passada andando
   const sw=w.moving?Math.sin(t*9+u.ph)*.6:0,wt=Math.sin(t*.45+u.ph);
-  const L=mode==='cue'?[.16,.22,-.05,-.38,.6,.07]:mode==='stick'?[0,.02,-.05-.02*wt,0,.1+.08*wt,.03]:[sw,Math.max(0,sw)*.9,0,-sw,Math.max(0,-sw)*.9,0];
+  const L=mode==='cue'?[.1,.12,-.05,-.3,.4,.07]:mode==='stick'?[0,.02,-.05-.02*wt,0,.1+.08*wt,.03]:[sw,Math.max(0,sw)*.9,0,-sw,Math.max(0,-sw)*.9,0];
   const ff=w.moving?1:f;ease(u.legs[0].rotation,'x',L[0],ff);ease(u.knees[0].rotation,'x',L[1],ff);ease(u.legs[0].rotation,'z',L[2],ff);ease(u.legs[1].rotation,'x',L[3],ff);ease(u.knees[1].rotation,'x',L[4],ff);ease(u.legs[1].rotation,'z',L[5],ff);
   if(mode==='walk'||mode==='spec'){u.arms[0].rotation.set(-sw*.7,0,-.08);u.arms[1].rotation.set(sw*.7,0,.08);if(w.moving)for(const e of u.elb)e.rotation.x=-.35}
   else{
-    if(mode==='cue')u.headG.rotation.x=-u.torso.rotation.x*.75;
+    if(mode==='cue'){u.headG.rotation.x=-u.torso.rotation.x*.75;u.headG.rotation.y=OPEN*.2}
     else{const b=av.worldToLocal(_a[6].set(wx(c.x),R,wz(c.y)));u.headG.rotation.set(.18,Math.max(-.8,Math.min(.8,Math.atan2(b.x,b.z))),0)}
     av.updateMatrixWorld(true);
     if(mode==='stick'){const s=u.stick;s.position.set(-u.shX-6,0,42);s.rotation.set(-.07,0,-.02);s.updateMatrixWorld(true);
@@ -213,7 +216,14 @@ function poseAvatar(av,u,w,t,dt,c,va,co){
     else{const dx=Math.cos(va),dz=Math.sin(va),fw=_a[6].set(dx,0,dz),lf=_a[7].set(dz,0,-dx),ball=_a[8].set(wx(c.x),R,wz(c.y)),along=p=>(ball.x-p.x)*dx+(ball.z-p.z)*dz,q=u.q;
       const ax=new T.Vector3(0,0,1).applyQuaternion(co.quaternion),pr=new T.Vector3().copy(UP).multiplyScalar(.45).addScaledVector(fw,-1).addScaledVector(lf,.2),pl=new T.Vector3().copy(lf).addScaledVector(UP,.25);
       {const tip=co.position,back=along(tip),len=objLen(co),Sr=u.arms[0].getWorldPosition(new T.Vector3()),Sl=u.arms[1].getWorldPosition(new T.Vector3());
-        if(u.G==null||!(strokeFx&&anim)){u.Bd=Math.max(120,along(Sl)-125);u.G=Math.min(len-25,Math.max(u.Bd+80-(R+3),along(Sr)+Math.cos(ARMB)*u.L1-(R+3)))}
+        // ombro direito em cima da linha do taco: corrige aos poucos o lado em que o corpo fica
+        {const lat=(Sr.x-ball.x)*lf.x+(Sr.z-ball.z)*lf.z,r=torsoSeg(u)+6;let push=0;
+          // taco atravessando o tronco: empurra o corpo para o lado de fora
+          for(let k=0;k<=12;k++){const p=_tf.copy(co.position).addScaledVector(ax,objLen(co)*k/12),dd=segDist(p,_ta,_tb);if(dd<r){const sd=(_ta.x-p.x)*lf.x+(_ta.z-p.z)*lf.z>=0?1:-1;push=Math.max(Math.abs(push),r-dd)*sd}}
+          u.side=Math.max(-60,Math.min(240,(u.side??40)+((-6-lat)+push*3)*Math.min(1,dt*4)))}
+        if(u.G==null||!(strokeFx&&anim)){{const h=Sl.y-24,L=(u.L1+u.L2)*.96;u.Bd=Math.max(110,along(Sl)-Math.sqrt(Math.max(0,L*L-h*h)))}u.G=Math.min(len-25,Math.max(u.Bd+80-(R+3),along(Sr)+.8*u.L1-(R+3)))}
+        // pega o taco perto do fim: o corpo anda para trás/frente até a mão de trás cair ali
+        {const gw=along(Sr)+.8*u.L1-(R+3);u.fwd=Math.max(0,Math.min(260,(u.fwd||0)+((len-100)-gw)*Math.min(1,dt*4)))}
         const qh=gripQ(ax,lf,_qh[0]);if(cueNowK===1){armIK(u,0,gripWrist(u,co.localToWorld(new T.Vector3(0,-4,len-50)),qh,new T.Vector3()),pr,qh);const lx=new T.Vector3(1,0,0).applyQuaternion(co.quaternion),q2=gripQ(lx,DOWN,_qh[1]);armIK(u,1,gripWrist(u,gunHandle.localToWorld(new T.Vector3(-18,-1,0)),q2,new T.Vector3()),pl,q2)}else{
         armIK(u,0,gripWrist(u,tip.clone().addScaledVector(ax,u.G),qh,new T.Vector3()),pr,qh);
         const hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),pb=tip.clone().addScaledVector(ax,Math.max(20,(u.Bd-back)/hz)),
@@ -237,8 +247,9 @@ function updAvatars(t,dt,c,va){
     const cr=p.presence&&p.presence.cor;want.push({id:p.peer,name:clean(p.presence&&p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,look:readLook(p.presence&&p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),role:'spec',pos:{x:sl[0]+W/2,y:sl[1]+H/2},face:{x:W/2,y:H/2}})}}
   const seen=new Set();
   for(const w of want){seen.add(w.id);let av=avs.get(w.id);if(av&&av.userData.lk!==lookKey(w.look)){const old=av;av=makeAvatar(w.id,w.look);av.position.copy(old.position);av.userData.init=true;scene.remove(old);avs.set(w.id,av)}if(!av){av=makeAvatar(w.id,w.look);avs.set(w.id,av)}const u=av.userData;av.visible=!w.hide&&!(topView&&!freeCam&&!walking&&w.role==='shoot');
-    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(w.role==='shoot'){tp.x+=Math.sin(va)*40;tp.z-=Math.cos(va)*40;if(cueNow)tp.y-=15}if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
-    av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));
+    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(w.role==='shoot'){const sd=cueNow?(u.side??40):40,bk=cueNow?u.fwd||0:0;tp.x+=Math.sin(va)*sd-Math.cos(va)*bk;tp.z-=Math.cos(va)*sd+Math.sin(va)*bk;if(cueNow)tp.y-=6}if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
+    // quem taca olha na direção do taco (não para um ponto fixo, que entortava o corpo quando ele anda de lado)
+    if(w.role==='shoot')av.lookAt(av.position.x+Math.cos(va)*100,av.position.y,av.position.z+Math.sin(va)*100);else av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));if(w.role==='shoot'&&cueNow)av.rotateY(-OPEN);
     {const hp=new T.Vector3(0,u.headY,0);u.torso.localToWorld(hp);if((Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)||cam.position.distanceTo(hp)<150)av.visible=false}
     poseAvatar(av,u,w,t,dt,c,va,w.role==='shoot'?cueNow:null);
     setTag(av,w.name,talking(w.me?(myPeer||'me'):w.id))}
