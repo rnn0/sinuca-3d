@@ -29,6 +29,7 @@
         <button id="m-tut">Como jogar (tutorial de 1 minuto)</button>
         <button id="m-tr">Treino sozinho</button>
         <button id="m-on">Jogar online</button>
+        <button class="hide" id="m-volta">Voltar para a mesa</button>
         <div class="rowb"><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-cr">Créditos</button></div>
         <button class="g hide" id="m-x">Voltar ao jogo (M)</button>
       </div>
@@ -110,6 +111,7 @@
     <button id="mm" disabled>Achar partida</button>
     <button id="rk" disabled>Fila ranqueada</button>
     <button id="mk">Criar mesa</button>
+    <label class="pv"><input type="checkbox" id="pvt"> privada</label>
     <input type="text" id="cin" maxlength="4" placeholder="Código" aria-label="Código da mesa">
     <button class="g" id="jn">Entrar</button>
     <span class="code hide" id="code"></span>
@@ -119,6 +121,7 @@
     <div class="conta"><span id="cst">Ranqueado exige conta.</span> <button class="g" id="cbt">Criar conta / Entrar</button>
       <span id="cfm" hidden><input type="email" id="cem" placeholder="E-mail" aria-label="E-mail" autocomplete="email"><input type="password" id="cpw" placeholder="Senha (6+)" aria-label="Senha" autocomplete="current-password"><button id="ccr">Criar conta</button><button class="g" id="cen">Entrar</button><span id="cms" class="sl"></span></span></div>
     <div id="nst">Conectando…</div>
+    <div id="mesas" class="mesas"></div>
     <div id="lobby" class="lobby hide">
       <div class="seat"><span class="sl">Jogador 1</span><b id="sn0">vaga</b><button class="g" id="sb0">Sentar</button></div>
       <div class="seat"><span class="sl">Jogador 2</span><b id="sn1">vaga</b><button class="g" id="sb1">Sentar</button></div>

@@ -19,11 +19,11 @@ function uiLobby(){
     b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
   if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
-function ui(){uiBot();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('md').disabled=RANK()||mode==='online'&&!(mySeat===0||mySeat===1);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
+function ui(){uiBot();sagPub();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('md').disabled=RANK()||mode==='online'&&!(mySeat===0||mySeat===1);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
   for(const s of[0,1]){$('n'+s).textContent=seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
     $('g'+s).textContent=st.mode==='sb'?(st.pts?.[s]|0)+' pontos':st.mode==='9'?'9 bolas'+((st.fl?.[s]|0)?' · '+st.fl[s]+(st.fl[s]>1?' faltas':' falta'):''):st.groups[s]?'Bolas '+st.groups[s]:'Mesa aberta';$('p'+s).classList.toggle('on',st.winner==null&&st.turn===s);pips(s)}
   let m=st.msg||`${seatName(st.turn)} abre. Posicione a branca ${st.mode==='sb'?'no D':'atrás da linha'} e taque.`;
-  if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem dois jogadores.':'Esperando o adversário entrar na mesa…';
+  const mr=msgRede();if(mr)m=mr;else if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem dois jogadores.':'Esperando o adversário entrar na mesa…';
   else if(Date.now()<toastUntil)m=toast;
   else if(anim)m='Bolas rolando…';
   else if(botTurn())m=(st.msg?st.msg+' ':'')+'O bot está pensando…';

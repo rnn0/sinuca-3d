@@ -1,7 +1,7 @@
 /* ---------- menu principal, opções e menu de tacos ---------- */
 const TDESC=['O taco de sempre: aceita giz e efeito','Ctrl carrega, Espaço dispara (até 10x)','Estilingue: a branca faz curva','A branca pula por cima das bolas','Lendário: as bolas ficam escorregadias','Cartas mágicas, selar ou estrela guia','Bola de fogo ou raio em cadeia','Onda de choque onde a branca para','O rastro da branca congela bolas','Z volta a tacada no tempo','P coloca dois portais na mesa','Clique numa caçapa para puxar as bolas','Duas brancas fantasmas saem junto'];
 const menuOn=()=>$('menu').classList.contains('on')||$('tkm').classList.contains('on');
-function openMenu(on){$('menu').classList.toggle('on',on);if(on){$('m-sub').textContent='Escolha como jogar';$('m-main').classList.remove('hide');$('m-opc').classList.add('hide');$('m-lvl').classList.add('hide');$('m-x').classList.toggle('hide',!menuStarted)}}
+function openMenu(on){$('menu').classList.toggle('on',on);if(on){$('m-sub').textContent='Escolha como jogar';$('m-main').classList.remove('hide');$('m-opc').classList.add('hide');$('m-lvl').classList.add('hide');$('m-x').classList.toggle('hide',!menuStarted);uiVolta()}}
 let menuStarted=false;
 const trMsg=md=>md==='9'?'Treino: só você joga. Mate as bolas na ordem até a 9.':md==='sb'?'Treino: só você joga. Some pontos matando as bolas da vez.':'Treino: só você joga. Encaçape todas e a 8 por último.';
 function startLocal(lvl,tr,md=gameMode){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}

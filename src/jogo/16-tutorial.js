@@ -32,11 +32,11 @@ function setElev(r){elev=Math.max(0,Math.min(EMAX,r));const d=Math.round(elev*18
 $('elv').addEventListener('input',e=>setElev(+e.target.value*Math.PI/180));
 try{$('nick').value=localStorage.getItem('sinuca-nick')||''}catch(e){}
 $('nick').addEventListener('input',()=>{try{localStorage.setItem('sinuca-nick',$('nick').value)}catch(e){}if(net)net.presence({nick:clean($('nick').value)}).catch(()=>{});ui();uiElo()});
-$('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];joinTable(c)};
+$('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxy23456789';let c=$('pvt').checked?'z':'';while(c.length<4)c+=a[Math.floor(Math.random()*a.length)];joinTable(c)};// "z" no começo = privada (fora da lista de mesas)
 $('jn').onclick=()=>joinTable($('cin').value);
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable($('cin').value)});
 $('lv').onclick=()=>leaveTable(false);
-for(const s of[0,1])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(!seatPeer(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
+for(const s of[0,1])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(!seatPeer(s)&&!segurada(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
 $('mic').onclick=toggleMic;
 try{const v=+localStorage.getItem('sinuca-cor');if(v>=0&&v<6&&localStorage.getItem('sinuca-cor')!==null)myCor=v}catch(e){}
 CORES.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(i===myCor?' on':'');b.style.background=c;b.setAttribute('aria-label','Camisa cor '+(i+1));
@@ -67,6 +67,7 @@ addEventListener('hashchange',()=>{const h=location.hash.match(/^#mesa-([a-z0-9]
   if(!room){$('nst').textContent='O multiplayer não está configurado (veja config.js). Dá para jogar a dois no mesmo aparelho.';return}
   if(!window.claude){$('cp').classList.remove('hide')}
   for(const id of['mk','jn','cin','mm','rk'])$(id).disabled=false;$('mm').onclick=()=>toggleFila(false);$('rk').onclick=()=>toggleFila(true);ui();
-  const h=location.hash.match(/^#mesa-([a-z0-9]{4})$/);if(h)joinTable(h[1]);
+  const h=location.hash.match(/^#mesa-([a-z0-9]{4})$/);if(h)joinTable(h[1]);saguaoStart();uiVolta();
+  $('m-volta').onclick=()=>{const u=ultima();if(u)joinTable(u.c)};
 })();
 }
