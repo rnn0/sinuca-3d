@@ -104,6 +104,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .menu h2{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-align:center}
 .menu .sub{color:var(--mute);font-size:13px;text-align:center;margin:-4px 0 6px}
 .menu .rowb{display:flex;gap:8px;flex-wrap:wrap}.menu .rowb button{flex:1}
+#m-md button[aria-pressed=true]{background:var(--accent,#2f9e57);border-color:var(--accent,#2f9e57);color:#fff}
 .menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
 .menu input[type=range]{width:180px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
@@ -130,6 +131,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="menu" id="menu"><div class="box">
       <h2>Sinuqueira Raiz</h2><p class="sub" id="m-sub">Escolha como jogar</p>
       <div id="m-main" style="display:contents">
+        <div class="rowb" id="m-md"><button class="g" data-md="8">Bola 8</button><button class="g" data-md="9">9 bolas</button><button class="g" data-md="sb">Sinuca brasileira</button></div>
         <button id="m-bot">Jogar contra o bot</button>
         <div class="rowb hide" id="m-lvl"><button class="g" data-lv="1">Fácil</button><button class="g" data-lv="2">Médio</button><button class="g" data-lv="3">Difícil</button></div>
         <button id="m-2p">Dois jogadores (mesmo PC)</button>
@@ -158,7 +160,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
     <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Refri de cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
-    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
+    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
   <details class="rules"><summary>Regras da bola 8</summary><ul>
@@ -168,6 +170,20 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <li>A primeira bola tocada pela branca tem que ser sua. Depois do contato, alguma bola precisa cair ou tocar a tabela.</li>
     <li><b>Bola na mão</b> (mover a branca para onde quiser) só quando o adversário não acerta nenhuma bola ou deixa a branca cair. Nas outras faltas a vez passa e a branca fica onde parou. Se a branca cair na abertura, ela vai atrás da linha.</li>
     <li>Depois de limpar suas bolas, mate a 8 na caçapa cantada. A 8 antes da hora, na caçapa errada ou junto com falta dá a vitória ao adversário.</li>
+  </ul></details>
+  <details class="rules"><summary>Regras da 9 bolas</summary><ul>
+    <li>Só as bolas de 1 a 9 vão para a mesa, em losango, com a 1 na ponta e a 9 no meio.</li>
+    <li>A primeira bola tocada pela branca tem que ser a menor que está na mesa. Depois do contato, alguma bola precisa cair ou tocar a tabela.</li>
+    <li>Qualquer bola que cair numa tacada válida conta, e você continua. A 9 caindo numa tacada válida (até de tabela ou de combinação) dá a vitória.</li>
+    <li>Toda falta dá bola na mão em qualquer lugar da mesa para o adversário. A 9 que cair com falta volta para a marca. Três faltas seguidas perdem a partida.</li>
+  </ul></details>
+  <details class="rules"><summary>Regras da sinuca brasileira</summary><ul>
+    <li>Sete bolas coloridas, com valores de 1 a 7: vermelha 1, amarela 2, verde 3, marrom 4, azul 5, rosa 6 e preta 7. A vermelha fica entre a rosa e a tabela lateral, e a branca começa no D.</li>
+    <li><b>Bola da vez</b> é a de menor valor na mesa. Matar a bola da vez soma o valor dela, ela sai da mesa e você ganha uma <b>tacada livre</b>.</li>
+    <li>Na tacada livre, qualquer bola vale: ela soma o valor e volta para a marca. Depois você joga de novo na bola da vez.</li>
+    <li>Mirar primeiro em outra bola que não a da vez é uma <b>tacada de penalidade</b>: se matar, soma e ela volta para a marca; se errar, o adversário ganha 7 pontos.</li>
+    <li>Branca na caçapa ou tacada sem tocar bola: 7 pontos para o adversário, e a branca vai para o D. Bola que cair sem ser a da jogada volta para a marca sem pontuar.</li>
+    <li>Quando a preta (a última) cai, ganha quem tem mais pontos. Empate: a preta volta e o jogo segue.</li>
   </ul></details>
   <details class="rules" id="cred"><summary>Créditos</summary><ul>
     <li>Jogo: Renan (rnn0).</li>
@@ -222,7 +238,10 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 {
 const W=1200,H=600,R=11.5,CG=32,SG=24,STEP=1/900,PMAX=1.35,FR=276,VMAX=2280,EB=.95,EC=.86;
 const COL={1:'#f2c230',2:'#1f4fc4',3:'#d12a2a',4:'#5d2d8c',5:'#f0761b',6:'#14804a',7:'#7d1f24',8:'#141414'};
-const col=n=>COL[n>8?n-8:n];
+const SBC={1:'#c41d1d',2:'#f2c230',3:'#14804a',4:'#6b3a1e',5:'#1f4fc4',6:'#ee82b0',7:'#141414'};/* sinuca brasileira: cores e valores de 1 a 7 */
+const col=(n,md)=>(md||(typeof st!=='undefined'&&st?st.mode:'8'))==='sb'&&n<8?SBC[n]:COL[n>8?n-8:n];
+const MODOS={'8':'Bola 8','9':'9 bolas','sb':'Sinuca brasileira'};
+let gameMode='8';try{const v=localStorage.getItem('sinuca-modo');if(MODOS[v])gameMode=v}catch(e){}
 const grp=n=>n<8?'lisas':'listradas';
 const ORDER=[1,9,2,10,8,3,11,7,14,4,5,13,15,6,12];
 const PK=[[-10,-10],[W/2,-22],[W+10,-10],[-10,H+10],[W/2,H+22],[W+10,H+10]];
@@ -232,12 +251,21 @@ const S=(a,b,c,d)=>segs.push([a,b,c,d]);
 S(CG,0,W/2-SG,0);S(W/2+SG,0,W-CG,0);S(CG,H,W/2-SG,H);S(W/2+SG,H,W-CG,H);S(0,CG,0,H-CG);S(W,CG,W,H-CG);
 for(const[cx,cy,sx,sy]of[[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){S(cx+sx*CG,cy,cx+sx*(CG-16),cy-sy*16);S(cx,cy+sy*CG,cx-sx*16,cy+sy*(CG-16))}
 for(const[y,sy]of[[0,1],[H,-1]]){S(W/2-SG,y,W/2-SG+6,y-sy*14);S(W/2+SG,y,W/2+SG-6,y-sy*14)}
-function rack(){
+const SBX=W*.21,SBD=H*.165;/* linha e raio do D da sinuca */
+const SBP={1:[W*.75,H*.25],2:[SBX,H/2+SBD],3:[SBX,H/2-SBD],4:[SBX,H/2],5:[W/2,H/2],6:[W*.75,H/2],7:[W*.91,H/2]};
+const lowest=B=>B.reduce((m,b)=>!b.in&&b.n>0&&b.n<m?b.n:m,99);
+const homeXY=md=>md==='sb'?[SBX-40,H/2]:[W/4,H/2];
+function rack(md='8'){
+  if(md==='9'){const B=[{n:0,x:W/4,y:H/2,in:false}],ax=W*.75,dx=2*R*Math.cos(Math.PI/6)+.4,rs=[1,2,3,2,1],mid=[2,3,4,5,6,7,8].sort(()=>Math.random()-.5);
+    rs.forEach((c,i)=>{for(let j=0;j<c;j++)B.push({n:i===0?1:i===2&&j===1?9:mid.pop(),x:ax+i*dx,y:H/2+(j-(c-1)/2)*(2*R+.4),in:false})});
+    for(let n=10;n<16;n++)B.push({n,x:0,y:0,in:true});return B}
+  if(md==='sb'){const[hx,hy]=homeXY(md),B=[{n:0,x:hx,y:hy,in:false}];for(let n=1;n<16;n++)B.push(n<8?{n,x:SBP[n][0],y:SBP[n][1],in:false}:{n,x:0,y:0,in:true});return B}
   const B=[{n:0,x:W/4,y:H/2,in:false}];let k=0;const ax=W*.75,dx=2*R*Math.cos(Math.PI/6)+.4;
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)B.push({n:ORDER[k++],x:ax+i*dx,y:H/2+(j-i/2)*(2*R+.4),in:false});
   return B;
 }
-function fresh(turn=0,seq=0){return{seq,B:rack(),turn,groups:[null,null],bih:true,brk:true,kit:false,winner:null,msg:'',foul:false}}
+function fresh(turn=0,seq=0,md=gameMode){if(!MODOS[md])md='8';return{seq,mode:md,B:rack(md),turn,groups:[null,null],bih:true,brk:md!=='sb',kit:md==='sb',winner:null,msg:'',foul:false,pts:[0,0],sbf:false,fl:[0,0]}}
+function placeClamp(x,y){if(st.mode==='sb'&&st.kit){x=Math.min(SBX,x);const dx=x-SBX,dy=y-H/2,d=Math.hypot(dx,dy);if(d>SBD){x=SBX+dx/d*SBD;y=H/2+dy/d*SBD}return[Math.max(R,x),y]}return[Math.max(R,Math.min(st.brk||st.kit?W/4:W-R,x)),Math.max(R,Math.min(H-R,y))]}
 let st=fresh();
 let anim=null,pending=null,fx=[];
 let aim=0,pull=0,drag=null,pullStart=null,spin={x:0,y:0},charge=null,look=0;
@@ -314,7 +342,43 @@ const unpack=A=>Array.isArray(A)&&A.length===16?A.map(r=>({n:+r[0]|0,x:+r[1]||0,
 /* ---------- regras ---------- */
 function nick(s){return seatName(s)}
 function spot(B,b,x,y){b.in=false;b.vx=b.vy=0;while(!free(B,x,y,b))x+=2*R+1;b.x=x;b.y=y}
+function sbSpot(B,b){const[x,y]=SBP[b.n];b.in=false;b.vx=b.vy=0;if(free(B,x,y,b)){b.x=x;b.y=y;return}
+  for(const k of[7,6,5,4,3,2,1]){const q=SBP[k];if(free(B,q[0],q[1],b)){b.x=q[0];b.y=q[1];return}}spot(B,b,x,y)}
+function judge9(prev,B,log){
+  const s={...prev,B:clone(B),fl:[...(prev.fl||[0,0])],foul:false,kit:false,bih:false,brk:false};
+  const me=prev.turn,op=1-me,pk=log.pocketed.filter(n=>n>0),low=lowest(prev.B);
+  let foul='';
+  if(log.scratch)foul='a branca caiu';
+  else if(log.first==null)foul='nenhuma bola foi tocada';
+  else if(log.first!==low)foul=`a primeira bola tocada tinha que ser a ${low}`;
+  else if(!prev.brk&&!pk.length&&!log.rail)foul='nenhuma bola tocou a tabela depois do contato';
+  if(foul){s.fl[me]++;
+    if(s.fl[me]>=3&&!(mode==='local'&&treino)){s.winner=op;s.msg=`${nick(me)} fez três faltas seguidas. ${nick(op)} vence.`;return s}
+    if(pk.includes(9))spot(s.B,s.B.find(b=>b.n===9),W*.75,H/2);
+    if(log.scratch)spot(s.B,s.B[0],W/4,H/2);
+    s.turn=op;s.foul=true;s.bih=true;s.msg=`Falta: ${foul}. ${nick(op)} pode posicionar a branca onde quiser.`+(s.fl[me]===2?` ${nick(me)} está com 2 faltas seguidas: a terceira perde.`:'');return s}
+  s.fl[me]=0;
+  if(pk.includes(9)){s.winner=me;s.msg=`${nick(me)} encaçapou a 9 e venceu!`;return s}
+  if(pk.length)s.msg=`${nick(me)} encaçapou ${pk.join(', ')} e continua.`;else{s.turn=op;s.msg=`Vez de ${nick(op)}.`}
+  return s}
+function judgeSB(prev,B,log){
+  const s={...prev,B:clone(B),pts:[...(prev.pts||[0,0])],foul:false,kit:false,bih:false,brk:false,sbf:false};
+  const me=prev.turn,op=1-me,pk=log.pocketed.filter(n=>n>0),on=lowest(prev.B),livre=!!prev.sbf,f=log.first;
+  const back=ns=>{for(const n of ns)sbSpot(s.B,s.B.find(b=>b.n===n))};
+  let foul='';
+  if(log.scratch)foul='a branca caiu';
+  else if(log.first==null)foul='nenhuma bola foi tocada';
+  else if(!livre&&f!==on&&!pk.includes(f))foul=`errou a tacada de penalidade na ${f}`;
+  if(foul){s.pts[op]+=7;back(pk);if(log.scratch){const[x,y]=homeXY('sb');spot(s.B,s.B[0],x,y);s.bih=true;s.kit=true}
+    s.turn=op;s.foul=true;s.msg=`Falta: ${foul}. ${nick(op)} ganha 7 pontos`+(s.bih?' e posiciona a branca no D.':'.');return s}
+  if(!pk.includes(f)){back(pk);s.turn=op;s.msg=`Vez de ${nick(op)}.`+(pk.length?' (bola que caiu sem ser a da jogada volta para a marca)':'');return s}
+  s.pts[me]+=f;back(pk.filter(n=>n!==f||f!==on));
+  if(f===on){if(lowest(s.B)===99){const[a,b]=s.pts;if(a===b){sbSpot(s.B,s.B.find(q=>q.n===7));s.turn=op;s.msg=`Empate em ${a}! A 7 volta para a marca e ${nick(op)} joga.`;return s}
+      s.winner=a>b?0:1;s.msg=`Mesa limpa: ${nick(s.winner)} vence por ${Math.max(a,b)} a ${Math.min(a,b)}!`;return s}
+    s.sbf=true;s.msg=`${nick(me)} matou a ${f} da vez (+${f}) e ganha uma tacada livre.`;return s}
+  s.msg=`${nick(me)} matou a ${f} (+${f}); ela volta para a marca.`+(livre?'':' Tacada de penalidade certa!');return s}
 function judge(prev,B,log){
+  if(prev.mode==='9')return judge9(prev,B,log);if(prev.mode==='sb')return judgeSB(prev,B,log);
   const s={...prev,B:clone(B),groups:[...prev.groups],foul:false,kit:false};
   const me=prev.turn,op=1-me,pk=log.pocketed.filter(n=>n>0),myG=prev.groups[me];
   const leftPrev=myG?prev.B.filter(b=>b.n>0&&b.n!==8&&!b.in&&grp(b.n)===myG).length:-1;
@@ -348,11 +412,11 @@ function seatName(s){
 const clean=v=>typeof v==='string'?v.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,16):'';
 const bothHere=()=>mode==='local'||(mySeat===0||mySeat===1)&&!!seatPeer(1-mySeat);
 function send(topic,data){if(net)net.emit(topic,data).catch(()=>{})}
-function sendState(){if(mode==='online'&&(mySeat===0||mySeat===1))send('state',{seq:st.seq,B:pack(st.B),turn:st.turn,groups:st.groups,bih:st.bih,brk:st.brk,kit:!!st.kit,winner:st.winner,msg:String(st.msg).slice(0,200),foul:st.foul})}
+function sendState(){if(mode==='online'&&(mySeat===0||mySeat===1))send('state',{seq:st.seq,B:pack(st.B),turn:st.turn,groups:st.groups,bih:st.bih,brk:st.brk,kit:!!st.kit,winner:st.winner,msg:String(st.msg).slice(0,200),foul:st.foul,md:st.mode,pts:st.pts,sbf:!!st.sbf,fl:st.fl})}
 function readState(d){
   if(!d||typeof d!=='object')return null;const B=unpack(d.B);if(!B||B[0].n!==0)return null;
   const g=x=>x==='lisas'||x==='listradas'?x:null;
-  return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul};
+  return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul,mode:MODOS[d.md]?d.md:'8',pts:[+d.pts?.[0]|0,+d.pts?.[1]|0],sbf:!!d.sbf,fl:[Math.min(3,+d.fl?.[0]|0),Math.min(3,+d.fl?.[1]|0)]};
 }
 let repSeq='';
 function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null&&st.seq>0&&repSeq!==mesaCode+s.seq){repSeq=mesaCode+s.seq;saveMatch(seatName(s.winner),seatName(1-s.winner),false);setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(6),2500)}
@@ -372,7 +436,7 @@ async function joinTable(code){openMenu(false);
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
   mesaCode=code;loadScores();if(clean($('nick').value).trim())reservarNick();// dono do apelido antes do fim da partida (senão o resultado do adversário não confere)
-  mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh();anim=null;pending=null;
+  mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh(0,0,'8');anim=null;pending=null;
   net.on('state',onState);net.on('shot',onShot);net.on('rew',m=>{if(!m.sameTab&&anim&&!anim.local)doRewind(true)});net.on('rtc',onRtc);net.on('hello',m=>{if(!m.sameTab)sendState()});
   net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();settleSeat();if(ch.joined.length||ch.left.length){ui();vEnsure()}});
   net.presence({nick:clean($('nick').value),seat:null,cor:myCor,mic:micOn,look:myLook,tk:cueKind}).catch(()=>{});
@@ -534,7 +598,7 @@ function ambience(){
 }
 addEventListener('pointerdown',audioOn,true);addEventListener('keydown',audioOn,true);
 /* ---------- jogada ---------- */
-const on8=()=>{const g=st.groups[st.turn];return!!g&&!st.B.some(b=>b.n>0&&b.n!==8&&!b.in&&grp(b.n)===g)};
+const on8=()=>{if(st.mode&&st.mode!=='8')return false;const g=st.groups[st.turn];return!!g&&!st.B.some(b=>b.n>0&&b.n!==8&&!b.in&&grp(b.n)===g)};
 function autoCall(B){const e=B.find(b=>b.n===8);if(!e||e.in)return 0;let dx=e.x-B[0].x,dy=e.y-B[0].y;const p=predict(B,B[0],aim);
   if(p.hit&&p.hit.n===8){dx=e.x-p.x;dy=e.y-p.y}const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;let best=0,bs=1e9;
   PK.forEach((q,i)=>{const vx=q[0]-e.x,vy=q[1]-e.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx),sc=along>0?perp:1e6+Math.hypot(vx,vy);if(sc<bs){bs=sc;best=i}});return best}
@@ -571,13 +635,15 @@ function finish(){
   call=-1;manualCall=false;
   spin={x:0,y:0};look=0;drawSpin();ui();
 }
-function newGame(){const loser=mode==='local'&&treino?0:st.winner==null?0:1-st.winner;st=fresh(loser,st.seq+1);st.msg=`${nick(loser)} abre.`;sendState();ui()}
+function newGame(){const loser=mode==='local'&&treino?0:st.winner==null?0:1-st.winner;st=fresh(loser,st.seq+1,RANK()?'8':st.mode);st.msg=`${nick(loser)} abre.`;sendState();ui()}
 
 /* ---------- bot e modo treino (só no modo local) ---------- */
 let botLvl=0,treino=false,botBusy=false;const BOTN=['','fácil','médio','difícil'];
 try{botLvl=Math.min(3,+localStorage.getItem('sinuca-bot')|0)}catch(e){}
 function botTurn(){return mode==='local'&&!treino&&botLvl>0&&st.turn===1&&st.winner==null}
 function treinoFix(){
+  if(st.mode!=='8'){if(st.winner!=null){st.winner=0;st.msg=st.mode==='9'?'A 9 caiu! Treino concluído.':`Mesa limpa com ${st.pts[0]} pontos! Treino concluído.`}
+    else st.msg=st.foul?'Treino: falta'+(st.bih?'. Posicione a branca.':'.'):st.msg||'Treino: continue tacando.';st.turn=0;st.fl=[0,0];return}
   if(st.winner!=null){const rest=st.B.some(b=>b.n>0&&b.n!==8&&!b.in);
     if(rest){st.winner=null;spot(st.B,st.B.find(b=>b.n===8),W*.75,H/2);if(st.B[0].in){spot(st.B,st.B[0],W/4,H/2);st.bih=true}st.msg='Treino: a 8 caiu antes da hora e voltou para a marca.'}
     else{st.winner=0;st.msg='Mesa limpa! Treino concluído.'}}
@@ -592,10 +658,10 @@ function botPlan(){
   const B=st.B,me=st.turn,g=st.groups[me],lvl=botLvl,c=B[0];
   if(st.brk){const y=H/2+(Math.random()-.5)*60;return{cx:W/4,cy:y,a:Math.atan2(H/2-y,W*.75-W/4)+(Math.random()-.5)*.01,p:PMAX*.92,call:-1}}
   const left=g?B.filter(b=>b.n>0&&b.n!==8&&!b.in&&grp(b.n)===g).length:-1;
-  let tg=B.filter(b=>!b.in&&b.n>0&&(g?(left===0?b.n===8:b.n!==8&&grp(b.n)===g):b.n!==8));if(!tg.length)tg=B.filter(b=>!b.in&&b.n===8);
-  const lim=st.brk||st.kit?W/4:W-R,poss=[];
-  if(st.bih){for(const t of tg)for(const q of PK){const dx=q[0]-t.x,dy=q[1]-t.y,d=Math.hypot(dx,dy)||1;for(const k of[150,260]){const x=t.x-dx/d*(2*R+k),y=t.y-dy/d*(2*R+k);if(x>=R&&x<=lim&&y>=R&&y<=H-R&&free(B,x,y,c))poss.push([x,y])}}
-    if(free(B,W/4,H/2,c))poss.push([W/4,H/2])}
+  let tg=st.mode==='9'||st.mode==='sb'&&!st.sbf?B.filter(b=>!b.in&&b.n===lowest(B)):st.mode==='sb'?B.filter(b=>!b.in&&b.n>0):B.filter(b=>!b.in&&b.n>0&&(g?(left===0?b.n===8:b.n!==8&&grp(b.n)===g):b.n!==8));if(!tg.length)tg=B.filter(b=>!b.in&&b.n===8);
+  const poss=[],okP=(x,y)=>{const[px,py]=placeClamp(x,y);return Math.abs(px-x)<.01&&Math.abs(py-y)<.01&&y>=R&&y<=H-R};
+  if(st.bih){for(const t of tg)for(const q of PK){const dx=q[0]-t.x,dy=q[1]-t.y,d=Math.hypot(dx,dy)||1;for(const k of[60,150,260]){const x=t.x-dx/d*(2*R+k),y=t.y-dy/d*(2*R+k);if(okP(x,y)&&free(B,x,y,c))poss.push([x,y])}}
+    const[hx,hy]=homeXY(st.mode);if(free(B,hx,hy,c))poss.push([hx,hy]);if(st.mode==='sb'&&st.kit)for(let i=0;i<8;i++){const a=Math.PI/2+i*Math.PI/7,x=SBX+Math.cos(a)*SBD*.8,y=H/2+Math.sin(a)*SBD*.8;if(free(B,x,y,c))poss.push([x,y])}}
   else poss.push([c.x,c.y]);
   const cand=[];
   for(const[cx,cy]of poss)for(const t of tg)PK.forEach((q,qi)=>{
@@ -606,7 +672,7 @@ function botPlan(){
   const N=[0,5,10,16][lvl],PW=lvl>=3?[.4,.6,.8,1]:[.5,.8,1];let best=null;
   for(const k of cand.slice(0,N))for(const p of PW){const B0=clone(B);B0[0].x=k.cx;B0[0].y=k.cy;
     const r=botSim(B0,k.a,p,k.call),s=judge({...st,B:B0},r.B,r.log);
-    let sc=s.winner===me?1000:s.winner!=null?-1000:s.turn===me?100+r.log.pocketed.length*10:s.foul?-60:0;sc+=k.sc*5-p*2;
+    let sc=s.winner===me?1000:s.winner!=null?-1000:s.turn===me?100+r.log.pocketed.length*10:s.foul?-60:0;if(st.mode==='sb')sc+=((s.pts[me]-st.pts[me])-(s.pts[1-me]-st.pts[1-me]))*12;sc+=k.sc*5-p*2;
     if(!best||sc>best.sc)best={...k,p,sc}}
   if(!best){const t=tg.reduce((m,b)=>Math.hypot(b.x-c.x,b.y-c.y)<Math.hypot(m.x-c.x,m.y-c.y)?b:m,tg[0]);
     const[cx,cy]=st.bih&&poss.length?poss[poss.length-1]:[c.x,c.y];best={cx,cy,a:Math.atan2(t.y-cy,t.x-cx),p:.55,call:t.n===8?0:-1}}
@@ -644,8 +710,8 @@ const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#d8cdb0';g.fillRect(0,0,w,h);noi
     for(let i=0;i<4;i++){g.beginPath();g.ellipse(i%2?7:-7,-12-i*10,7,3.5,i%2?.6:-.6,0,7);g.fill()}g.restore()};
   sprig(64,96,.2);sprig(192,224,-.3);sprig(192,96,2.6);sprig(64,224,3.4)},[10,3]);
 const carpetT=ctex(256,256,(g,w,h)=>{g.fillStyle='#5c1513';g.fillRect(0,0,w,h);noise(g,w,h,.14,14000)},[28,20]);
-function ballTex(n){return ctex(512,256,(g,w,h)=>{g.fillStyle=n===0||n>8?'#f4efe2':col(n);g.fillRect(0,0,w,h);
-  if(n>8){g.fillStyle=col(n);g.fillRect(0,h*.27,w,h*.46)}
+function ballTex(n,md='8'){return ctex(512,256,(g,w,h)=>{g.fillStyle=n===0||n>8?'#f4efe2':col(n,md);g.fillRect(0,0,w,h);
+  if(n>8){g.fillStyle=col(n,md);g.fillRect(0,h*.27,w,h*.46)}
   if(n>0)for(const x of[w*.25,w*.75]){g.fillStyle='#fbf8f0';g.beginPath();g.ellipse(x,h/2,34,46,0,0,7);g.fill();g.fillStyle='#111';g.font='bold 50px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,h/2+2)}
   if(n===0){g.fillStyle='#c52b2b';for(const[x,y]of[[128,128],[384,128],[256,30],[256,226]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}}})}
 const std=(o)=>new T.MeshStandardMaterial(o);
@@ -1137,6 +1203,12 @@ const rings=POCK.map(([c,r])=>{const m=new T.Mesh(new T.RingGeometry(r+5,r+10,40
 const ballGeo=new T.SphereGeometry(R,40,28),balls={};
 for(let n=0;n<16;n++){const m=new T.Mesh(ballGeo,new T.MeshPhysicalMaterial({map:ballTex(n),roughness:.18,clearcoat:1,clearcoatRoughness:.08}));m.castShadow=true;
   m.quaternion.setFromEuler(new T.Euler(n*1.3,n*2.1,n*.7));scene.add(m);balls[n]=m}
+const texC={'8':Array.from({length:16},(_,n)=>balls[n].material.map)};let texMode='8';
+function applyMode(){const k=st.mode==='sb'?'sb':'8';dLine.visible=st.mode==='sb';if(k===texMode)return;texMode=k;texC[k]=texC[k]||Array.from({length:16},(_,n)=>n===0?texC['8'][0]:ballTex(n,k));
+  for(let n=1;n<16;n++){balls[n].material.map=texC[k][n];balls[n].material.needsUpdate=true}}
+const dLine=(()=>{const P=[],v=(x,y)=>P.push(new T.Vector3(wx(x),.6,wz(y)));v(SBX,2);v(SBX,H-2);
+  for(let i=0;i<32;i++){const a=Math.PI/2+i*Math.PI/32,b=a+Math.PI/32;v(SBX+Math.cos(a)*SBD,H/2+Math.sin(a)*SBD);v(SBX+Math.cos(b)*SBD,H/2+Math.sin(b)*SBD)}
+  const l=new T.LineSegments(new T.BufferGeometry().setFromPoints(P),new T.LineBasicMaterial({color:'#e8f2e0',transparent:true,opacity:.55}));l.visible=false;scene.add(l);return l})();
 const cue=new T.Group();scene.add(cue);const tipMat=std({color:'#3f88d6',roughness:.9}),tipBlue=new T.Color('#3f88d6'),tipWorn=new T.Color('#cdb48c');
 {const part=(r0,r1,len,z,m)=>{const g=new T.CylinderGeometry(r1,r0,len,24);g.rotateX(Math.PI/2);g.translate(0,0,z+len/2);const o=new T.Mesh(g,m);o.castShadow=true;cue.add(o)};
   part(2.4,2.4,3,0,tipMat);part(2.5,2.6,10,3,std({color:'#f6f1e4',roughness:.3}));
@@ -1581,9 +1653,9 @@ function frame(t){
 
 /* ---------- interface ---------- */
 function pips(s){
-  const g=st.groups[s];const el=$('k'+s);el.textContent='';if(!g)return;
-  const ns=g==='lisas'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];
-  for(const n of[...ns,8]){const d=document.createElement('span');d.className='pip';const c=col(n);
+  const g=st.groups[s];const el=$('k'+s);el.textContent='';const md=st.mode||'8';if(md==='8'&&!g)return;
+  const ns=md==='9'?[1,2,3,4,5,6,7,8,9]:md==='sb'?[1,2,3,4,5,6,7]:[...(g==='lisas'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]),8];
+  for(const n of ns){const d=document.createElement('span');d.className='pip';const c=col(n);
     d.style.background=n>8?`linear-gradient(#f4efe2 0 26%,${c} 26% 74%,#f4efe2 74%)`:c;
     const i=document.createElement('i');i.textContent=n;d.appendChild(i);if(st.B.find(b=>b.n===n).in)d.classList.add('gone');el.appendChild(d)}
 }
@@ -1600,15 +1672,17 @@ function uiLobby(){
     b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
   if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
-function ui(){uiBot();{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
+function ui(){uiBot();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('md').disabled=RANK()||mode==='online'&&!(mySeat===0||mySeat===1);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
   for(const s of[0,1]){$('n'+s).textContent=seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
-    $('g'+s).textContent=st.groups[s]?'Bolas '+st.groups[s]:'Mesa aberta';$('p'+s).classList.toggle('on',st.winner==null&&st.turn===s);pips(s)}
-  let m=st.msg||`${seatName(st.turn)} abre. Posicione a branca atrás da linha e tacar.`;
+    $('g'+s).textContent=st.mode==='sb'?(st.pts?.[s]|0)+' pontos':st.mode==='9'?'9 bolas'+((st.fl?.[s]|0)?' · '+st.fl[s]+(st.fl[s]>1?' faltas':' falta'):''):st.groups[s]?'Bolas '+st.groups[s]:'Mesa aberta';$('p'+s).classList.toggle('on',st.winner==null&&st.turn===s);pips(s)}
+  let m=st.msg||`${seatName(st.turn)} abre. Posicione a branca ${st.mode==='sb'?'no D':'atrás da linha'} e taque.`;
   if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem dois jogadores.':'Esperando o adversário entrar na mesa…';
   else if(Date.now()<toastUntil)m=toast;
   else if(anim)m='Bolas rolando…';
   else if(botTurn())m=(st.msg?st.msg+' ':'')+'O bot está pensando…';
   else if(canAct()&&on8())m=(st.msg?st.msg+' ':'')+'Bola 8: cante a caçapa clicando nela (a azul é a cantada).';
+  else if(canAct()&&st.mode==='9')m=(st.msg?st.msg+' ':'')+'Bola da vez: '+lowest(st.B)+'.';
+  else if(canAct()&&st.mode==='sb')m=(st.msg?st.msg+' ':'')+(st.sbf?'Tacada livre: qualquer bola vale.':`Bola da vez: ${lowest(st.B)}. Mirar outra é tacada de penalidade (errar dá 7 ao adversário).`);
   $('msg').textContent=m;$('msg').classList.toggle('f',!!st.foul&&!anim);
   $('over').classList.toggle('on',st.winner!=null&&!anim);if(st.winner!=null)$('wtxt').textContent=`${seatName(st.winner)} venceu!`;
   $('again').disabled=mode==='online'&&!(mySeat===0||mySeat===1);
@@ -1640,7 +1714,7 @@ cv.addEventListener('pointermove',e=>{
   if(freeCam||walking){let dx=0,dy=0;if(document.pointerLockElement===cv){dx=e.movementX*.0025;dy=e.movementY*.0025}else if(drag==='look'){dx=(e.clientX-ds.x)*.004;dy=(e.clientY-ds.y)*.004;ds.x=e.clientX;ds.y=e.clientY}
     if(walking){wyaw+=dx;wpit=clampN(wpit-dy,-1.2,1.2)}else{fyaw+=dx;fpit=clampN(fpit-dy,-1.5,1.5)}return}
   if(stroke)return;
-  if(drag==='place'){const p=onTable(e);if(!p)return;const x=Math.max(R,Math.min(st.brk||st.kit?W/4:W-R,p.x)),y=Math.max(R,Math.min(H-R,p.y));if(free(st.B,x,y,c)){c.x=x;c.y=y}}
+  if(drag==='place'){const p=onTable(e);if(!p)return;const[x,y]=placeClamp(p.x,p.y);if(free(st.B,x,y,c)){c.x=x;c.y=y}}
   else if(drag==='pull'){const p=onTable(e);if(!p)return;const d=-((p.x-pullStart.x)*Math.cos(aim)+(p.y-pullStart.y)*Math.sin(aim));pull=Math.max(0,Math.min(1,d/260))}
   else if(drag==='aim'){if(topView){const p=onTable(e);if(p)aim=Math.atan2(p.y-c.y,p.x-c.x)}else aim=ds.a+(e.clientX-ds.x)*(e.shiftKey?.0007:.0035)*OPC.sen/100}
   else if(drag==='orbit'){const dx=e.clientX-ds.x,dy=e.clientY-ds.y;if(!topView){look=ds.l+dx*.005;pitch=Math.max(.08,Math.min(1.35,ds.p+dy*.004))}}
@@ -1708,8 +1782,9 @@ const TDESC=['O taco de sempre: aceita giz e efeito','Ctrl carrega, Espaço disp
 const menuOn=()=>$('menu').classList.contains('on')||$('tkm').classList.contains('on');
 function openMenu(on){$('menu').classList.toggle('on',on);if(on){$('m-sub').textContent='Escolha como jogar';$('m-main').classList.remove('hide');$('m-opc').classList.add('hide');$('m-lvl').classList.add('hide');$('m-x').classList.toggle('hide',!menuStarted)}}
 let menuStarted=false;
-function startLocal(lvl,tr){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
-  st=fresh(0,st.seq+1);if(tr)st.msg='Treino: só você joga. Encaçape todas e a 8 por último.';botBusy=false;menuStarted=true;openMenu(false);ui()}
+const trMsg=md=>md==='9'?'Treino: só você joga. Mate as bolas na ordem até a 9.':md==='sb'?'Treino: só você joga. Some pontos matando as bolas da vez.':'Treino: só você joga. Encaçape todas e a 8 por último.';
+function startLocal(lvl,tr,md=gameMode){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
+  st=fresh(0,st.seq+1,md);if(tr)st.msg=trMsg(md);botBusy=false;menuStarted=true;openMenu(false);ui()}
 function goTo(id){menuStarted=true;openMenu(false);const el=$(id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}
 $('m-bot').onclick=()=>$('m-lvl').classList.toggle('hide');
 document.querySelectorAll('#m-lvl [data-lv]').forEach(b=>b.onclick=()=>startLocal(+b.dataset.lv,false));
@@ -1740,10 +1815,15 @@ function tutShow(){if(tutI<0||tutI>=TUT.length){$('tut').classList.remove('on');
 function tutGo(i){tutI=i;if(i>=TUT.length){tutI=-1;try{localStorage.setItem('sinuca-tut','1')}catch(e){}}tutShow()}
 function tutTick(){if(tutI<0||menuOn())return;const f=TUT[tutI][2];if(f&&!tutWait&&f()){tutWait=true;setTimeout(()=>{tutWait=false;if(tutI>=0&&TUT[tutI][2]===f)tutGo(tutI+1)},anim?1500:400)}}
 $('tut-n').onclick=()=>tutGo(tutI+1);$('tut-s').onclick=()=>tutGo(TUT.length);
-$('m-tut').onclick=()=>{startLocal(0,true);chalkN=0;tutGo(0)};
+$('m-tut').onclick=()=>{startLocal(0,true,'8');chalkN=0;tutGo(0)};
 $('again').onclick=newGame;
-$('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1);botBusy=false;ui()};
-$('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;st=fresh(0,st.seq+1);if(treino)st.msg='Treino: só você joga. Encaçape todas e a 8 por último.';botBusy=false;ui()};
+function setMode(md){if(!MODOS[md]||anim)return;if(mode==='online'&&(RANK()||!(mySeat===0||mySeat===1)))return;gameMode=md;try{localStorage.setItem('sinuca-modo',md)}catch(e){}uiModo();
+  if(mode==='online'||menuStarted){st=fresh(0,st.seq+1,md);st.msg=mode==='local'&&treino?trMsg(md):`Modo ${MODOS[md]}. ${nick(0)} abre.`;botBusy=false;sendState();ui()}}
+function uiModo(){document.querySelectorAll('#m-md [data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===gameMode))}
+document.querySelectorAll('#m-md [data-md]').forEach(b=>b.onclick=()=>{gameMode=b.dataset.md;try{localStorage.setItem('sinuca-modo',gameMode)}catch(e){}uiModo()});uiModo();
+$('md').onclick=()=>{const k=Object.keys(MODOS);setMode(k[(k.indexOf(st.mode)+1)%k.length])};
+$('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1,st.mode);botBusy=false;ui()};
+$('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;st=fresh(0,st.seq+1,st.mode);if(treino)st.msg=trMsg(st.mode);botBusy=false;ui()};
 const sp=$('spin'),sx=sp.getContext('2d');
 function drawSpin(){sx.clearRect(0,0,128,128);const g=sx.createRadialGradient(48,44,4,64,64,62);g.addColorStop(0,'#fff');g.addColorStop(1,'#bdb6a6');
   sx.fillStyle=g;sx.beginPath();sx.arc(64,64,60,0,7);sx.fill();sx.strokeStyle='rgba(0,0,0,.2)';sx.beginPath();sx.moveTo(64,10);sx.lineTo(64,118);sx.moveTo(10,64);sx.lineTo(118,64);sx.stroke();
