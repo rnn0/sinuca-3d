@@ -18,4 +18,13 @@ function blobTick(){for(let n=0;n<16;n++){const b=balls[n],s=blobs[n],h=b.positi
   const k=Math.max(.35,1-h/90);s.position.set(b.position.x,.45,b.position.z);s.scale.setScalar(1/Math.max(.6,k));s.material.opacity=.7*k*(b.material.transparent?b.material.opacity:1);s.updateMatrix();s.matrixWorld.copy(s.matrix)}}
 scene.onBeforeRender=blobTick;
 /* liga o que é mais caro só em Média/Alta (Automática conta como Alta e se rebaixa sozinha) */
-function visQ(q){const hi=q!==1;posQ(q);rail.material=hi?mWoodHi:mWoodLo;for(const m of[mFelt,mCush]){const b=hi?feltBump:null;if(m.bumpMap!==b){m.bumpMap=b;m.needsUpdate=true}}}
+function visQ(q){const hi=q!==1;posQ(q);scene.environment=hi?envMap:null;rail.material=hi?mWoodHi:mWoodLo;for(const m of[mFelt,mCush]){const b=hi?feltBump:null;if(m.bumpMap!==b){m.bumpMap=b;m.needsUpdate=true}}}
+/* oclusão "pintada": faixas escuras suaves onde o chão encontra as paredes e o teto encontra as paredes,
+   e uma sombra larga sob a mesa (na Baixa ela não tem sombra de verdade). Planos transparentes, custo baixo. */
+{const gT=ctex(4,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,.7)');gr.addColorStop(.3,'rgba(0,0,0,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  const mA=new T.MeshBasicMaterial({map:gT,transparent:true,depthWrite:false,fog:false});
+  const strip=(L,D,y,cx,cz,ry,up)=>{const o=new T.Mesh(new T.PlaneGeometry(L,D),mA);o.rotation.set(up?Math.PI/2:-Math.PI/2,0,0);const g=new T.Group();g.add(o);o.position.z=0;
+    o.position.set(0,0,0);g.position.set(cx,y,cz);g.rotation.y=ry;o.translateY(up?D/2:-D/2);scene.add(g)};
+  for(const[L,cx,cz,ry]of[[2*RX,0,-RZ,0],[2*RX,0,RZ,Math.PI],[2*RZ,-RX,0,Math.PI/2],[2*RZ,RX,0,-Math.PI/2]]){strip(L,230,FY+1.2,cx,cz,ry,false);strip(L,140,CY-1.2,cx,cz,ry,true)}
+  const sT=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.6)');gr.addColorStop(.6,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  const sh=new T.Mesh(new T.PlaneGeometry(W+520,H+520),new T.MeshBasicMaterial({map:sT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=FY+1.5;scene.add(sh)}
