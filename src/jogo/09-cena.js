@@ -25,8 +25,8 @@ function vnoise(sz,seed){const r=[];let s0=seed;const rnd=()=>(s0=(s0*16807)%214
 const grainDraw=(c0,c1,seed)=>(g,w,h)=>{const n1=vnoise(8,seed),n2=vnoise(64,seed+7),n3=vnoise(256,seed+3),id=g.createImageData(w,h),d=id.data,A=c0.match(/\w\w/g).map(x=>parseInt(x,16)),B=c1.match(/\w\w/g).map(x=>parseInt(x,16));
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=x/w,ny=y/h,f=ny*14+n1(nx*8,ny*8)*1.6+n2(nx*64,ny*64)*.25,ring=Math.pow(.5+.5*Math.sin(f*Math.PI*2),3),fib=n3(nx*256*.25,ny*256)*.5,k=Math.min(1,ring*.7+fib*.45),i=(y*w+x)*4;
     for(let j=0;j<3;j++)d[i+j]=A[j]+(B[j]-A[j])*k;d[i+3]=255}g.putImageData(id,0,0)};
-const woodT=ctex(1024,1024,grainDraw('#5e2011','#260a05',11),[1/300,1/300]);
-const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,grainDraw('#5e2011','#260a05',29));
+const woodT=ctex(1024,1024,grainDraw('#5a1f10','#341008',11),[1/300,1/300]);
+const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,grainDraw('#5a1f10','#341008',29));
 const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#d8cdb0';g.fillRect(0,0,w,h);noise(g,w,h,.05,3000);
   const sprig=(x,y,s)=>{g.save();g.translate(x,y);g.rotate(s);g.strokeStyle='rgba(120,110,60,.55)';g.fillStyle='rgba(150,140,70,.45)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-25,0,-50);g.stroke();
     for(let i=0;i<4;i++){g.beginPath();g.ellipse(i%2?7:-7,-12-i*10,7,3.5,i%2?.6:-.6,0,7);g.fill()}g.restore()};
@@ -81,7 +81,7 @@ const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],21,[W/2-q2,-26],[W
   [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],21,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
 const holePts=[];for(const[c,r,A,B]of POCK)holePts.push(...arcPts(c,r,A,B));
 const toShape=(pts,S=T.Shape)=>{const s=new S();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
-function ext(shape,depth,m,top){const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
+function ext(shape,depth,m,top,bv=0){const g=new T.ExtrudeGeometry(shape,bv?{depth:depth-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:3,curveSegments:24}:{depth,bevelEnabled:false,curveSegments:24});if(bv)g.translate(0,0,bv);const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
 const felt=ext(toShape(holePts),4,mFelt,0);felt.receiveShadow=true;
 const tl=[[CG,0],[W/2-SG,0],[W/2-SG+11.1,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
 const mx=p=>p.map(([x,y])=>[W-x,y]),my=p=>p.map(([x,y])=>[x,H-y]);
@@ -90,10 +90,12 @@ for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14
 const RW=80,outer=new T.Shape();outer.moveTo(-26-RW+40,-26-RW);
 {const x0=-26-RW,y0=-26-RW,x1=W+26+RW,y1=H+26+RW,r=40;outer.lineTo(x1-r,y0);outer.quadraticCurveTo(x1,y0,x1,y0+r);outer.lineTo(x1,y1-r);outer.quadraticCurveTo(x1,y1,x1-r,y1);outer.lineTo(x0+r,y1);outer.quadraticCurveTo(x0,y1,x0,y1-r);outer.lineTo(x0,y0+r);outer.quadraticCurveTo(x0,y0,x0+r,y0)}
 outer.holes.push(toShape(holePts,T.Path));
-const rail=ext(outer,66,mWood,17);rail.receiveShadow=true;
-box(W+2*RW+40,150,H+2*RW+40,mWoodB,0,-49-75,0).receiveShadow=true;
+const rail=ext(outer,66,mWood,17,3.5);/* bordas arredondadas */rail.receiveShadow=true;
+{const t=woodBT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2.2,.3);const mB=std({map:t,roughness:.5,color:'#b89a90'});box(W+2*RW+40,150,H+2*RW+40,mB,0,-49-75,0).receiveShadow=true;
+  /* friso de madeira clara entre o trilho e a caixa */box(W+2*RW+52,8,H+2*RW+52,std({map:t,roughness:.35,color:'#e0c0a0'}),0,-52,0)}
 box(W+2*RW+70,16,H+2*RW+70,mWood2,0,-49-150-8,0);
-for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40])box(80,100,80,mWood2,x,-215-45,z);
+{const pr=[[0,0],[34,0],[36,6],[28,14],[24,30],[30,52],[22,70],[26,86],[38,94],[38,100],[0,100]].map(([r,y])=>new T.Vector2(r,y)),lg=new T.LatheGeometry(pr,20);lg.translate(0,-310,0);
+  for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40]){const o=new T.Mesh(lg,mWood2);o.position.set(x,0,z);o.castShadow=true;scene.add(o)}}
 const mLeather=std({color:'#17100c',roughness:.55});
 for(const[c,r]of POCK){const d=new T.Mesh(new T.CircleGeometry(r,32),mBlack);d.rotation.x=-Math.PI/2;d.position.set(wx(c[0]),.6,wz(c[1]));scene.add(d);
   const cup=new T.Mesh(new T.CylinderGeometry(r-.4,r*.8,87,24,1,true),mBlack);cup.position.set(wx(c[0]),-26.5,wz(c[1]));scene.add(cup);

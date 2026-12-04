@@ -18,4 +18,4 @@ function blobTick(){for(let n=0;n<16;n++){const b=balls[n],s=blobs[n],h=b.positi
   const k=Math.max(.35,1-h/90);s.position.set(b.position.x,.45,b.position.z);s.scale.setScalar(1/Math.max(.6,k));s.material.opacity=.7*k*(b.material.transparent?b.material.opacity:1);s.updateMatrix();s.matrixWorld.copy(s.matrix)}}
 scene.onBeforeRender=blobTick;
 /* liga o que é mais caro só em Média/Alta (Automática conta como Alta e se rebaixa sozinha) */
-function visQ(q){const hi=q!==1;rail.material=hi?mWoodHi:mWoodLo;for(const m of[mFelt,mCush]){const b=hi?feltBump:null;if(m.bumpMap!==b){m.bumpMap=b;m.needsUpdate=true}}}
+function visQ(q){const hi=q!==1;posQ(q);rail.material=hi?mWoodHi:mWoodLo;for(const m of[mFelt,mCush]){const b=hi?feltBump:null;if(m.bumpMap!==b){m.bumpMap=b;m.needsUpdate=true}}}
