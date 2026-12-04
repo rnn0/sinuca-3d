@@ -300,7 +300,8 @@ function readState(d){
   const g=x=>x==='lisas'||x==='listradas'?x:null;
   return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul};
 }
-function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null){setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(3),2500)}
+let repSeq='';
+function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null&&repSeq!==mesaCode+s.seq){repSeq=mesaCode+s.seq;saveMatch(seatName(s.winner),seatName(1-s.winner),false);setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(6),2500)}
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};if(RANK()){d.k=0;d.shk=0;d.hit=-1;d.sa=0;d.ck=0;d.g=0}const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
   startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
@@ -329,7 +330,11 @@ async function joinTable(code){
 let fila=null,filaPair='',filaT=0;
 let filaRk=false;const RANK=()=>mode==='online'&&mesaCode[0]==='0';
 function filaStop(msg){const f=fila;fila=null;filaPair='';if(f)f.leave().catch(()=>{});$('mm').textContent='Achar partida';$('rk').textContent='Fila ranqueada';$('mm').disabled=$('rk').disabled=!room;if(msg)$('nst').textContent=msg}
-async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;if(rk&&!clean($('nick').value).trim()){$('nst').textContent='Digite um apelido para jogar ranqueado: é nele que fica o seu Elo.';$('nick').focus();return}filaRk=!!rk;
+async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;if(rk&&!clean($('nick').value).trim()){$('nst').textContent='Digite um apelido para jogar ranqueado: é nele que fica o seu Elo.';$('nick').focus();return}
+  if(rk){$('nst').textContent='Conferindo seu apelido…';const rs=await reservarNick();if(fila)return;
+    if(rs==='ocupado'){$('nst').textContent='Esse apelido já é de outra pessoa no ranqueado. Escolha outro.';$('nick').focus();return}
+    if(rs==='limite'){$('nst').textContent='Este navegador já registrou 5 apelidos. Use um deles.';return}
+    if(rs==='invalido'){$('nst').textContent='Apelido inválido: use letras, números, espaço, ponto, traço ou _.';return}}filaRk=!!rk;
   $(rk?'rk':'mm').textContent='Cancelar busca';$(rk?'mm':'rk').disabled=true;$('nst').textContent=rk?'Procurando adversário ranqueado…':'Procurando adversário…';
   try{fila=await room.join(rk?'fila-rank':'fila')}catch(e){filaStop('Não consegui entrar na fila agora.');return}
   fila.presence({t:Date.now(),nick:clean($('nick').value)}).catch(()=>{});fila.onPeers(filaCheck);
@@ -507,7 +512,7 @@ function doRewind(remote){if(!anim||(!remote&&(!anim.local||!anim.rw)))return;if
 function finish(){
   const a=anim;anim=null;
   if(a.p>1&&!a.log.scratch&&a.log.pocketed.some(n=>n>0))npcShout();
-  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner)).then(()=>{if(RANK())setTimeout(()=>showEloResult(3),1500)})}
+  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner),true).then(()=>{if(RANK())setTimeout(()=>showEloResult(6),1500)})}
   else{st={...st,B:clone(a.B)};if(pending){st=pending;pending=null}}
   call=-1;manualCall=false;
   spin={x:0,y:0};look=0;drawSpin();ui();
@@ -651,7 +656,18 @@ function drawBoards(err){
 }
 async function loadScores(){const d=db();if(!d){drawBoards('Placar disponível\nsó no site online.');return}
   try{let{data,error}=await d.from('partidas').select('mesa,vencedor,perdedor,ranqueada').order('id',{ascending:false}).limit(5000);if(error)({data,error}=await d.from('partidas').select('mesa,vencedor,perdedor').order('id',{ascending:false}).limit(5000));if(error)throw error;scoreRows=data||[];const e=await d.from('elo').select('nome,nome_key,elo,pico,partidas,vitorias,derrotas').order('elo',{ascending:false}).limit(1000);if(!e.error)eloRows=e.data||[];drawBoards();uiElo()}catch(e){console.warn('placar',e);drawBoards('Placar fora do ar\n('+String(e&&(e.code||e.message)||'erro').slice(0,30)+')')}}
-async function saveMatch(w,l){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l))return;
+/* conta anônima (sem e-mail) para ser dono do apelido; o placar só aceita partida confirmada pelos dois jogadores */
+let authP=null;
+function ensureAuth(){const d=db();if(!d||!d.auth)return Promise.resolve(false);if(!authP)authP=(async()=>{try{const{data}=await d.auth.getSession();if(data&&data.session)return true;const r=await d.auth.signInAnonymously();if(r.error)throw r.error;return true}catch(e){console.warn('login anônimo',e);authP=null;return false}})();return authP}
+async function reservarNick(){const d=db(),n=clean($('nick').value).trim();if(!d||!n)return'invalido';if(!await ensureAuth())return'sem_login';
+  try{const{data,error}=await d.rpc('reservar_apelido',{p_nome:n});if(error)return error.code==='PGRST202'?'sem_sql':'erro';return data}catch(e){return'erro'}}
+async function saveMatch(w,l,shooter){const d=db();if(!d||mode!=='online'||!mesaCode||nk(w)===nk(l))return;
+  const me=nk(clean($('nick').value));if((mySeat===0||mySeat===1)&&(me===nk(w)||me===nk(l))){const rs=await reservarNick();
+    if(rs==='ok'){try{const{data,error}=await d.rpc('reportar_partida',{p_mesa:mesaCode,p_vencedor:w.slice(0,24),p_perdedor:l.slice(0,24)});if(error)throw error;
+        if(data==='nao_conta')setToast('Esta partida não entra no placar.');else if(data==='aguardando')setToast('Resultado enviado. Esperando o adversário confirmar.');}catch(e){console.warn('placar',e)}loadScores();return}
+    if(rs==='ocupado'){setToast('Seu apelido é de outra pessoa: a partida não entra no placar.');return}
+    if(rs!=='sem_sql'&&rs!=='sem_login')return}
+  if(!shooter)return;// banco antigo (sem seguranca.sql): só quem deu a última tacada grava, como antes
   const row={mesa:mesaCode,vencedor:w.slice(0,24),perdedor:l.slice(0,24)};try{let{error}=await d.from('partidas').insert({...row,ranqueada:RANK()});if(error&&!RANK())({error}=await d.from('partidas').insert(row));if(error)throw error}catch(e){console.warn('placar',e)}loadScores()}
 drawBoards();loadScores();setInterval(loadScores,60000);setInterval(()=>{boardPg^=1;if(eloRows.length)drawBoards()},12000);
 /* Elo do ranqueado: calculado no banco (supabase/elo.sql); aqui só mostra */
