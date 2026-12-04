@@ -47,6 +47,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 
 Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois jogadores no mesmo PC, treino, online, personagem, créditos e **Opções** (volume geral, ambiente do bar, voz do chat, sensibilidade da mira e qualidade gráfica, tudo salvo no navegador).
 
+**Tutorial:** no menu, "Como jogar" abre um treino guiado de 1 minuto (mirar, tacar, giz, efeito e bola na mão, tacos e menu). Cada passo avança sozinho quando você faz a ação.
+
 ## Contra o bot e treino (modo local)
 
 - **Adversário:** o botão troca entre pessoa (dois no mesmo aparelho) e bot fácil, médio ou difícil. O bot escolhe a bola e a caçapa testando várias tacadas na física do jogo; o nível muda quantas ele testa e o quanto a mira treme.
