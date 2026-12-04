@@ -94,14 +94,21 @@ Saindo pela porta do Bar do Zé:
 
 ## Rodar / publicar
 
-É um site estático: `index.html` + `config.js`. Não tem build.
+O jogo usa [Vite](https://vite.dev) (precisa de Node 18+).
 
-- Local: `python3 -m http.server` e abra `http://localhost:8000`
-- Vercel: *Add New → Project*, importe este repositório e clique em Deploy (sem configurações).
+- Local: `npm install` e `npm run dev` (abre em `http://localhost:5173`; salvar um arquivo recarrega a página).
+- Build: `npm run build` gera a pasta `dist/`; `npm run preview` serve o build.
+- Vercel: cada push na `main` roda `npm run build` e publica `dist/` (configurado em `vercel.json`).
+
+Onde está cada coisa:
+- `index.html`: só o HTML (placar, menus, painéis).
+- `src/estilo.css`: o visual.
+- `src/jogo/`: o código do jogo, em partes numeradas (`00-base`, `01-fisica`, `02-regras`, `03-rede`, … `16-tutorial`). O `vite.config.js` junta as partes na ordem num só escopo, então uma parte enxerga as variáveis das anteriores, como antes.
+- `public/`: arquivos copiados sem mexer: `config.js` (Supabase), `lib/` (Three.js, supabase-js, fontes) e `sfx/`.
 
 ### Supabase
 
-Em `config.js`, preencha a **Project URL** e a chave **publishable** (ou `anon`) do seu projeto Supabase.
+Em `public/config.js`, preencha a **Project URL** e a chave **publishable** (ou `anon`) do seu projeto Supabase.
 Nunca coloque a chave *secret* / `service_role` no código.
 Se o online não conectar, confira em **Realtime → Settings** se o acesso público aos canais está permitido.
 
