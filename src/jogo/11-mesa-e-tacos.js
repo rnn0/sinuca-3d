@@ -100,7 +100,7 @@ let puffs=[];
 function puff(x,y,z,dx,dz,n){for(let i=0;i<n;i++){const m=new T.Sprite(new T.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:.55}));m.position.set(x,y,z);scene.add(m);puffs.push({m,t:0,vx:dx*(30+Math.random()*60)+(Math.random()-.5)*40,vy:10+Math.random()*25,vz:dz*(30+Math.random()*60)+(Math.random()-.5)*40})}}
 function puffTick(dt){puffs=puffs.filter(f=>{f.t+=dt;const k=f.t/.9;if(k>=1){scene.remove(f.m);f.m.material.dispose();return false}f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;const s=8+k*45;f.m.scale.set(s,s,1);f.m.material.opacity=.55*(1-k);return true})}
 const lineGeo=new T.BufferGeometry();lineGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));
-const guide=new T.LineSegments(lineGeo,new T.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.65}));scene.add(guide);
+const guide=new T.LineSegments(lineGeo,new T.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.65}));guide.frustumCulled=false;/* a geometria muda todo quadro: sem isso a esfera de limite fica velha e a linha some em alguns cantos */scene.add(guide);
 const ghost=new T.Mesh(new T.RingGeometry(R-1.2,R,32),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,side:T.DoubleSide}));ghost.rotation.x=-Math.PI/2;scene.add(ghost);
 const handRing=new T.Mesh(new T.RingGeometry(R+4,R+7,32),new T.MeshBasicMaterial({color:'#5fb0ea',transparent:true,opacity:.9,side:T.DoubleSide}));handRing.rotation.x=-Math.PI/2;scene.add(handRing);
 
