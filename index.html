@@ -120,7 +120,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="grp"><button class="g" id="al" aria-label="Girar mira à esquerda">◀</button><button class="g" id="ar" aria-label="Girar mira à direita">▶</button></div>
     <div class="grp touch"><button id="go">Segure para tacar</button><button id="gf">Disparar</button></div>
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
-    <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Coca-Cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
+    <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Refri de cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
     <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
@@ -131,6 +131,13 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <li>A primeira bola tocada pela branca tem que ser sua. Depois do contato, alguma bola precisa cair ou tocar a tabela.</li>
     <li><b>Bola na mão</b> (mover a branca para onde quiser) só quando o adversário não acerta nenhuma bola ou deixa a branca cair. Nas outras faltas a vez passa e a branca fica onde parou. Se a branca cair na abertura, ela vai atrás da linha.</li>
     <li>Depois de limpar suas bolas, mate a 8 na caçapa cantada. A 8 antes da hora, na caçapa errada ou junto com falta dá a vitória ao adversário.</li>
+  </ul></details>
+  <details class="rules"><summary>Créditos</summary><ul>
+    <li>Jogo: Renan (rnn0).</li>
+    <li>Gráficos 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128, licença MIT.</li>
+    <li>Sons de sinuca: pacote "Pool And Billiards SFX", de Suraj Kispotta, domínio público (CC0).</li>
+    <li>Fontes: Barlow e Barlow Condensed, de Jeremy Tribby, SIL Open Font License.</li>
+    <li>Online: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> (supabase-js, licença MIT).</li>
   </ul></details>
   <section class="pers" id="pers">
     <canvas id="pv" width="360" height="460" aria-label="Prévia do seu personagem"></canvas>
@@ -740,7 +747,7 @@ async function showEloResult(tries){const d=db();if(!d||!mesaCode)return;try{con
   if(r.pts_vencedor==null){banner('PARTIDA SEM ELO','revanche repetida demais ou sem apelido');return}
   const me=nk(clean($('nick').value)),w=nk(r.vencedor)===me,l=nk(r.perdedor)===me;
   banner(w?'+'+r.pts_vencedor+' ELO':l?r.pts_perdedor+' ELO':'ELO ATUALIZADO',w?'agora '+r.elo_vencedor+' · '+liga(r.elo_vencedor).n:l?'agora '+r.elo_perdedor+' · '+liga(r.elo_perdedor).n:`${r.vencedor} +${r.pts_vencedor} · ${r.perdedor} ${r.pts_perdedor}`);loadScores()}catch(e){console.warn('elo',e)}}
-/* TV: Grenal ao vivo */
+/* TV: clássico fictício ao vivo (Tatu x Capivara) */
 const tvCv=document.createElement('canvas');tvCv.width=512;tvCv.height=288;const tvG=tvCv.getContext('2d');const tvT=new T.CanvasTexture(tvCv);tvT.encoding=T.sRGBEncoding;
 const TV={gre:0,int:0,min:23*60,ball:{x:256,y:150,vx:0,vy:0},tgt:{x:256,y:150},goal:0,goalTeam:'',last:0,pl:[]};
 {const F=[[.08,.5],[.22,.2],[.22,.4],[.22,.6],[.22,.8],[.4,.25],[.4,.5],[.4,.75],[.58,.3],[.58,.7],[.66,.5]];
@@ -749,26 +756,26 @@ function tvTick(now){
   if(now-TV.last<90)return;const dt=Math.min(.3,(now-TV.last)/1000);TV.last=now;const g=tvG,w=512,h=288,B=TV.ball;
   if(!TV.goal){TV.min+=dt*4;if(TV.min>=90*60){TV.min=0;TV.gre=0;TV.int=0}
     if(Math.hypot(TV.tgt.x-B.x,TV.tgt.y-B.y)<12){const r=Math.random();
-      if(r<.05){const left=Math.random()<.5;TV.tgt={x:left?40:472,y:130+Math.random()*30};TV.shot=left?'INT':'GRE'}else{TV.tgt={x:80+Math.random()*352,y:50+Math.random()*190};TV.shot=''}}
+      if(r<.05){const left=Math.random()<.5;TV.tgt={x:left?40:472,y:130+Math.random()*30};TV.shot=left?'CAP':'TAT'}else{TV.tgt={x:80+Math.random()*352,y:50+Math.random()*190};TV.shot=''}}
     const dx=TV.tgt.x-B.x,dy=TV.tgt.y-B.y,d=Math.hypot(dx,dy)||1,sp=TV.shot?260:120;B.x+=dx/d*Math.min(d,sp*dt);B.y+=dy/d*Math.min(d,sp*dt);
-    if(TV.shot&&Math.hypot(dx,dy)<14){if(Math.random()<.6){TV.goal=3.2;TV.goalTeam=TV.shot;if(TV.shot==='GRE')TV.gre++;else TV.int++;snd('torcida',1,W+700,-600)}TV.tgt={x:256,y:150};TV.shot=''}}
+    if(TV.shot&&Math.hypot(dx,dy)<14){if(Math.random()<.6){TV.goal=3.2;TV.goalTeam=TV.shot;if(TV.shot==='TAT')TV.gre++;else TV.int++;snd('torcida',1,W+700,-600)}TV.tgt={x:256,y:150};TV.shot=''}}
   else{TV.goal-=dt;if(TV.goal<=0){TV.goal=0;B.x=256;B.y=150;TV.tgt={x:256,y:150}}}
   for(const p of TV.pl){const near=Math.hypot(p.hx-B.x,p.hy-B.y)<95,tx=near?B.x+(p.tm?22:-22)+(p.hx%37-18):p.hx+(B.x-256)*.3,ty=near?B.y+(p.hy%41-20):p.hy+(B.y-150)*.2;
     p.x+=(tx-p.x)*Math.min(1,dt*1.8);p.y+=(ty-p.y)*Math.min(1,dt*1.8)}
   g.fillStyle='#2e8a3a';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle=i%2?'#2b8337':'#34963f';g.fillRect(i*51.2,0,51.2,h)}
   g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.5;g.strokeRect(30,26,452,248);g.beginPath();g.moveTo(256,26);g.lineTo(256,274);g.stroke();g.beginPath();g.arc(256,150,38,0,7);g.stroke();
   g.strokeRect(30,90,60,120);g.strokeRect(422,90,60,120);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(24,128,6,44);g.fillRect(482,128,6,44);
-  for(const p of TV.pl){if(p.tm===0){g.fillStyle='#1d6fc4';g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();g.fillStyle='#111';g.fillRect(p.x-1.5,p.y-6,3,12);g.fillStyle='#fff';g.fillRect(p.x-4,p.y-6,1.6,12)}
-    else{g.fillStyle='#d3121b';g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke()}}
+  for(const p of TV.pl){if(p.tm===0){g.fillStyle='#f4f4f0';g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();g.fillStyle='#0f6a30';g.fillRect(p.x-6,p.y-1.5,12,3);g.strokeStyle='#0f6a30';g.lineWidth=1.2;g.stroke()}
+    else{g.fillStyle='#f08a1c';g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1.2;g.stroke()}}
   g.fillStyle='#fff';g.beginPath();g.arc(B.x,B.y,3.6,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=1;g.stroke();
   const mm=String(Math.floor(TV.min/60)).padStart(2,'0'),ss=String(Math.floor(TV.min%60)).padStart(2,'0');
-  g.fillStyle='rgba(8,10,16,.82)';g.fillRect(10,8,250,30);g.fillStyle='#1d6fc4';g.fillRect(10,8,8,30);g.fillStyle='#d3121b';g.fillRect(170,8,8,30);
-  g.fillStyle='#fff';g.font='bold 19px Arial';g.textBaseline='middle';g.fillText(`GRE ${TV.gre}`,24,24);g.fillText('x',86,24);g.fillText(`${TV.int} INT`,104,24);
+  g.fillStyle='rgba(8,10,16,.82)';g.fillRect(10,8,250,30);g.fillStyle='#1f9a4a';g.fillRect(10,8,8,30);g.fillStyle='#f08a1c';g.fillRect(170,8,8,30);
+  g.fillStyle='#fff';g.font='bold 19px Arial';g.textBaseline='middle';g.fillText(`TAT ${TV.gre}`,24,24);g.fillText('x',86,24);g.fillText(`${TV.int} CAP`,104,24);
   g.font='bold 16px Arial';g.fillText(`${mm}:${ss}`,190,24);
   g.fillStyle='#d3121b';g.fillRect(w-96,10,86,22);g.fillStyle='#fff';g.font='bold 13px Arial';g.fillText('AO VIVO',w-82,22);
-  g.fillStyle='rgba(8,10,16,.75)';g.fillRect(10,h-30,170,22);g.fillStyle='#f2c230';g.font='bold 14px Arial';g.fillText('CLÁSSICO GRE-NAL',18,h-19);
-  if(TV.goal){const a=Math.min(1,TV.goal*1.5);g.fillStyle=`rgba(0,0,0,${.45*a})`;g.fillRect(0,0,w,h);g.font='900 74px Arial';g.textAlign='center';g.fillStyle=TV.goalTeam==='GRE'?'#5fb0ff':'#ff4a4a';
-    g.strokeStyle='#fff';g.lineWidth=4;const y=150+Math.sin(now/90)*4;g.strokeText('GOOOOL!',w/2,y);g.fillText('GOOOOL!',w/2,y);g.font='bold 22px Arial';g.fillStyle='#fff';g.fillText(TV.goalTeam==='GRE'?'do Grêmio':'do Inter',w/2,y+50);g.textAlign='left'}
+  g.fillStyle='rgba(8,10,16,.75)';g.fillRect(10,h-30,196,22);g.fillStyle='#f2c230';g.font='bold 14px Arial';g.fillText('CLÁSSICO DO INTERIOR',18,h-19);
+  if(TV.goal){const a=Math.min(1,TV.goal*1.5);g.fillStyle=`rgba(0,0,0,${.45*a})`;g.fillRect(0,0,w,h);g.font='900 74px Arial';g.textAlign='center';g.fillStyle=TV.goalTeam==='TAT'?'#4fd27a':'#ffa040';
+    g.strokeStyle='#fff';g.lineWidth=4;const y=150+Math.sin(now/90)*4;g.strokeText('GOOOOL!',w/2,y);g.fillText('GOOOOL!',w/2,y);g.font='bold 22px Arial';g.fillStyle='#fff';g.fillText(TV.goalTeam==='TAT'?'do Tatu':'da Capivara',w/2,y+50);g.textAlign='left'}
   tvT.needsUpdate=true;
 }
 tvTick(1000);
@@ -1611,7 +1618,7 @@ cv.addEventListener('pointermove',e=>{
 });
 cv.addEventListener('pointerup',()=>{drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-const BEB={coca:['Coca-Cola','gelada! menos tontura e +12% de força nas próximas 2 tacadas'],cachaca:['Cachaça','tontura +1 · mira balança · mais chance de crítico'],pinga:['Pinga do alambique','tontura +2 · desce queimando']};
+const BEB={coca:['Refri de cola','gelada! menos tontura e +12% de força nas próximas 2 tacadas'],cachaca:['Cachaça','tontura +1 · mira balança · mais chance de crítico'],pinga:['Pinga do alambique','tontura +2 · desce queimando']};
 function drink(k){if(!BEB[k])return;if(RANK()){setToast('Sem bebida no ranqueado.');$('dkm').hidden=true;return}audioOn();$('dkm').hidden=true;if(k==='coca'){bebado=Math.max(0,bebado-2);cocaN=2}else bebado=Math.min(6,bebado+(k==='pinga'?2:1));bebT=performance.now();
   if(net)net.presence({dr:bebado}).catch(()=>{});banner(BEB[k][0].toUpperCase(),BEB[k][1]+(bebado?' · tontura '+bebado+'/6':''));
   for(let i=0;i<4;i++)setTimeout(()=>snd('ratchet',0),i*170);if(bebado>=6)setTimeout(()=>banner('TÁ CHUMBADO!','vai com calma, campeão'),1800);ui()}

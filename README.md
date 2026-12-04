@@ -1,6 +1,6 @@
 # Sinuca de Boteco 3D · bola 8
 
-Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com multiplayer online. Inspirado no *Bilhar 3D Pool* da Steam.
+Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com multiplayer online.
 
 - 3D com [three.js](https://threejs.org/) (r128): boteco com azulejo, piso de caquinho, balcão com estufa de salgados, geladeira de cerveja, mesas de plástico, engradados, TV com futebol e porta de aço
 - Sons sintetizados (Web Audio): tacada, batida entre bolas, tabela, caçapa, giz e burburinho do bar
@@ -83,7 +83,7 @@ Se o online não conectar, confira em **Realtime → Settings** se o acesso púb
 ## Easter eggs
 - **Super aderência:** passe giz 5 vezes seguidas antes de tacar (taco clássico ou Graxa Véia). O taco gruda na branca: efeito em dobro, nunca falha, e o efeito lateral faz a branca andar em curva.
 - **Bola nos gêmeos:** toda pancada tem 18% de chance de uma bola voar da mesa na cabeça do Márcio ou do Marcelo. Ele fica vermelho, ganha um curativo e passa uns 25 segundos bravo, xingando e balançando o punho.
-- **Bebidas (B):** Coca-Cola tira 2 de tontura e dá +12% de força nas 2 próximas tacadas. Cachaça (+1) e Pinga (+2) deixam a mira balançando sozinha e aumentam a chance de crítico; com 4+ a tela fica embaçada e torta. A tontura cai 1 por minuto e os outros veem seu boneco cambaleando.
+- **Bebidas (B):** Refri de cola tira 2 de tontura e dá +12% de força nas 2 próximas tacadas. Cachaça (+1) e Pinga (+2) deixam a mira balançando sozinha e aumentam a chance de crítico; com 4+ a tela fica embaçada e torta. A tontura cai 1 por minuto e os outros veem seu boneco cambaleando.
 - **GRAAAXAAA:** em 8% das tacadas, os gêmeos vêm até a mesa no meio da jogada e chacoalham ela gritando. As bolas tremem e qualquer bola (menos a branca e a 8) muito perto de uma caçapa cai e conta como encaçapada.
 
 ## Créditos
