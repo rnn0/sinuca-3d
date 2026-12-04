@@ -76,14 +76,14 @@ function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,
 /* mesa */
 function arcPts(c,r,A,B,n=14){const a0=Math.atan2(A[1]-c[1],A[0]-c[0]),a1=Math.atan2(B[1]-c[1],B[0]-c[0]);let d=((a1-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
   const m=a0+d/2;if(Math.cos(m)*(c[0]-W/2)+Math.sin(m)*(c[1]-H/2)<0)d-=2*Math.PI;const o=[];for(let i=0;i<=n;i++){const a=a0+d*i/n;o.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}return o}
-const q=Math.sqrt(625-256),q2=Math.sqrt(441-16);
-const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],21,[W/2-q2,-26],[W/2+q2,-26]],[[W+10,-10],25,[W+10-q,-26],[W+26,-10+q]],
-  [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],21,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
+const q=Math.sqrt(625-256),q2=Math.sqrt(484-16);
+const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],22,[W/2-q2,-26],[W/2+q2,-26]],[[W+10,-10],25,[W+10-q,-26],[W+26,-10+q]],
+  [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],22,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
 const holePts=[];for(const[c,r,A,B]of POCK)holePts.push(...arcPts(c,r,A,B));
 const toShape=(pts,S=T.Shape)=>{const s=new S();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
 function ext(shape,depth,m,top,bv=0){const g=new T.ExtrudeGeometry(shape,bv?{depth:depth-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:3,curveSegments:24}:{depth,bevelEnabled:false,curveSegments:24});if(bv)g.translate(0,0,bv);const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
 const felt=ext(toShape(holePts),4,mFelt,0);felt.receiveShadow=true;
-const tl=[[CG,0],[W/2-SG,0],[W/2-SG+11.1,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
+const tl=[[CG,0],[W/2-SG,0],[W/2-SG+5.6,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
 const mx=p=>p.map(([x,y])=>[W-x,y]),my=p=>p.map(([x,y])=>[x,H-y]);
 for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14,mCush,14);o.receiveShadow=true;o.castShadow=true;
   const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),d=Math.max(-x,x-W,-y,y-H,0);if(a.getZ(i)<.01&&d>20)a.setZ(i,-3.2)}a.needsUpdate=true;o.geometry.computeVertexNormals()}
