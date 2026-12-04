@@ -45,6 +45,11 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **H** esconde a interface (bom para prints).
 - **R** (para quem está assistindo numa mesa online): anda com o próprio personagem, em primeira pessoa, com colisão. Os outros veem o seu avatar caminhando. Dá para sair pela porta e explorar a cidade.
 
+## Contra o bot e treino (modo local)
+
+- **Adversário:** o botão troca entre pessoa (dois no mesmo aparelho) e bot fácil, médio ou difícil. O bot escolhe a bola e a caçapa testando várias tacadas na física do jogo; o nível muda quantas ele testa e o quanto a mira treme.
+- **Treino:** só você joga, com a mesa sempre aberta. A 8 que cair antes da hora volta para a marca; limpe a mesa e mate a 8 por último.
+
 ## A cidade lá fora (fictícia)
 
 Saindo pela porta do Bar do Zé:

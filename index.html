@@ -120,6 +120,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
     <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Refri de cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
+    <div class="grp"><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
   <details class="rules"><summary>Regras da bola 8</summary><ul>
@@ -301,7 +302,7 @@ function judge(prev,B,log){
 /* ---------- rede ---------- */
 const seatPeer=s=>net?net.peers().find(p=>p.kind==='viewer'&&p.presence&&p.presence.seat===s&&!p.sameTab):null;
 function seatName(s){
-  if(mode==='local')return 'Jogador '+(s+1);
+  if(mode==='local')return treino?'Treino':s===1&&botLvl?'Bot '+BOTN[botLvl]:'Jogador '+(s+1);
   if(s===mySeat)return clean($('nick').value)||'Você';
   const p=seatPeer(s);return p?(clean(p.presence.nick)||'Jogador '+(s+1)):'Jogador '+(s+1);
 }
@@ -497,7 +498,7 @@ const on8=()=>{const g=st.groups[st.turn];return!!g&&!st.B.some(b=>b.n>0&&b.n!==
 function autoCall(B){const e=B.find(b=>b.n===8);if(!e||e.in)return 0;let dx=e.x-B[0].x,dy=e.y-B[0].y;const p=predict(B,B[0],aim);
   if(p.hit&&p.hit.n===8){dx=e.x-p.x;dy=e.y-p.y}const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;let best=0,bs=1e9;
   PK.forEach((q,i)=>{const vx=q[0]-e.x,vy=q[1]-e.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx),sc=along>0?perp:1e6+Math.hypot(vx,vy);if(sc<bs){bs=sc;best=i}});return best}
-const canAct=()=>!anim&&st.winner==null&&bothHere()&&(mode==='local'||st.turn===mySeat);
+const canAct=()=>!anim&&st.winner==null&&bothHere()&&(mode==='local'?!botTurn():st.turn===mySeat);
 function newEx(k,d){return k===7?{th:1}:k===8?{icel:1}:k===9?{rw:1}:k===10&&Array.isArray(d.pt)&&d.pt.length===2?{pt:d.pt.map(q=>[Math.max(0,Math.min(W,+q[0]||0)),Math.max(0,Math.min(H,+q[1]||0)),+q[2]||0])}:k===11?{gv:Math.max(0,Math.min(5,d.gv|0))}:k===12?{cl:1}:{}}
 function magicEx(k,mo,cd,sl){if(k===6)return mo===1?{zap:1}:{fire:1};if(mo===1)return{seal:1};if(mo===2)return{};cd=cd>=0&&cd<4?cd:0;return{card:cd,cv:cd===0?(sl%2?-.8:.8):0,ice:cd===1,twice:cd===2,sleep:cd===3?Math.max(0,Math.min(15,sl)):0}}
 function shoot(p){
@@ -525,12 +526,59 @@ function shoot(p){
 function doRewind(remote){if(!anim||(!remote&&(!anim.local||!anim.rw)))return;if(!remote){rwBlock=true;if(mode==='online')send('rew',{seq:st.seq})}rw={h:anim.hist,i:anim.hist.length-1};anim=null;strokeFx=null;snd('magic',0);banner('VOLTOU NO TEMPO!','mire de novo · o próximo não volta');ui()}
 function finish(){
   const a=anim;anim=null;
-  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner),true).then(()=>{if(RANK())setTimeout(()=>showEloResult(6),1500)})}
+  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;if(mode==='local'&&treino)treinoFix();sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner),true).then(()=>{if(RANK())setTimeout(()=>showEloResult(6),1500)})}
   else{st={...st,B:clone(a.B)};if(pending){st=pending;pending=null}}
   call=-1;manualCall=false;
   spin={x:0,y:0};look=0;drawSpin();ui();
 }
-function newGame(){const loser=st.winner==null?0:1-st.winner;st=fresh(loser,st.seq+1);st.msg=`${nick(loser)} abre.`;sendState();ui()}
+function newGame(){const loser=mode==='local'&&treino?0:st.winner==null?0:1-st.winner;st=fresh(loser,st.seq+1);st.msg=`${nick(loser)} abre.`;sendState();ui()}
+
+/* ---------- bot e modo treino (só no modo local) ---------- */
+let botLvl=0,treino=false,botBusy=false;const BOTN=['','fácil','médio','difícil'];
+try{botLvl=Math.min(3,+localStorage.getItem('sinuca-bot')|0)}catch(e){}
+function botTurn(){return mode==='local'&&!treino&&botLvl>0&&st.turn===1&&st.winner==null}
+function treinoFix(){
+  if(st.winner!=null){const rest=st.B.some(b=>b.n>0&&b.n!==8&&!b.in);
+    if(rest){st.winner=null;spot(st.B,st.B.find(b=>b.n===8),W*.75,H/2);if(st.B[0].in){spot(st.B,st.B[0],W/4,H/2);st.bih=true}st.msg='Treino: a 8 caiu antes da hora e voltou para a marca.'}
+    else{st.winner=0;st.msg='Mesa limpa! Treino concluído.'}}
+  else st.msg=st.foul?'Treino: falta'+(st.bih?'. Posicione a branca.':'.'):'Treino: continue tacando.';
+  st.turn=0;st.groups=[null,null]}
+function botSim(B0,a,p,cl){const B=clone(B0),v=60+p*(VMAX-60);B[0].vx=Math.cos(a)*v;B[0].vy=Math.sin(a)*v;
+  const log={first:null,pocketed:[],scratch:false,rail:false,railed:false,dx:Math.cos(a),dy:Math.sin(a),sx:0,sy:0,call:cl,where:{},zaps:[],icep:[],v0:v};
+  quietSim=true;try{for(let i=0;i<2600&&moving(B);i++)step(B,1/400,log)}finally{quietSim=false}return{B,log}}
+function botClear(B,x1,y1,x2,y2,skip){const ex=x2-x1,ey=y2-y1,l2=ex*ex+ey*ey||1;
+  return B.every(b=>{if(b.in||skip.includes(b.n))return true;let t=((b.x-x1)*ex+(b.y-y1)*ey)/l2;t=t<0?0:t>1?1:t;return(b.x-x1-ex*t)**2+(b.y-y1-ey*t)**2>=(2*R-.5)**2})}
+function botPlan(){
+  const B=st.B,me=st.turn,g=st.groups[me],lvl=botLvl,c=B[0];
+  if(st.brk){const y=H/2+(Math.random()-.5)*60;return{cx:W/4,cy:y,a:Math.atan2(H/2-y,W*.75-W/4)+(Math.random()-.5)*.01,p:PMAX*.92,call:-1}}
+  const left=g?B.filter(b=>b.n>0&&b.n!==8&&!b.in&&grp(b.n)===g).length:-1;
+  let tg=B.filter(b=>!b.in&&b.n>0&&(g?(left===0?b.n===8:b.n!==8&&grp(b.n)===g):b.n!==8));if(!tg.length)tg=B.filter(b=>!b.in&&b.n===8);
+  const lim=st.brk||st.kit?W/4:W-R,poss=[];
+  if(st.bih){for(const t of tg)for(const q of PK){const dx=q[0]-t.x,dy=q[1]-t.y,d=Math.hypot(dx,dy)||1;for(const k of[150,260]){const x=t.x-dx/d*(2*R+k),y=t.y-dy/d*(2*R+k);if(x>=R&&x<=lim&&y>=R&&y<=H-R&&free(B,x,y,c))poss.push([x,y])}}
+    if(free(B,W/4,H/2,c))poss.push([W/4,H/2])}
+  else poss.push([c.x,c.y]);
+  const cand=[];
+  for(const[cx,cy]of poss)for(const t of tg)PK.forEach((q,qi)=>{
+    const dx=q[0]-t.x,dy=q[1]-t.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,gx=t.x-ux*2*R,gy=t.y-uy*2*R,ax=gx-cx,ay=gy-cy,ad=Math.hypot(ax,ay)||1,cs=(ax*ux+ay*uy)/ad;
+    if(cs<.25)return;if(!botClear(B,cx,cy,gx,gy,[0,t.n])||!botClear(B,t.x,t.y,q[0],q[1],[0,t.n]))return;
+    cand.push({cx,cy,a:Math.atan2(ay,ax),call:t.n===8?qi:-1,sc:cs/(1+(ad+d)/900)})});
+  cand.sort((u,v)=>v.sc-u.sc);
+  const N=[0,5,10,16][lvl],PW=lvl>=3?[.4,.6,.8,1]:[.5,.8,1];let best=null;
+  for(const k of cand.slice(0,N))for(const p of PW){const B0=clone(B);B0[0].x=k.cx;B0[0].y=k.cy;
+    const r=botSim(B0,k.a,p,k.call),s=judge({...st,B:B0},r.B,r.log);
+    let sc=s.winner===me?1000:s.winner!=null?-1000:s.turn===me?100+r.log.pocketed.length*10:s.foul?-60:0;sc+=k.sc*5-p*2;
+    if(!best||sc>best.sc)best={...k,p,sc}}
+  if(!best){const t=tg.reduce((m,b)=>Math.hypot(b.x-c.x,b.y-c.y)<Math.hypot(m.x-c.x,m.y-c.y)?b:m,tg[0]);
+    const[cx,cy]=st.bih&&poss.length?poss[poss.length-1]:[c.x,c.y];best={cx,cy,a:Math.atan2(t.y-cy,t.x-cx),p:.55,call:t.n===8?0:-1}}
+  best.a+=(Math.random()-.5)*2*[0,.03,.012,.004][lvl];
+  if(!st.bih){best.cx=null}return best}
+function botTick(){
+  if(!botTurn()||anim||botBusy)return;botBusy=true;const seq=st.seq;
+  setTimeout(()=>{if(!botTurn()||anim||st.seq!==seq){botBusy=false;return}const pl=botPlan();
+    if(pl.cx!=null){st.B[0].x=pl.cx;st.B[0].y=pl.cy;st.B[0].in=false}aim=pl.a;ui();
+    setTimeout(()=>{botBusy=false;if(!botTurn()||anim||st.seq!==seq)return;startShot(clone(st.B),pl.a,pl.p,0,0,true,pl.call);ui()},900)},700)}
+function uiBot(){$('bot').textContent='Adversário: '+(botLvl?'bot '+BOTN[botLvl]:'pessoa');$('tr').setAttribute('aria-pressed',treino);$('tr').textContent=treino?'Treino: ligado':'Treino';
+  $('bot').hidden=$('tr').hidden=mode!=='local';$('bot').disabled=treino}
 
 /* ---------- cena 3D ---------- */
 if(!window.THREE){$('load').textContent='Não consegui carregar o motor 3D. Recarregue a página.';throw new Error('three')}
@@ -1410,7 +1458,7 @@ function frame(t){
   if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){let vm=0;for(const b of anim.B)if(!b.in)vm=Math.max(vm,Math.abs(b.vx||0)+Math.abs(b.vy||0));const k=Math.max(1,Math.ceil(vm*STEP/(R*.5)));for(let i=0;i<k;i++)step(anim.B,STEP/k,anim.log);anim.acc-=STEP;n+=k}if(anim.log.air&&anim.log.landed&&!anim.lsnd){anim.lsnd=1;snd('land',1.6,anim.B[0].x,anim.B[0].y)}
     if(anim.log.thAt&&!anim.thFx){anim.thFx=1;boltFx(anim.log.thAt[0],anim.log.thAt[1]);boltFx(anim.log.thAt[0],anim.log.thAt[1]);snd('crit',2.1,anim.log.thAt[0],anim.log.thAt[1]);shake=.7}
     if(!moving(anim.B)&&!(anim.log.cl||[]).some(q=>q.a))finish()}
-  {const ca=canAct();if(ca&&!wasAct){gxOk=!RANK()&&Math.random()<.12;if(gxOk)setToast('O TACO ENSEBADO apareceu! Aperte T até achar.');else if(cueKind===4)setCue(prevKind);uiTk()}wasAct=ca}
+  botTick();{const ca=canAct();if(ca&&!wasAct){gxOk=!RANK()&&Math.random()<.12;if(gxOk)setToast('O TACO ENSEBADO apareceu! Aperte T até achar.');else if(cueKind===4)setCue(prevKind);uiTk()}wasAct=ca}
   if(charge&&cueKind!==1){const k=((t-charge)/1500)%2;pull=(k<1?k:2-k)*PMAX}
   {const f=Math.min(1,pull/PMAX);$('pf').style.height=(f*100).toFixed(1)+'%';$('pf').style.setProperty('--fh',(f>0?100/f:100).toFixed(1)+'%');$('pl').classList.toggle('on',pull>1||(forceCrit&&canAct()));$('pl').classList.toggle('armed',forceCrit);$('pl').textContent=forceCrit?(pull>1?'CRÍTICO FORÇADO!':'CRÍTICO ARMADO'):'PANCADA!';$('fcr').classList.toggle('armed',forceCrit);$('fcr').setAttribute('aria-pressed',forceCrit);$('fcr').textContent=forceCrit?'Crítico armado (X)':'Forçar crítico (X)';$('pp').textContent=pull>.01?Math.round(pull*100)+'%':'';if(cueKind===2&&canAct()&&(stroke||Math.abs(bend)>.05)){$('pl').classList.toggle('on',Math.abs(bend)>.05||pull>1);$('pl').textContent=Math.abs(bend)>.05?'CURVA '+(bend<0?'←':'→')+' '+Math.round(Math.abs(bend)*100)+'%':'PANCADA!'}if(cueKind===1&&canAct()){const m=gunMult(gunN);$('pp').textContent=gunN?gunN+'/'+GMAX:'';$('pl').classList.toggle('on',gunN>0||forceCrit);$('pl').textContent=(forceCrit?'CRÍTICO ARMADO · ':'')+(gunN?(gunN>=GMAX?'CARGA MÁXIMA':'CARGA '+gunN+'/'+GMAX)+' · '+m.toFixed(m<1?2:1).replace('.',',')+'x':'')}}
   fx=fx.filter(f=>(f.t+=dt)<.4);
@@ -1517,13 +1565,14 @@ function uiLobby(){
     b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
   if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
-function ui(){{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
+function ui(){uiBot();{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
   for(const s of[0,1]){$('n'+s).textContent=seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
     $('g'+s).textContent=st.groups[s]?'Bolas '+st.groups[s]:'Mesa aberta';$('p'+s).classList.toggle('on',st.winner==null&&st.turn===s);pips(s)}
   let m=st.msg||`${seatName(st.turn)} abre. Posicione a branca atrás da linha e tacar.`;
   if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem dois jogadores.':'Esperando o adversário entrar na mesa…';
   else if(Date.now()<toastUntil)m=toast;
   else if(anim)m='Bolas rolando…';
+  else if(botTurn())m=(st.msg?st.msg+' ':'')+'O bot está pensando…';
   else if(canAct()&&on8())m=(st.msg?st.msg+' ':'')+'Bola 8: cante a caçapa clicando nela (a azul é a cantada).';
   $('msg').textContent=m;$('msg').classList.toggle('f',!!st.foul&&!anim);
   $('over').classList.toggle('on',st.winner!=null&&!anim);if(st.winner!=null)$('wtxt').textContent=`${seatName(st.winner)} venceu!`;
@@ -1618,6 +1667,8 @@ addEventListener('keyup',e=>{fkeys.delete(e.key.toLowerCase());if(e.key==='Shift
 $('fc').onclick=()=>{if(walking)toggleWalk();toggleFree()};$('wk').onclick=toggleWalk;
 document.querySelectorAll('#fh [data-k],#wh [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();fkeys.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>fkeys.delete(k))});
 $('again').onclick=newGame;
+$('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1);botBusy=false;ui()};
+$('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;st=fresh(0,st.seq+1);if(treino)st.msg='Treino: só você joga. Encaçape todas e a 8 por último.';botBusy=false;ui()};
 const sp=$('spin'),sx=sp.getContext('2d');
 function drawSpin(){sx.clearRect(0,0,128,128);const g=sx.createRadialGradient(48,44,4,64,64,62);g.addColorStop(0,'#fff');g.addColorStop(1,'#bdb6a6');
   sx.fillStyle=g;sx.beginPath();sx.arc(64,64,60,0,7);sx.fill();sx.strokeStyle='rgba(0,0,0,.2)';sx.beginPath();sx.moveTo(64,10);sx.lineTo(64,118);sx.moveTo(10,64);sx.lineTo(118,64);sx.stroke();
