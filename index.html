@@ -238,7 +238,8 @@ let anim=null,pending=null,fx=[];
 let aim=0,pull=0,drag=null,pullStart=null,spin={x:0,y:0},charge=null,look=0;
 let standing=false,myCor=-1,autoSeat=true,myLook={b:0,h:0,hc:0,s:1};
 try{const v=JSON.parse(localStorage.getItem('sinuca-look')||'null');if(v&&typeof v==="object")myLook=v}catch(e){}
-let cueKind=0,gunN=0,pumpT=0;const GMAX=15,gunMult=n=>.25*Math.pow(40,(n-1)/(GMAX-1));try{cueKind=+localStorage.getItem('sinuca-taco')|0;if(cueKind===4||cueKind>12)cueKind=0}catch(e){}
+const TOFF=[3,7];/* Marreta e Martelo do Trovão foram tirados do jogo */
+let cueKind=0,gunN=0,pumpT=0;const GMAX=15,gunMult=n=>.25*Math.pow(40,(n-1)/(GMAX-1));try{cueKind=+localStorage.getItem('sinuca-taco')|0;if(cueKind===4||cueKind>12||TOFF.includes(cueKind))cueKind=0}catch(e){}
 let bend=0,gxOk=false,prevKind=0,wasAct=false,lastGx=0;const TACOS=['Clássico','Canhão de mola','Varal','Marreta','Taco Ensebado','Cajado Estelar','Cajado de Mago','Martelo do Trovão','Lança de Gelo','Cajado do Tempo','Taco Portal','Varinha da Gravidade','Taco Clone'];
 let portals=[],gravP=0,rwBlock=false,rw=null,ptrT=null;
 const PODERES={5:['Cartas mágicas','Selar','Estrela guia'],6:['Bola de fogo','Raio em cadeia']},CARTAS=[['VENTO','a branca faz curva sozinha'],['GELO','a bola atingida para seco'],['ESPELHO','a tacada sai duas vezes'],['SONO','uma bola do adversário não se mexe']];
@@ -352,7 +353,7 @@ let repSeq='';
 function onState(m){if(m.sameTab)return;const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null&&st.seq>0&&repSeq!==mesaCode+s.seq){repSeq=mesaCode+s.seq;saveMatch(seatName(s.winner),seatName(1-s.winner),false);setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(6),2500)}
   if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};d.shk=0;d.hit=-1;if(RANK()){d.k=0;d.sa=0;d.ck=0;d.g=0}const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
-  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
+  startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12&&!TOFF.includes(d.k|0)?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d)});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
 function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
   const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
@@ -1656,8 +1657,8 @@ $('gz').onclick=applyChalk;
 function uiPw(){const m=PODERES[cueKind],x={9:'Voltar no tempo (Z)',10:'Portais: P coloca no mouse, saída na direção da mira ('+portals.length+'/2)',11:'Gravidade: clique numa caçapa'}[cueKind];$('pw').hidden=!m&&!x;$('pw').textContent=m?'Poder: '+m[poder[cueKind]]+' (Y)':x||''}
 const nextPw=()=>{if(cueKind===9){doRewind();return}if(cueKind===10){portals=[];uiPw();return}const m=PODERES[cueKind];if(!m||stroke||charge)return;poder[cueKind]=(poder[cueKind]+1)%m.length;try{localStorage.setItem('sinuca-poder',JSON.stringify(poder))}catch(e){}uiPw()};
 function uiTk(){uiPw();$('tk').textContent='Taco: '+TACOS[cueKind]+' (T)'+(gxOk&&cueKind!==4?' ✨':'');$('tk').setAttribute('aria-pressed',cueKind!==0)}
-function setCue(k){if(stroke||charge)return;if(RANK()&&k){setToast('No ranqueado só vale o taco normal.');k=0}if(k===4&&!gxOk)k=5;if(k===4&&cueKind!==4)prevKind=cueKind;cueKind=k;try{if(k<4)localStorage.setItem('sinuca-taco',k)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;bend=0;uiTk()}
-const nextCue=()=>{let n=cueKind+1;if(n===4&&!gxOk)n=5;setCue(n>12?0:n)};
+function setCue(k){if(stroke||charge)return;if(RANK()&&k){setToast('No ranqueado só vale o taco normal.');k=0}if(TOFF.includes(k))k=0;if(k===4&&!gxOk)k=5;if(k===4&&cueKind!==4)prevKind=cueKind;cueKind=k;try{if(k<4)localStorage.setItem('sinuca-taco',k)}catch(e){}if(net)net.presence({tk:cueKind}).catch(()=>{});pull=0;gunN=0;bend=0;uiTk()}
+const nextCue=()=>{let n=cueKind+1;while(TOFF.includes(n)||n===4&&!gxOk)n++;setCue(n>12?0:n)};
 $('tk').onclick=()=>tkMenu(true);$('dk').onclick=()=>{$('dkm').hidden=!$('dkm').hidden};document.querySelectorAll('#dkm [data-b]').forEach(b=>b.onclick=()=>drink(b.dataset.b));$('pw').onclick=nextPw;setCue(cueKind);
 const toggleForce=()=>{if(!canAct())return;forceCrit=!forceCrit};$('fcr').onclick=toggleForce;
 $('snd').onclick=()=>{audioOn();muted=!muted;if(MG)MG.gain.value=muted?0:OPC.vol/100;try{localStorage.setItem('sinuca-mute',muted?'1':'0')}catch(e){}$('snd').textContent=muted?'Som: desligado':'Som: ligado'};
@@ -1723,7 +1724,7 @@ for(const k of['vol','amb','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.v
   if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
 $('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};
 function tkMenu(on){if(on&&(stroke||charge))return;if(on&&RANK()){setToast('No ranqueado só vale o taco normal.');return}$('tkm').classList.toggle('on',on);if(!on)return;
-  const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
+  const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(TOFF.includes(i)||i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
     b.innerHTML='<b></b><small></small>';b.firstChild.textContent=n+(i===4?' ✨':'');b.lastChild.textContent=TDESC[i];b.onclick=()=>{setCue(i);tkMenu(false)};g.appendChild(b)})}
 $('tkx').onclick=()=>tkMenu(false);
 $('again').onclick=newGame;
