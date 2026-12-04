@@ -43,13 +43,13 @@ $('mic').onclick=toggleMic;
 try{const v=+localStorage.getItem('sinuca-cor');if(v>=0&&v<6&&localStorage.getItem('sinuca-cor')!==null)myCor=v}catch(e){}
 CORES.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(i===myCor?' on':'');b.style.background=c;b.setAttribute('aria-label','Camisa cor '+(i+1));
   b.onclick=()=>{myCor=i;try{localStorage.setItem('sinuca-cor',i)}catch(e){}$('cores').querySelectorAll('.sw').forEach((x,j)=>x.classList.toggle('on',j===i));if(net)net.presence({cor:i}).catch(()=>{});pvBuild()};$('cores').appendChild(b)});
-function setLook(k,v){myLook={...myLook,[k]:v};try{localStorage.setItem('sinuca-look',JSON.stringify(myLook))}catch(e){}if(net)net.presence({look:myLook}).catch(()=>{});buildOpts();pvBuild()}
+function setLook(k,v){myLook=k==='k'?{...myLook,t:0,p:0,c:0,m:0,f:0,...(KITS[v].l||{}),k:v}:{...myLook,[k]:v,...('tpcmf'.includes(k)?{k:0}:{})};try{localStorage.setItem('sinuca-look',JSON.stringify(myLook))}catch(e){}if(net)net.presence({look:myLook}).catch(()=>{});buildOpts();pvBuild()}
 function buildOpts(){
   const seg=(id,items,k,sw)=>{const el=$(id);el.textContent='';items.forEach((it,i)=>{const b=document.createElement('button');
     if(sw){b.className='sw'+(myLook[k]===i?' on':'');b.style.background=it;b.setAttribute('aria-label',id==='o-s'?'Tom de pele '+(i+1):'Cor do cabelo '+(i+1))}else{b.className='g chip'+(myLook[k]===i?' on':'');b.textContent=it}
     b.setAttribute('aria-pressed',myLook[k]===i);b.onclick=()=>setLook(k,i);el.appendChild(b)})};
   seg('o-b',['Masculino','Feminino'],'b');seg('o-h',HNOMES,'h');seg('o-hc',HCOR,'hc',1);seg('o-s',PELES2,'s',1);
-  seg('o-t',TOPS.map(x=>x.n),'t');seg('o-p',CALCAS.map(x=>x[0]),'p');seg('o-c',CHAPEUS.map(x=>x[0]),'c');seg('o-m',LUVAS.map(x=>x[0]),'m');seg('o-f',CALCADOS.map(x=>x[0]),'f')}
+  seg('o-k',KITS.map(x=>x.n),'k');seg('o-t',TOPS.map(x=>x.n),'t');seg('o-p',CALCAS.map(x=>x[0]),'p');seg('o-c',CHAPEUS.map(x=>x[0]),'c');seg('o-m',LUVAS.map(x=>x[0]),'m');seg('o-f',CALCADOS.map(x=>x[0]),'f')}
 myLook=readLook(myLook,{b:0,h:0,hc:0,s:1});buildOpts();
 const pvR=new T.WebGLRenderer({canvas:$('pv'),antialias:true,alpha:true});pvR.outputEncoding=T.sRGBEncoding;pvR.setPixelRatio(Math.min(2,devicePixelRatio||1));pvR.setSize(180,230,false);
 const pvS=new T.Scene();pvS.add(new T.HemisphereLight('#fff6ea','#3a2a20',.95));{const dl=new T.DirectionalLight('#ffffff',.7);dl.position.set(300,700,600);pvS.add(dl)}
