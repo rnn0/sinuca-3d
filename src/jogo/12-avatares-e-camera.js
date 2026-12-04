@@ -9,7 +9,9 @@ function camTarget(c,a){
   if(topView){const a_=cam.aspect,lw=W+330,lh=H+330,h=600,tf=portrait?Math.max(lh/(2*h*a_),lw/(2*h)):Math.max(lw/(2*h*a_),lh/(2*h));
     setFov(Math.min(110,Math.atan(tf)*360/Math.PI));return[new T.Vector3(0,h,.01),new T.Vector3(0,0,0)]}
   const dx=Math.cos(a),dz=Math.sin(a),cx_=wx(c.x),cz=wz(c.y),pt=elev>.05&&canAct()?Math.max(pitch,Math.min(1.35,elev+.4)):pitch;
-  return[new T.Vector3(cx_-dx*dist*Math.cos(pt),R+dist*Math.sin(pt)+6,cz-dz*dist*Math.cos(pt)),new T.Vector3(cx_+dx*90,R,cz+dz*90)];
+  let d=dist;const P=k=>new T.Vector3(cx_-dx*k*Math.cos(pt),R+k*Math.sin(pt)+6,cz-dz*k*Math.cos(pt));let p=P(d);
+  if(p.y>LAMPY&&Math.abs(p.x)<LAMPX&&Math.abs(p.z)<LAMPZ){d=Math.max(60,(LAMPY-R-6)/Math.sin(pt));p=P(d)}/* câmera alta não entra na cúpula da luminária: chega mais perto no mesmo ângulo */
+  return[p,new T.Vector3(cx_+dx*90,R,cz+dz*90)];
 }
 
 /* avatares */
