@@ -145,7 +145,8 @@ box(DX1-DX0+40,70,70,std({color:'#6d7277',metalness:.6,roughness:.4}),(DX0+DX1)/
 for(const x of[DX0,DX1])box(24,DTOP-FY,30,std({color:'#7a7f84',metalness:.5,roughness:.5}),x,(FY+DTOP)/2,RZ-12);
 // teto: fluorescentes e ventilador
 const mTube=new T.MeshBasicMaterial({color:'#f3fbff'});
-for(const[x,z]of[[-1500,-900],[-1500,900],[1500,-900],[1500,900],[-600,-1100],[600,1150]]){box(320,10,22,std({color:'#ddd'}),x,CY-6,z);box(300,8,12,mTube,x,CY-14,z)}
+const TUBES=[[-1500,-900],[-1500,900],[1500,-900],[1500,900],[-600,-1100],[600,1150]];
+for(const[x,z]of TUBES){box(320,10,22,std({color:'#ddd'}),x,CY-6,z);box(300,8,12,mTube,x,CY-14,z)}
 const fan=new T.Group();fan.position.set(1000,CY-90,-650);scene.add(fan);
 {const mF=std({color:'#d9d4c8',roughness:.6});const rod=new T.Mesh(new T.CylinderGeometry(4,4,80,8),mF);rod.position.y=45;fan.add(rod);fan.add(new T.Mesh(new T.CylinderGeometry(34,30,26,20),mF));
   for(let i=0;i<3;i++){const b=new T.Mesh(new T.BoxGeometry(300,4,52),std({map:woodBT,roughness:.5}));b.position.set(Math.cos(i*2.094)*170,-6,Math.sin(i*2.094)*170);b.rotation.y=-i*2.094;fan.add(b)}}

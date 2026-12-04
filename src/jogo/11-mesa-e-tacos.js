@@ -1,5 +1,6 @@
 /* luzes */
-scene.add(new T.HemisphereLight('#f2f5ea','#4a2a1e',.55));
+/* dentro do bar a luz geral é mais baixa e quente, para a mesa sob a luminária se destacar; na rua volta ao normal (13-laco) */
+const hemi=new T.HemisphereLight('#fff0d8','#4a2a1e',.32);scene.add(hemi);
 {const o=new T.PointLight('#ffae55',.7,1800);o.position.set((DX0+DX1)/2,FY+650,RZ+450);scene.add(o);const f=new T.PointLight('#d6ecff',.35,700);f.position.set(RX-330,FY+350,-RZ+170);scene.add(f)}
 const spotL=new T.SpotLight('#fff1d8',1.6,0,.78,.85,1);spotL.position.set(0,680,0);spotL.target.position.set(0,0,0);spotL.castShadow=true;
 spotL.shadow.mapSize.set(2048,2048);spotL.shadow.camera.near=300;spotL.shadow.camera.far=1100;spotL.shadow.bias=-.0004;scene.add(spotL,spotL.target);
