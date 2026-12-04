@@ -30,7 +30,7 @@
         <button id="m-tr">Treino sozinho</button>
         <button id="m-on">Jogar online</button>
         <button class="hide" id="m-volta">Voltar para a mesa</button>
-        <div class="rowb"><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-cr">Créditos</button></div>
+        <div class="rowb"><button class="g" id="m-pf">Perfil e amigos</button><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-cr">Créditos</button></div>
         <button class="g hide" id="m-x">Voltar ao jogo (M)</button>
       </div>
       <div id="m-opc" class="hide" style="display:contents">
@@ -47,8 +47,10 @@
     <div class="menu" id="tkm"><div class="box" style="max-width:820px;width:min(820px,94%)"><h2>Escolha o taco</h2><p class="sub">T abre e fecha · Y troca o poder dos cajados</p><div class="tgrid" id="tgrid"></div><button class="g" id="tkx">Fechar (T)</button></div></div>
     <div class="over" id="over"><div><h2 id="wtxt">Fim de jogo</h2><button id="again">Revanche</button></div></div>
   </div>
+  <div id="chat" class="chat hide"><div id="chl" class="chl" aria-live="polite"></div><input type="text" id="chi" maxlength="120" placeholder="Mensagem · Enter envia · Esc fecha" aria-label="Mensagem do chat" hidden></div>
+  <div id="conv" class="conv" hidden><span id="cvt"></span><button id="cvs">Entrar</button><button class="g" id="cvn">Agora não</button></div>
   <div class="ctl">
-    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
+    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g hide" id="cht">Chat (Enter)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="grp"><canvas id="spin" width="128" height="128" aria-label="Efeito na branca"></canvas><span class="lbl">Efeito<br>toque duplo zera</span><label class="lbl elv" title="Taco inclinado + efeito lateral = massé (a branca curva). Bem inclinado e com força = pulo.">Taco inclinado <b id="elvn">0°</b><input type="range" id="elv" min="0" max="65" value="0" aria-label="Inclinação do taco"><small>[ e ] ajustam</small></label></div>
     <div class="grp"><button class="g" id="al" aria-label="Girar mira à esquerda">◀</button><button class="g" id="ar" aria-label="Girar mira à direita">▶</button></div>
     <div class="grp touch"><button id="go">Segure para tacar</button><button id="gf">Disparar</button></div>
@@ -89,6 +91,14 @@
     <li>Fontes: Barlow e Barlow Condensed, de Jeremy Tribby, SIL Open Font License.</li>
     <li>Online: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> (supabase-js, licença MIT).</li>
   </ul></details>
+  <section class="perfil" id="perfil">
+    <h3 id="pf-nome">Perfil</h3>
+    <div class="pf-top"><div id="pf-stats" class="pf-stats"></div><div class="pf-act" id="pf-act"></div></div>
+    <div class="pf-cols">
+      <div><h4>Últimas partidas</h4><ol id="pf-hist" class="pf-hist"></ol></div>
+      <div><h4>Amigos</h4><div class="pf-add"><input type="text" id="pf-in" maxlength="16" placeholder="Apelido do amigo" aria-label="Apelido do amigo"><button id="pf-ad">Adicionar</button></div><div id="pf-ms" class="sl"></div><div id="pf-ams" class="pf-ams"></div></div>
+    </div>
+  </section>
   <section class="pers" id="pers">
     <canvas id="pv" width="360" height="460" aria-label="Prévia do seu personagem"></canvas>
     <div class="opts">

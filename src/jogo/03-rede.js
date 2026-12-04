@@ -34,8 +34,8 @@ async function joinTable(code){openMenu(false);pagesOff();
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
   mesaCode=code;segura=[0,0];caiuEu=0;loadScores();if(clean($('nick').value).trim())reservarNick();// dono do apelido antes do fim da partida (senão o resultado do adversário não confere)
   mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh(0,0,'8');anim=null;pending=null;
-  net.on('state',onState);net.on('shot',onShot);net.on('rew',m=>{if(!m.sameTab&&anim&&!anim.local)doRewind(true)});net.on('rtc',onRtc);net.on('hello',m=>{if(!m.sameTab)sendState()});
-  net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();vigiaVagas(ch);settleSeat();if(ch.joined.length||ch.left.length){ui();vEnsure()}});
+  net.on('state',onState);net.on('shot',onShot);net.on('rew',m=>{if(!m.sameTab&&anim&&!anim.local)doRewind(true)});net.on('rtc',onRtc);net.on('chat',onChat);chatLog.length=0;net.on('hello',m=>{if(!m.sameTab)sendState()});
+  net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();chatPeers(ch);vigiaVagas(ch);settleSeat();if(ch.joined.length||ch.left.length){ui();vEnsure()}});
   if(net.onStatus){const n=net;n.onStatus(x=>{if(net!==n)return;if(x==='down'){caiuEu=Date.now();ui()}else{caiuEu=0;send('hello',{});sendState();setToast('Conexão de volta!');ui()}})}
   net.presence({nick:clean($('nick').value),seat:null,cor:myCor,mic:micOn,look:myLook,tk:cueKind}).catch(()=>{});
   send('hello',{});setTimeout(()=>{seatReady=true;settleSeat()},1500);
