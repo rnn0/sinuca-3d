@@ -52,6 +52,10 @@ Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois 
 ## Taco inclinado (massé e pulo)
 Com o taco normal, `[` e `]` (ou o controle "Taco inclinado") levantam o taco até 65°. Taco inclinado com efeito lateral faz massé: a branca curva para o lado do efeito, e a curva some conforme o efeito se gasta. A partir de uns 20°, com força e sem efeito lateral, a branca pula por cima das bolas. Quanto mais inclinado, menos força vai para a frente. A inclinação zera depois de cada tacada.
 
+## Física
+- **Tabela:** batida forte perde mais velocidade que batida fraca, e o ângulo de saída fica um pouco mais fechado que o de entrada, como numa mesa de verdade.
+- **Throw:** o atrito entre as bolas desvia um pouco a bola atingida, de 2 a 3° num corte lento e quase nada numa batida forte. Efeito lateral também empurra a bola atingida para o lado contrário do efeito.
+
 ## Modos de jogo
 Escolha no menu (M) ou no botão **Modo** embaixo da mesa (online, só quem está sentado; reinicia a partida). O ranqueado é sempre bola 8.
 - **Bola 8**: lisas contra listradas, a 8 cantada no fim.
