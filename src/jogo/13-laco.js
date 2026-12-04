@@ -89,5 +89,5 @@ function frame(t){
   trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
   if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}else if(!OPC.q&&!OPC.fps&&ms>30&&pxR<=.75&&rd.shadowMap.enabled){setShadows(false)}}/* PC fraco: primeiro baixa a resolução, depois tira as sombras */
-  posRender();requestAnimationFrame(frame);
+  contornoTick();posRender();requestAnimationFrame(frame);
 }

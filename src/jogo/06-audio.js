@@ -1,5 +1,5 @@
 /* ---------- áudio (sintetizado) ---------- */
-let AMB=null,MUS=null,OPC={vol:100,amb:100,mus:60,voz:100,sen:100,q:0,fps:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
+let AMB=null,MUS=null,OPC={vol:100,amb:100,mus:60,voz:100,sen:100,q:0,fps:0,ctn:'a'};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
 let AC=null,MG=null,NB=null,muted=false,sT=0,sB=0;const lastS={};
 try{muted=localStorage.getItem('sinuca-mute')==='1'}catch(e){}
 /* sons gravados (Pool And Billiards SFX, Suraj Kispotta, CC0) */

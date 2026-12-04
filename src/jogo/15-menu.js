@@ -18,11 +18,11 @@ function saveOpc(){try{localStorage.setItem('sinuca-opc',JSON.stringify(OPC))}ca
 function setShadows(on,size=2048){const sm=spotL.shadow;if(on&&sm.mapSize.x!==size){sm.mapSize.set(size,size);if(sm.map){sm.map.dispose();sm.map=null}}
   if(rd.shadowMap.enabled===on)return;rd.shadowMap.enabled=on;spotL.castShadow=on;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}
 function applyQ(){const d=devicePixelRatio||1,q=OPC.q|0,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][q];pxR=v;rd.setPixelRatio(v);setShadows(q!==1,q===2?1024:2048);visQ(q);resize()}
-$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0;$('o-fps').value=OPC.fps|0};
+$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0;$('o-fps').value=OPC.fps|0;$('o-ct').value=OPC.ctn||'a'};
 $('m-vt').onclick=()=>{$('m-sub').textContent='Escolha como jogar';$('m-opc').classList.add('hide');$('m-main').classList.remove('hide')};
 for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
   if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='mus'&&MUS)MUS.gain.value=OPC.mus/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
-$('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};$('o-fps').onchange=e=>{OPC.fps=+e.target.value;saveOpc()};
+$('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};$('o-fps').onchange=e=>{OPC.fps=+e.target.value;saveOpc()};$('o-ct').onchange=e=>{OPC.ctn=e.target.value;saveOpc()};
 function tkMenu(on){if(on&&(stroke||charge))return;if(on&&RANK()){setToast('No ranqueado só vale o taco normal.');return}$('tkm').classList.toggle('on',on);if(!on)return;
   const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(TOFF.includes(i)||i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
     b.innerHTML='<b></b><small></small>';b.firstChild.textContent=n+(i===4?' ✨':'');b.lastChild.textContent=TDESC[i];b.onclick=()=>{setCue(i);tkMenu(false)};g.appendChild(b)})}
