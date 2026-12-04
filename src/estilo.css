@@ -133,3 +133,9 @@ html,body{height:100%;overflow:hidden}
 .pgbar b{font:700 26px/1 "Barlow Condensed",sans-serif}
 #ajuda .help{max-width:80ch;line-height:1.7}
 body:has(.menu.on) .ctl,body:has(#pages.on) .ctl{visibility:hidden}
+/* lista de mesas abertas */
+.mesas{flex-basis:100%;display:flex;flex-direction:column;gap:6px}
+.mesas .mesa{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;font-size:14px}
+.mesas .mesa button{padding:6px 14px}
+.pv{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.pv input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#ffd84a}
