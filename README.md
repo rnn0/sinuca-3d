@@ -1,4 +1,4 @@
-# Sinuca de Boteco 3D · bola 8
+# Sinuqueira Raiz · sinuca bola 8 de boteco
 
 Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com multiplayer online.
 
