@@ -49,6 +49,12 @@ Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois 
 
 **Tutorial:** no menu, "Como jogar" abre um treino guiado de 1 minuto (mirar, tacar, giz, efeito e bola na mão, tacos e menu). Cada passo avança sozinho quando você faz a ação.
 
+## Modos de jogo
+Escolha no menu (M) ou no botão **Modo** embaixo da mesa (online, só quem está sentado; reinicia a partida). O ranqueado é sempre bola 8.
+- **Bola 8**: lisas contra listradas, a 8 cantada no fim.
+- **9 bolas**: bolas 1 a 9 em losango; acerte sempre a menor primeiro; a 9 numa tacada válida vence; toda falta dá bola na mão; três faltas seguidas perdem.
+- **Sinuca brasileira**: 7 bolas que valem de 1 a 7 (vermelha a preta). Matar a bola da vez soma e ela sai; ganha uma tacada livre, em que qualquer bola soma e volta para a marca. Mirar em outra bola fora da tacada livre é tacada de penalidade: errar dá 7 pontos ao adversário. Branca na caçapa: 7 pontos e branca no D. Quando a preta cai por último, ganha quem tem mais pontos.
+
 ## Contra o bot e treino (modo local)
 
 - **Adversário:** o botão troca entre pessoa (dois no mesmo aparelho) e bot fácil, médio ou difícil. O bot escolhe a bola e a caçapa testando várias tacadas na física do jogo; o nível muda quantas ele testa e o quanto a mira treme.
