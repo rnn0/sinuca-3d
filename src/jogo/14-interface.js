@@ -100,6 +100,7 @@ $('al').onclick=()=>{aim-=.004};$('ar').onclick=()=>{aim+=.004};
 $('vw').onclick=()=>{topView=!topView;$('vw').textContent=topView?'Visão 3D':'Visão de cima'};
 $('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key==='Escape')pagesOff();return}if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+  if(e.key==='Enter'&&mode==='online'&&net&&!menuOn()){chatAbre(true);e.preventDefault();return}
   const lk=e.key.toLowerCase();
   if(menuOn()){if(lk==='escape'||lk==='m'){if($('tkm').classList.contains('on'))tkMenu(false);else if(!$('m-x').classList.contains('hide'))openMenu(false)}else if(lk==='t'&&$('tkm').classList.contains('on'))tkMenu(false);e.preventDefault();return}
   if(lk==='m'&&!e.ctrlKey&&!e.metaKey&&!freeCam&&!walking){openMenu(true);e.preventDefault();return}
