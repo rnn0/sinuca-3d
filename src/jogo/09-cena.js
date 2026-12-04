@@ -13,16 +13,26 @@ const wx=x=>x-W/2,wz=y=>y-H/2;
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
   if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
 function noise(g,w,h,a,n){for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
-const feltT=ctex(256,256,(g,w,h)=>{g.fillStyle='#1f7a30';g.fillRect(0,0,w,h);noise(g,w,h,.08,9000)},[1/110,1/110]);
+/* feltro: fibras curtas em várias direções; a mesma imagem vira o relevo (bumpMap) */
+const feltDraw=(base)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<26000;i++){const x=Math.random()*w,y=Math.random()*h,a=Math.random()*Math.PI,l=1+Math.random()*3,c=Math.random()<.5;
+  g.strokeStyle=c?`rgba(0,0,0,${Math.random()*.2})`:`rgba(190,255,210,${Math.random()*.12})`;g.lineWidth=.7;g.beginPath();for(const dx of[-w,0,w])for(const dy of[-h,0,h]){g.moveTo(x+dx,y+dy);g.lineTo(x+dx+Math.cos(a)*l,y+dy+Math.sin(a)*l)}g.stroke()}};
+const feltT=ctex(512,512,feltDraw('#0d5530'),[1/120,1/120]),feltBump=ctex(512,512,feltDraw('#808080'),[1/120,1/120]);feltBump.encoding=T.LinearEncoding;
 const woodDraw=(base,dark)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<Math.round(h*.28);i++){g.strokeStyle=`rgba(${Math.random()<.6?dark:'255,200,150'},${.05+Math.random()*.12})`;g.lineWidth=1+Math.random()*3;const y0=Math.random()*h;for(const dy of[-h,0,h]){g.beginPath();for(let x=0;x<=w;x+=16){const y=y0+dy+Math.sin(x/w*Math.PI*6+i)*6;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}};// emenda sem costura: senoide fecha no período da textura
-const woodT=ctex(1024,1024,woodDraw('#5b2213','20,5,0'),[1/260,1/260]);
-const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,woodDraw('#5b2213','20,5,0'));
+/* madeira envernizada: veios retos com anéis, ruído contínuo (emenda sem costura) */
+function vnoise(sz,seed){const r=[];let s0=seed;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;for(let i=0;i<sz*sz;i++)r.push(rnd());
+  return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),g=(a,b)=>r[((b%sz+sz)%sz)*sz+((a%sz+sz)%sz)];
+    return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v}}
+const grainDraw=(c0,c1,seed)=>(g,w,h)=>{const n1=vnoise(8,seed),n2=vnoise(64,seed+7),n3=vnoise(256,seed+3),id=g.createImageData(w,h),d=id.data,A=c0.match(/\w\w/g).map(x=>parseInt(x,16)),B=c1.match(/\w\w/g).map(x=>parseInt(x,16));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=x/w,ny=y/h,f=ny*14+n1(nx*8,ny*8)*1.6+n2(nx*64,ny*64)*.25,ring=Math.pow(.5+.5*Math.sin(f*Math.PI*2),3),fib=n3(nx*256*.25,ny*256)*.5,k=Math.min(1,ring*.7+fib*.45),i=(y*w+x)*4;
+    for(let j=0;j<3;j++)d[i+j]=A[j]+(B[j]-A[j])*k;d[i+3]=255}g.putImageData(id,0,0)};
+const woodT=ctex(1024,1024,grainDraw('#5e2011','#260a05',11),[1/300,1/300]);
+const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,grainDraw('#5e2011','#260a05',29));
 const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#d8cdb0';g.fillRect(0,0,w,h);noise(g,w,h,.05,3000);
   const sprig=(x,y,s)=>{g.save();g.translate(x,y);g.rotate(s);g.strokeStyle='rgba(120,110,60,.55)';g.fillStyle='rgba(150,140,70,.45)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-25,0,-50);g.stroke();
     for(let i=0;i<4;i++){g.beginPath();g.ellipse(i%2?7:-7,-12-i*10,7,3.5,i%2?.6:-.6,0,7);g.fill()}g.restore()};
   sprig(64,96,.2);sprig(192,224,-.3);sprig(192,96,2.6);sprig(64,224,3.4)},[10,3]);
 const carpetT=ctex(256,256,(g,w,h)=>{g.fillStyle='#5c1513';g.fillRect(0,0,w,h);noise(g,w,h,.14,14000)},[28,20]);
-function ballTex(n,md='8'){return ctex(512,256,(g,w,h)=>{g.fillStyle=n===0||n>8?'#f4efe2':col(n,md);g.fillRect(0,0,w,h);
+function ballTex(n,md='8'){return ctex(1024,512,(g,w,h)=>{g.scale(2,2);w/=2;h/=2;g.fillStyle=n===0||n>8?'#f4efe2':col(n,md);g.fillRect(0,0,w,h);
   if(n>8){g.fillStyle=col(n,md);g.fillRect(0,h*.27,w,h*.46)}
   if(n>0)for(const x of[w*.25,w*.75]){g.fillStyle='#fbf8f0';g.beginPath();g.ellipse(x,h/2,34,46,0,0,7);g.fill();g.fillStyle='#111';g.font='bold 50px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,h/2+2)}
   if(n===0){g.fillStyle='#c52b2b';for(const[x,y]of[[128,128],[384,128],[256,30],[256,226]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}}})}
@@ -57,7 +67,9 @@ function mergeStatic(objs,cell=4000){
     const m=b.m.clone();for(const k of['map','emissiveMap'])if(m[k]&&!m[k].matrix.equals(I3)){const key=tk(m[k]);if(!base.has(key)){const t=m[k].clone();t.repeat.set(1,1);t.offset.set(0,0);t.rotation=0;t.center.set(0,0);t.needsUpdate=true;base.set(key,t)}m[k]=base.get(key)}
     const o=new T.Mesh(g,m);o.castShadow=b.cs;o.receiveShadow=b.rs;o.matrixAutoUpdate=false;scene.add(o);made++}
   return made}
-const mFelt=std({map:feltT,roughness:.95}),mCush=mFelt,mWood=std({map:woodT,roughness:.45,metalness:.05});
+const mFelt=std({map:feltT,bumpMap:feltBump,bumpScale:.8,roughness:1}),mCush=std({map:feltT,bumpMap:feltBump,bumpScale:.8,roughness:1,color:'#d8e8dc'});
+/* trilho: verniz (clearcoat) em Média/Alta; na Baixa fica o material simples */
+const mWoodLo=std({map:woodT,roughness:.45,metalness:.05}),mWoodHi=new T.MeshPhysicalMaterial({map:woodT,roughness:.55,clearcoat:.9,clearcoatRoughness:.18}),mWood=mWoodHi;
 const mWood2=std({map:wood2T,roughness:.6}),mWoodB=std({map:woodBT,roughness:.45}),mBlack=std({color:'#060606',roughness:.9,side:T.DoubleSide});
 function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 
@@ -82,10 +94,11 @@ const rail=ext(outer,66,mWood,17);rail.receiveShadow=true;
 box(W+2*RW+40,150,H+2*RW+40,mWoodB,0,-49-75,0).receiveShadow=true;
 box(W+2*RW+70,16,H+2*RW+70,mWood2,0,-49-150-8,0);
 for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40])box(80,100,80,mWood2,x,-215-45,z);
+const mLeather=std({color:'#17100c',roughness:.55});
 for(const[c,r]of POCK){const d=new T.Mesh(new T.CircleGeometry(r,32),mBlack);d.rotation.x=-Math.PI/2;d.position.set(wx(c[0]),.6,wz(c[1]));scene.add(d);
-  const cup=new T.Mesh(new T.CylinderGeometry(r,r*.8,70,24,1,true),mBlack);cup.position.set(wx(c[0]),-35,wz(c[1]));scene.add(cup);
-  const rim=new T.Mesh(new T.TorusGeometry(r+1,2.6,8,32),std({color:'#1d1b19',roughness:.4,metalness:.5}));rim.rotation.x=Math.PI/2;rim.position.set(wx(c[0]),17.5,wz(c[1]));scene.add(rim)}
-const mDia=new T.MeshStandardMaterial({color:'#efe2c2',roughness:.3,metalness:.3});
+  const cup=new T.Mesh(new T.CylinderGeometry(r-.4,r*.8,87,24,1,true),mBlack);cup.position.set(wx(c[0]),-26.5,wz(c[1]));scene.add(cup);
+  const rim=new T.Mesh(new T.TorusGeometry(r+1.5,3.2,8,40),mLeather);rim.rotation.x=Math.PI/2;rim.scale.z=.45;rim.position.set(wx(c[0]),16.6,wz(c[1]));scene.add(rim);}
+const mDia=new T.MeshStandardMaterial({color:'#f3ecdc',roughness:.25,metalness:.2});
 const dia=(x,y)=>{const d=new T.Mesh(new T.CircleGeometry(4.5,4),mDia);d.rotation.x=-Math.PI/2;d.position.set(wx(x),17.3,wz(y));scene.add(d)};
 for(let k=1;k<8;k++)if(k!==4){dia(W*k/8,-66);dia(W*k/8,H+66)}for(let k=1;k<4;k++){dia(-66,H*k/4);dia(W+66,H*k/4)}
 {const sp=new T.Mesh(new T.CircleGeometry(2.5,12),new T.MeshBasicMaterial({color:'#cfe6d2',transparent:true,opacity:.6}));sp.rotation.x=-Math.PI/2;sp.position.set(wx(W*.75),4.3,0);scene.add(sp)}
