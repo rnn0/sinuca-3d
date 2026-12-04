@@ -20,7 +20,7 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Taco canhão de mola:** aperte **T** (ou o botão Taco) para trocar. Cada toque no **Ctrl** dá uma carga na mola (a alavanca vermelha bombeia e o pistão recolhe), até **15 cargas**. **Espaço** dispara (no celular: botões Segure para tacar = carga e Disparar). A força cresce por carga: 1 carga = 0,25x a força máxima do taco normal, 7 cargas ≈ 1,2x, 15 cargas = **10x**. Os críticos (aleatório 3x e forçado 2,1x) multiplicam por cima. **Esc** descarrega. Não gasta giz e nunca falha, mas o efeito na branca é 40% mais fraco e o coice desvia um pouquinho a mira.
 - **Varal (estilingue):** segure **Ctrl** e puxe o mouse para trás para esticar o elástico entre os dois postes; arrastar para o lado faz a branca sair em **curva** (o medidor mostra "CURVA → 40%"). Sem efeito, sem giz.
 - **Marreta:** segure **Ctrl** e puxe para levantar a marreta; ao soltar ela bate de cima e a branca **pula por cima das outras bolas** (quanto mais forte, mais tempo no ar), perde força ao cair e a mira é menos precisa.
-- **GRAXA VÉIA (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Aperte **T** até achar o taco preto e dourado. Toda bola que encostar na branca fica escorregadia e anda o **dobro**, e os gêmeos gritam a cada batida. Vale só uma tacada; depois volta para o seu taco.
+- **Taco Ensebado (lendário):** aparece de vez em quando (12% de chance no começo da sua vez, com aviso). Aperte **T** até achar o taco preto e dourado. Toda bola que encostar na branca fica escorregadia e anda o **dobro**. Vale só uma tacada; depois volta para o seu taco.
 - **Cajado Estelar:** varinha rosa e branca com estrela dourada. Aperte **Y** para escolher o poder: **Cartas mágicas** (cada tacada sorteia uma carta: Vento = a branca faz curva sozinha; Gelo = a bola atingida para seco; Espelho = a tacada sai duas vezes, a branca ganha um segundo empurrão; Sono = uma bola do adversário fica parada como pedra nessa jogada), **Selar** (a primeira bola que a branca tocar vira fantasma e nada bate nela nessa jogada) ou **Estrela guia** (mostra em dourado o caminho da branca até a segunda batida).
 - **Cajado de Mago:** cajado de madeira com orbe. **Y** escolhe: **Bola de fogo** (a branca pega fogo e atravessa a primeira bola sem perder velocidade, empurrando ela) ou **Raio em cadeia** (cada bola que a branca acerta dá um choque na bola mais próxima, que leva um tranco).
 - **Martelo do Trovão:** bate de cima como a marreta (sem pulo). Quando a branca para, cai um raio nela e empurra todas as bolas em volta para fora.
@@ -30,7 +30,7 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **Varinha da Gravidade:** clique numa caçapa para escolher (anel roxo). Por 2 segundos depois da tacada, todas as bolas perto são puxadas para ela.
 - **Taco Clone:** a branca sai junto com 2 clones translúcidos em leque. Os clones empurram a primeira bola que tocarem e somem; só a branca do meio conta para as regras.
 - **Achar partida (matchmaking):** com o apelido preenchido, clique em **Achar partida**. Você entra numa fila pública; quando aparece outra pessoa, os dois são levados juntos para uma mesa nova e já sentam como jogador 1 e 2. Clique de novo para cancelar.
-- **Fila ranqueada:** botão ao lado de Achar partida. Pareia só com quem também está na fila ranqueada; a mesa (código começando com 0) só aceita o taco normal, sem bebidas, sem super aderência e sem os gêmeos atrapalhando. As vitórias ranqueadas aparecem no ranking do bar como "(N rank.)".
+- **Fila ranqueada:** botão ao lado de Achar partida. Pareia só com quem também está na fila ranqueada; a mesa (código começando com 0) só aceita o taco normal, sem bebidas e sem super aderência. As vitórias ranqueadas aparecem no ranking do bar como "(N rank.)".
 - **Elo do ranqueado:** todo mundo começa com 1000. Vencer quem tem Elo maior rende mais pontos; as 10 primeiras partidas valem mais (K=40, depois K=24) e o mínimo é 100. Ligas: Pé-Frio (<900), Freguês, Taco Firme (1050), Tubarão (1200), Mestre do Taco (1350) e Lenda do Boteco (1500+). Seu Elo aparece embaixo do apelido, no lugar à mesa e num banner com os pontos ganhos ou perdidos no fim da partida; o segundo quadro do bar alterna com o "Ranking ranqueado · Elo". Para jogar ranqueado é preciso digitar um apelido. O cálculo é feito no banco (`supabase/elo.sql`): o site não consegue mexer no Elo direto, mesa normal não pontua e a mesma dupla só pontua 5 vezes por dia.
 - **Placar à prova de trapaça** (`supabase/seguranca.sql`, precisa do login anônimo ligado no Supabase): cada navegador ganha uma conta anônima, sem e-mail nem senha, e o primeiro que usa um apelido online vira dono dele (até 5 apelidos por navegador). Uma partida só entra no placar e no Elo quando os dois jogadores enviam o mesmo resultado. O site só lê o placar: não consegue inserir, editar nem apagar partidas, vitórias ou Elo. Limpar os dados do navegador perde a posse do apelido.
 - **Conta para o ranqueado** (`supabase/contas.sql`): a fila ranqueada pede uma conta com e-mail e senha (botão "Criar conta / Entrar" no painel online). Ao criar a conta ou entrar, os apelidos que o navegador já tinha passam para ela, então dá para entrar em outro aparelho e continuar com o mesmo apelido e Elo. O banco só conta uma partida como ranqueada se os dois jogadores tiverem conta; senão ela vale como partida normal.
@@ -44,10 +44,6 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 - **F** liga a câmera livre: WASD anda, mouse olha (clique para travar o mouse), E/Q sobe/desce, Shift corre, roda muda a velocidade. Dá para sair pela porta até a calçada.
 - **H** esconde a interface (bom para prints).
 - **R** (para quem está assistindo numa mesa online): anda com o próprio personagem, em primeira pessoa, com colisão. Os outros veem o seu avatar caminhando. Dá para sair pela porta e explorar a cidade.
-
-## Márcio e Marcelo (Graxa Véia)
-
-Os gêmeos andam pelo boteco. Quando alguém dá uma **pancada** (acima de 100%) e encaçapa alguma bola, os dois pulam e gritam **"OOOOOOOH GRAXA VÉIIIIA"** (balão + voz sintetizada do navegador). Clique neles, ou chegue perto andando/na câmera livre e aperte **E**, para conversar.
 
 ## A cidade lá fora (fictícia)
 
@@ -81,10 +77,8 @@ Nunca coloque a chave *secret* / `service_role` no código.
 Se o online não conectar, confira em **Realtime → Settings** se o acesso público aos canais está permitido.
 
 ## Easter eggs
-- **Super aderência:** passe giz 5 vezes seguidas antes de tacar (taco clássico ou Graxa Véia). O taco gruda na branca: efeito em dobro, nunca falha, e o efeito lateral faz a branca andar em curva.
-- **Bola nos gêmeos:** toda pancada tem 18% de chance de uma bola voar da mesa na cabeça do Márcio ou do Marcelo. Ele fica vermelho, ganha um curativo e passa uns 25 segundos bravo, xingando e balançando o punho.
+- **Super aderência:** passe giz 5 vezes seguidas antes de tacar (taco clássico ou Ensebado). O taco gruda na branca: efeito em dobro, nunca falha, e o efeito lateral faz a branca andar em curva.
 - **Bebidas (B):** Refri de cola tira 2 de tontura e dá +12% de força nas 2 próximas tacadas. Cachaça (+1) e Pinga (+2) deixam a mira balançando sozinha e aumentam a chance de crítico; com 4+ a tela fica embaçada e torta. A tontura cai 1 por minuto e os outros veem seu boneco cambaleando.
-- **GRAAAXAAA:** em 8% das tacadas, os gêmeos vêm até a mesa no meio da jogada e chacoalham ela gritando. As bolas tremem e qualquer bola (menos a branca e a 8) muito perto de uma caçapa cai e conta como encaçapada.
 
 ## Créditos
 - Sons de tacada, batida de bolas, tabela e caçapa: **Pool And Billiards SFX**, de Suraj Kispotta (CC0).
