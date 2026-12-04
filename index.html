@@ -1167,28 +1167,56 @@ let stripeTx=null;const stripes=()=>{if(stripeTx)return stripeTx;const c=documen
 const ci=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
 function readLook(o,d){o=o&&typeof o==='object'?o:{};return{b:ci(o.b,2,d.b),h:ci(o.h,9,d.h),hc:ci(o.hc,7,d.hc),s:ci(o.s,5,d.s),t:ci(o.t,TOPS.length,0),p:ci(o.p,CALCAS.length,0),c:ci(o.c,CHAPEUS.length,0),m:ci(o.m,LUVAS.length,0),f:ci(o.f,CALCADOS.length,0)}}
 const lookKey=l=>[l.b,l.h,l.hc,l.s,l.t|0,l.p|0,l.c|0,l.m|0,l.f|0].join('.');
+/* geometria do corpo: peças do mesmo material viram um desenho só (mãos com dedos, cabeça com nariz e orelhas) */
+const _M4=new T.Matrix4(),_E=new T.Euler(),_Q=new T.Quaternion(),_V=new T.Vector3();
+const xf=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const n=g.index?g.toNonIndexed():g;n.applyMatrix4(_M4.compose(_V.set(x,y,z),_Q.setFromEuler(_E.set(rx,ry,rz)),new T.Vector3(sx,sy,sz)));return n};
+function mergeG(gs){let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+  for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count}
+  const r=new T.BufferGeometry();r.setAttribute('position',new T.BufferAttribute(P,3));r.setAttribute('normal',new T.BufferAttribute(N,3));r.setAttribute('uv',new T.BufferAttribute(U,2));return r}
+// mão: pulso na origem, dedos para -y, palma para +z, polegar do lado s (−1 direita, +1 esquerda); grip = dedos fechados em volta do taco
+const HANDS={};function handGeo(F,s,grip){const k=[F,s,grip].join();if(HANDS[k])return HANDS[k];const q=F?.86:1,gs=[];
+  const seg=(x,y,z,dir,len,w)=>{const g=new T.BoxGeometry(w*q,len*q,w*q);g.translate(0,-len*q/2,0);const a=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),dir.clone().normalize());
+    const n=g.toNonIndexed();n.applyMatrix4(_M4.compose(_V.set(x*q,y*q,z*q),a,new T.Vector3(1,1,1)));gs.push(n);return dir.clone().normalize().multiplyScalar(len)};
+  gs.push(xf(new T.BoxGeometry(29*q,31*q,11*q),0,-15.5*q,0));
+  const a=grip?1.35:.22,b=grip?1.45:.32,d=t=>new T.Vector3(0,-Math.cos(t),Math.sin(t));
+  [[-10.5,24],[-3.5,28],[3.5,27],[10.5,21]].forEach(([x,L])=>{const e=seg(x,-30,0,d(a),L*.55,7);seg(x+e.x,-30+e.y,e.z,d(a+b),L*.45,6.4)});
+  const td=grip?new T.Vector3(s*.15,-.55,.82):new T.Vector3(s*.55,-.75,.38),e=seg(s*13,-7,2,td,13,8.5);seg(s*13+e.x,-7+e.y,2+e.z,grip?new T.Vector3(-s*.2,-.3,.93):new T.Vector3(s*.25,-.95,.2),11,7.5);
+  return HANDS[k]=mergeG(gs)}
+// cilindro aberto ou fechado com raio que muda com a altura (tronco e jaqueta seguem a mesma silhueta)
+function shaped(h,y0,fn,open,segs=12){const g=open?new T.CylinderGeometry(1,1,h,segs,6,true,open,Math.PI*2-2*open):new T.CylinderGeometry(1,1,h,segs,6),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),r=fn(y+y0),x=p.getX(i),z=p.getZ(i);p.setX(i,x*r);p.setZ(i,z*r)}g.computeVertexNormals();return g}
+const lerpP=(P,f)=>{if(f<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(f<=P[i][0]){const[a,ra]=P[i-1],[b,rb]=P[i];return ra+(rb-ra)*(f-a)/(b-a)}return P[P.length-1][1]};
 function makeAvatar(id,look,par=scene){
   look=look||{b:0,h:0,hc:0,s:hashS(id)%5};const F=look.b===1,TP=TOPS[look.t|0]||TOPS[0],pt=look.p|0,hat=look.c|0,gl=look.m|0,ft=look.f|0,PK=CALCAS[pt][2],GK=gl?LUVAS[gl][2]:0,FK=CALCADOS[ft][2];
   const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8,map:TP.st?stripes():null}),skin=std({color:PELES2[look.s],roughness:.7}),jeans=std({color:F&&!pt?'#34406a':CALCAS[pt][1],roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hm=std({color:HCOR[look.hc],roughness:.85});
   const shoe=std({color:CALCADOS[ft][1],roughness:FK==='l'?.25:.6}),hatM=hat?(CHAPEUS[hat][1]?std({color:CHAPEUS[hat][1],roughness:.8,side:hat===13?T.DoubleSide:T.FrontSide}):hm):null,
     glove=gl?std({color:LUVAS[gl][1],roughness:GK==='m'?.3:.7,metalness:GK==='m'||GK==='r'?.8:0}):null,
     over=TP.over?std({color:TP.over,roughness:.6,side:T.DoubleSide}):null,bodyM=TP.body?std({color:TP.body,roughness:.8}):shirt;
-  const cyl=(r1,r2,h,m,open)=>{const o=new T.Mesh(open?new T.CylinderGeometry(r1,r2,h,14,1,true,open,Math.PI*2-2*open):new T.CylinderGeometry(r1,r2,h,14),m);o.castShadow=true;return o};
-  const legH=F?285:300,bodyH=F?226:240,shX=F?52:62,hr=F?43:46,headY=bodyH+62,rB=F?44:54,zs=F?.66:.62;
-  const legs=[];for(const s of[-1,1]){const pv=new T.Group();pv.position.set(s*(F?27:30),legH+20,0);g.add(pv);const r1=F?19:22,r2=PK==='w'?(F?30:34):F?16:19;
-    if(PK==='s'){const hu=legH*.42,rm=r1-(r1-r2)*.42,u=cyl(r1+2,rm+2,hu,jeans);u.position.y=-hu/2;pv.add(u);const l=cyl(rm*.85,r2*.85,legH-hu,skin);l.position.y=-hu-(legH-hu)/2;pv.add(l)}
-    else{const l=cyl(r1,r2,legH,jeans);l.position.y=-legH/2;pv.add(l)}
-    if(FK==='c'||FK==='g'){const sh_=FK==='g'?16:6;box(F?40:46,sh_,F?80:88,shoe,0,-legH-20+sh_/2,14,pv);box(F?30:34,14,F?66:72,skin,0,-legH-7+(FK==='g'?10:0),12,pv)}
-    else{box(F?40:46,22,F?76:84,shoe,0,-legH-9,14,pv);if(FK==='b'||FK==='B'){const hb=FK==='B'?130:60,c=cyl(r2+3,r2+3,hb,shoe);c.position.y=-legH-8+hb/2;pv.add(c)}}
-    legs.push(pv)}
-  box(PK==='w'?(F?134:124):F?124:112,52,F?66:62,jeans,0,legH+20,0,g);
+  const mesh=(geo,m,par)=>{const o=new T.Mesh(geo,m);o.castShadow=true;if(par)par.add(o);return o};
+  const cyl=(r1,r2,h,m,open)=>mesh(open?new T.CylinderGeometry(r1,r2,h,12,1,true,open,Math.PI*2-2*open):new T.CylinderGeometry(r1,r2,h,12),m);
+  // proporções: pernas um pouco mais longas, tronco mais curto, ombros largos e cintura marcada
+  const legH=F?308:322,bodyH=F?212:226,shX=F?50:58,hr=F?41:44,headY=bodyH+(F?55:58),zs=F?.66:.62,thL=legH*.5,shL=legH-thL,
+    L1=F?106:116,L2=F?94:102,rB=F?45:54;
+  const PROF=F?[[0,48],[.26,39],[.5,41],[.7,45],[.88,42],[1,29]]:[[0,48],[.3,47],[.55,51],[.78,rB],[.9,52],[1,35]],prof=y=>lerpP(PROF,y/bodyH);
+  const legs=[],knees=[];for(const s of[-1,1]){const pv=new T.Group();pv.position.set(s*(F?25:28),legH+20,0);g.add(pv);const kn=new T.Group();kn.position.y=-thL;pv.add(kn);
+    const r1=F?21:24.5,rk=PK==='w'?(F?26:29):F?15:17,r2=PK==='w'?(F?30:34):F?12:14,sh_=PK==='s';
+    const th=cyl(r1+(sh_?2:0),rk+(sh_?3:0),thL+(sh_?0:6),jeans);th.position.y=-thL/2+(sh_?0:3);pv.add(th);
+    const sn=cyl(rk-(sh_?1:0),r2,shL+4,sh_?skin:jeans);sn.position.y=-shL/2;kn.add(sn);
+    if(FK==='c'||FK==='g'){const h=FK==='g'?16:6;box(F?38:44,h,F?78:86,shoe,0,-shL-20+h/2,14,kn).castShadow=true;box(F?28:32,14,F?62:70,skin,0,-shL-7+(FK==='g'?10:0),12,kn).castShadow=true}
+    else{box(F?38:44,22,F?74:82,shoe,0,-shL-9,14,kn).castShadow=true;if(FK==='b'||FK==='B'){const hb=FK==='B'?128:58,c=cyl(r2+3,r2+3,hb,shoe);c.position.y=-shL-8+hb/2;kn.add(c)}}
+    legs.push(pv);knees.push(kn)}
+  {const rp=PK==='w'?62:F?55:51,p=cyl(rp,rp*.9,58,jeans);p.position.y=legH+24;p.scale.z=F?.72:.68;g.add(p)}
   const torso=new T.Group();torso.position.y=legH+30;g.add(torso);
-  const body=cyl(rB,F?42:46,bodyH,bodyM);body.position.y=bodyH/2;body.scale.z=zs;torso.add(body);
-  const neck=cyl(F?14:16,F?14:16,28,skin);neck.position.y=bodyH+12;torso.add(neck);
-  const head=new T.Mesh(new T.SphereGeometry(hr,20,16),skin);head.position.y=headY;head.castShadow=true;torso.add(head);
-  for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(F?4.5:5,8,6),dark);e.position.set(s*(F?14:16),headY+6,hr-5);torso.add(e)}
-  if(F){const lp=new T.Mesh(new T.SphereGeometry(6,10,6),std({color:'#b0434a',roughness:.5}));lp.scale.set(1.4,.5,.6);lp.position.set(0,headY-18,hr-3);torso.add(lp)}
-  const add=(geo,x,y,z,rx=0,m=hm,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;o.castShadow=true;torso.add(o);return o};
+  const body=mesh(shaped(bodyH,bodyH/2,prof),bodyM,torso);body.position.y=bodyH/2;body.scale.z=zs;
+  // cabeça num grupo com pivô no pescoço (pode olhar para os lados); estreita no x para não ficar uma bola
+  const headG=new T.Group();headG.position.y=bodyH;torso.add(headG);const headIn=new T.Group();headIn.position.y=-bodyH;headIn.scale.x=.92;headG.add(headIn);
+  const ns=F?13:15.5,head=mesh(mergeG([xf(new T.CylinderGeometry(ns,ns*1.05,34,10),0,bodyH+14,0),xf(new T.SphereGeometry(hr,18,14),0,headY,0,0,0,0,1,1.04,1),
+    xf(new T.ConeGeometry(F?6:7.5,F?14:17,6),0,headY-2,hr+2,Math.PI/2+.25),...[-1,1].map(s=>xf(new T.SphereGeometry(F?9:10,8,6),s*hr*.97,headY+1,-2,0,0,0,.45,1,.75))]),skin,headIn);
+  {const fg=[];for(const s of[-1,1]){fg.push(xf(new T.SphereGeometry(F?4.6:5,8,6),s*(F?14:16),headY+7,hr-5.5));fg.push(xf(new T.BoxGeometry(F?14:17,3,4),s*(F?14:16),headY+(F?17:18),hr-3,0,0,-s*(F?.08:.04)))}
+    if(!F)fg.push(xf(new T.BoxGeometry(17,2.6,4),0,headY-19,hr-4.5));mesh(mergeG(fg),dark,headIn)}
+  if(F){const lp=new T.Mesh(new T.SphereGeometry(6,10,6),std({color:'#b0434a',roughness:.5}));lp.scale.set(1.4,.5,.6);lp.position.set(0,headY-19,hr-3.5);headIn.add(lp)}
+  const put=(par,geo,x,y,z,rx=0,m=hm,rz=0)=>{const o=mesh(geo,m,par);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;return o};
+  const add=(...a)=>put(headIn,...a),addT=(...a)=>put(torso,...a);
   const cap=(th=Math.PI/2.2,r=hr+2)=>add(new T.SphereGeometry(r,20,12,0,Math.PI*2,0,th),0,headY+4,0,-.3);
   switch(COBRE.includes(hat)&&[3,6,8].includes(look.h)?0:look.h){
     case 0:cap();break;
@@ -1213,23 +1241,29 @@ function makeAvatar(id,look,par=scene){
     case 9:case 10:{const w=hat===9?7:14,h=hat===9?34:26;for(const s of[-1,1])add(new T.ConeGeometry(w,h,hat===9?8:4),s*hr*.55,top-8,hat===9?8:-4,0,m,-s*.4);break}
     case 11:{const k=add(new T.SphereGeometry(hr*.7,14,10),hr*.62,headY+hr*.5,hr*.45,0,m);k.scale.set(.8,1,.35);k.rotation.y=.9;for(const s of[-1,1])add(new T.ConeGeometry(8,18,4),hr*.62+s*14,headY+hr*1.15,hr*.3,0,m,-s*.3);break}
     case 12:add(new T.CylinderGeometry(hr+2.5,hr+2.5,8,20,1,true),0,headY+hr*.5,0,-.15,m);{const lm=std({color:'#c08a3a',roughness:.3,metalness:.7});for(const s of[-1,1])add(new T.CylinderGeometry(12,12,10,12),s*16,headY+hr*.62,hr*.72,H-.6,lm)}break;
-    case 13:{const c=new T.Mesh(new T.SphereGeometry(hr+9,20,12,H+1.25,Math.PI*2-2.5,0,Math.PI/1.7),m);c.position.set(0,headY+2,-4);c.rotation.x=-.25;c.castShadow=true;torso.add(c);break}
+    case 13:{const c=new T.Mesh(new T.SphereGeometry(hr+9,20,12,H+1.25,Math.PI*2-2.5,0,Math.PI/1.7),m);c.position.set(0,headY+2,-4);c.rotation.x=-.25;c.castShadow=true;headIn.add(c);break}
     case 14:add(new T.TorusGeometry(hr+5,3,6,16,Math.PI),0,headY+4,0,0,m);for(const s of[-1,1])add(new T.CylinderGeometry(13,13,10,12),s*(hr+5),headY+4,0,0,m,H);break}}
-  if(TP.hood){const hood=add(new T.SphereGeometry(hr*.85,14,10),0,bodyH+8,-hr*.75,0,over||shirt);hood.scale.set(1.1,.7,.6)}
-  const fz=rB*zs+2;
-  if(TP.collar)add(new T.CylinderGeometry(F?19:21,F?21:23,24,14),0,bodyH+4,0,0,bodyM);
-  if(TP.line)add(new T.BoxGeometry(5,bodyH-10,2),0,bodyH/2,fz,0,std({color:TP.line,roughness:.3,metalness:.7}));
-  if(TP.tie)add(new T.BoxGeometry(12,bodyH*.55,3),0,bodyH*.68,fz+(TP.over?1:0),0,shirt);
-  if(TP.belt)add(new T.CylinderGeometry(rB+3,rB+3,16,14),0,14,0,0,std({color:TP.belt,roughness:.8})).scale.z=zs+.04;
-  if(over){const L=TP.vest?bodyH-30:(bodyH-6)+(TP.len||0)*legH*.6,rb=(F?45:49)*(1+.25*Math.max(0,TP.len||0)),j=cyl(rB+3,rb,L,over,TP.vest?.3:TP.over&&TP.tie?.35:.45);j.position.y=bodyH-3-L/2;j.scale.z=zs+.04;torso.add(j);
-    if(TP.straps){const sm=std({color:TP.straps,roughness:.7});for(const s of[-1,1])add(new T.BoxGeometry(9,bodyH*.95,3),0,bodyH*.5,fz+2,0,sm,s*.42)}}
+  if(TP.hood){const hood=addT(new T.SphereGeometry(hr*.85,14,10),0,bodyH+8,-hr*.75,0,over||shirt);hood.scale.set(1.1,.7,.6)}
+  const fz=y=>prof(y)*zs+2;
+  if(TP.collar)addT(new T.CylinderGeometry(F?18:21,F?20:23,24,12),0,bodyH+4,0,0,bodyM);
+  if(TP.line){const lm=std({color:TP.line,roughness:.3,metalness:.7}),gs=[];for(let i=0;i<5;i++){const y=8+(bodyH-22)*(i+.5)/5;gs.push(xf(new T.BoxGeometry(5,(bodyH-22)/5+1,2),0,y,fz(y)))}mesh(mergeG(gs),lm,torso)}
+  if(TP.tie)addT(new T.BoxGeometry(12,bodyH*.52,3),0,bodyH*.66,fz(bodyH*.66)+(TP.over?1:0),0,shirt);
+  if(TP.belt)addT(new T.CylinderGeometry(prof(14)+3,prof(14)+3,16,12),0,14,0,0,std({color:TP.belt,roughness:.8})).scale.z=zs+.04;
+  if(over){const L=TP.vest?bodyH-30:(bodyH-6)+(TP.len||0)*legH*.6,rb=(F?47:51)*(1+.25*Math.max(0,TP.len||0)),top=bodyH-3,y0=top-L/2,
+      fn=y=>y>=0?prof(Math.min(top,y))+3.5:prof(0)+3.5+(rb-prof(0)-3.5)*Math.min(1,-y/Math.max(1,L-top)),
+      j=mesh(shaped(L,y0,fn,TP.vest?.3:TP.tie?.35:.45),over,torso);j.position.y=y0;j.scale.z=zs+.04;
+    if(TP.straps){const sm=std({color:TP.straps,roughness:.7});for(const s of[-1,1])addT(new T.BoxGeometry(9,bodyH*.9,3),0,bodyH*.5,fz(bodyH*.6)+3,0,sm,s*.42)}}
   const pick=k=>k==='skin'?skin:k==='shirt'?shirt:null,armM=pick(TP.arm)||(over&&!TP.vest?over:bodyM),foreM=pick(TP.fore)||(over&&!TP.vest?over:TP.body?bodyM:skin),wrap=GK==='f'&&foreM===skin?glove:foreM;
-  const arms=[];for(const s of[-1,1]){const sh=new T.Group();sh.position.set(s*shX,bodyH-18,0);torso.add(sh);const up=cyl(F?15:18,F?13:16,110,armM);up.position.y=-55;sh.add(up);
-    const fo=cyl(F?11:13,F?9:11,F?130:140,wrap);fo.position.y=F?-175:-180;sh.add(fo);const hd=new T.Mesh(new T.SphereGeometry((F?12:14)*(GK==='m'?1.25:1),10,8),glove&&GK!=='r'&&(gl!==1||s<0)?glove:skin);hd.position.y=F?-245:-255;sh.add(hd);
-    if(GK==='r'){const r=cyl(F?12:14,F?12:14,16,glove);r.position.y=F?-228:-238;sh.add(r)}arms.push(sh)}
-  const stick=cyl(3,6,560,std({color:'#e3c18a',roughness:.4}));stick.position.set(-88,290,22);g.add(stick);
+  // braço: ombro -> cotovelo -> pulso (grupos encadeados para a cinemática inversa); mão com dedos num desenho só
+  const arms=[],elb=[],hands=[];for(const s of[-1,1]){const sh=new T.Group();sh.position.set(s*shX,bodyH-16,0);torso.add(sh);
+    const ru=F?13.5:16.5;mesh(mergeG([xf(new T.SphereGeometry(ru*1.12,10,8),0,-2,0),xf(new T.CylinderGeometry(ru,ru*.8,L1,10),0,-L1/2,0)]),armM,sh);
+    const el=new T.Group();el.position.y=-L1;el.rotation.x=-.15;sh.add(el);const rf=F?10.5:12.5,fo=cyl(rf,rf*.72,L2+6,wrap);fo.position.y=-L2/2;el.add(fo);
+    if(GK==='r'){const r=cyl(rf*.95,rf*.95,16,glove);r.position.y=-L2+16;el.add(r)}
+    const hd=new T.Group();hd.position.y=-L2;hd.rotation.y=-s*Math.PI/2;el.add(hd);const hm_=mesh(handGeo(F,s,s<0),glove&&GK!=='r'&&(gl!==1||s>0)?glove:skin,hd);if(GK==='m')hm_.scale.setScalar(1.2);
+    arms.push(sh);elb.push(el);hands.push(hd)}
+  const sg=new T.CylinderGeometry(3,6,560,10);sg.translate(0,280,0);const stick=mesh(sg,std({color:'#e3c18a',roughness:.4}),g);
   const tag=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));tag.scale.set(230,58,1);tag.position.y=legH+30+headY+130;g.add(tag);
-  g.userData={shirt,torso,arms,stick,tag,legs,key:'',ph:hashS(id)%100,init:false,headY,lk:lookKey(look)};par.add(g);return g}
+  g.userData={shirt,torso,arms,elb,hands,stick,tag,legs,knees,head,headG,headIn,L1,L2,shX,legH,bodyH,q:F?.86:1,key:'',ph:hashS(id)%100,init:false,headY,lk:lookKey(look)};par.add(g);return g}
 function setTag(av,text,talk){const u=av.userData,k=text+'|'+talk;if(u.key===k)return;u.key=k;const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
   g.fillStyle=talk?'rgba(31,138,76,.95)':'rgba(10,14,12,.8)';g.beginPath();g.roundRect(4,8,248,48,14);g.fill();g.fillStyle='#fff';g.font='bold 26px Barlow,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillText(text.slice(0,16),128,33);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;if(u.tag.material.map)u.tag.material.map.dispose();u.tag.material.map=tx;u.tag.material.needsUpdate=true}
@@ -1238,6 +1272,57 @@ function standSpot(c,a){const dx=Math.cos(a),dy=Math.sin(a),X0=-112,X1=W+112,Y0=
   t=Math.min(Math.max(t+60,420),720);let x=c.x-dx*t,y=c.y-dy*t;
   if(x>X0-50&&x<X1+50&&y>Y0-50&&y<Y1+50){const d=[[x-(X0-60),'l'],[(X1+60)-x,'r'],[y-(Y0-60),'t'],[(Y1+60)-y,'b']].sort((p,q)=>p[0]-q[0])[0][1];if(d==='l')x=X0-60;else if(d==='r')x=X1+60;else if(d==='t')y=Y0-60;else y=Y1+60}
   return{x,y}}
+/* poses: cinemática inversa de dois ossos para as mãos seguirem o taco de verdade (o taco já é sincronizado pela rede, então a animação também é) */
+const DOWN=new T.Vector3(0,-1,0),UP=new T.Vector3(0,1,0),_a=[...Array(14)].map(()=>new T.Vector3()),_qa=new T.Quaternion(),_qb=new T.Quaternion(),_qc=new T.Quaternion(),_qh=[new T.Quaternion(),new T.Quaternion()],_mb=new T.Matrix4();
+let cueNow=null,cueNowK=0;
+function qBasis(x,y,z,out){_mb.makeBasis(x,y,z);return out.setFromRotationMatrix(_mb)}
+// mão que fecha em volta de um eixo ax, palma virada para pz
+function gripQ(ax,pz,out){const x=_a[10].copy(ax).normalize(),z=_a[11].copy(pz).addScaledVector(x,-pz.dot(x)).normalize(),y=_a[12].crossVectors(z,x);return qBasis(x,y,z,out)}
+// o objeto segurado fica dentro dos dedos fechados: ponto (0,-30,8) da mão
+const gripWrist=(u,p,qh,out)=>out.set(0,30*u.q,-8*u.q).applyQuaternion(qh).add(p);
+function armIK(u,i,wrist,pole,qh){const sh=u.arms[i],L1=u.L1,L2=u.L2,sp=sh.getWorldPosition(_a[0]),d=_a[1].copy(wrist).sub(sp);let D=d.length();if(D<1e-3)return;d.divideScalar(D);
+  D=Math.min(Math.max(D,Math.abs(L1-L2)+2),L1+L2-.5);const A=Math.acos(Math.max(-1,Math.min(1,(L1*L1+D*D-L2*L2)/(2*L1*D))));
+  const n=_a[2].crossVectors(d,pole);if(n.lengthSq()<1e-6)n.set(1,0,0).cross(d);n.normalize();
+  const ua=_a[3].copy(d).applyAxisAngle(n,A),e=_a[4].copy(sp).addScaledVector(ua,L1),fo=_a[5].copy(sp).addScaledVector(d,D).sub(e).normalize();
+  const qu=_qb.setFromUnitVectors(DOWN,ua),qf=_qc.setFromUnitVectors(DOWN,fo);
+  sh.quaternion.copy(u.torso.getWorldQuaternion(_qa).invert().multiply(qu));u.elb[i].quaternion.copy(qu).invert().multiply(qf);if(qh)u.hands[i].quaternion.copy(qf).invert().multiply(qh)}
+function objLen(o){if(o.userData.len)return o.userData.len;const p=o.position.clone(),q=o.quaternion.clone();o.position.set(0,0,0);o.quaternion.identity();o.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(o);o.position.copy(p);o.quaternion.copy(q);o.updateMatrixWorld(true);return o.userData.len=Math.max(120,b.max.z)}
+const ease=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
+function poseAvatar(av,u,w,t,dt,c,va,co){
+  const sh=w.role==='shoot',mode=sh&&co?'cue':(w.role==='wait'||sh)?'stick':w.role,f=Math.min(1,dt*7),dir=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(av.quaternion);
+  if(mode!==u.mode){u.mode=mode;u.modeT=t;u.G=null}
+  for(let i=0;i<2;i++){u.elb[i].rotation.set(-.15,0,0);u.hands[i].rotation.set(0,(i?-1:1)*Math.PI/2,0)}
+  u.headG.rotation.set(0,0,0);u.torso.rotation.z=w.dr?Math.sin(t*1.7+u.ph)*.035*w.dr:0;u.stick.visible=mode==='stick';
+  const hard=sh&&strokeFx&&anim?Math.max(0,Math.min(1,(strokeFx.p-.9)/.45))*Math.min(1,strokeFx.t*4):0;
+  const lean=mode==='cue'?(cueNowK===3||cueNowK===7?.55:1.12)-hard*.3:mode==='stick'?.06:0;
+  ease(u.torso.rotation,'x',lean+Math.sin(t*1.1+u.ph)*.02,Math.min(1,dt*(mode==='cue'?8:6)));
+  // pernas: base aberta para tacar, peso de um lado esperando, passada andando
+  const sw=w.moving?Math.sin(t*9+u.ph)*.6:0,wt=Math.sin(t*.45+u.ph);
+  const L=mode==='cue'?[.12,.04,0,-.3,.42,.05]:mode==='stick'?[0,.02,-.05-.02*wt,0,.1+.08*wt,.03]:[sw,Math.max(0,sw)*.9,0,-sw,Math.max(0,-sw)*.9,0];
+  const ff=w.moving?1:f;ease(u.legs[0].rotation,'x',L[0],ff);ease(u.knees[0].rotation,'x',L[1],ff);ease(u.legs[0].rotation,'z',L[2],ff);ease(u.legs[1].rotation,'x',L[3],ff);ease(u.knees[1].rotation,'x',L[4],ff);ease(u.legs[1].rotation,'z',L[5],ff);
+  if(mode==='walk'||mode==='spec'){u.arms[0].rotation.set(-sw*.7,0,-.08);u.arms[1].rotation.set(sw*.7,0,.08);if(w.moving)for(const e of u.elb)e.rotation.x=-.35}
+  else{
+    if(mode==='cue')u.headG.rotation.x=-u.torso.rotation.x*.75;
+    else{const b=av.worldToLocal(_a[6].set(wx(c.x),R,wz(c.y)));u.headG.rotation.set(.18,Math.max(-.8,Math.min(.8,Math.atan2(b.x,b.z))),0)}
+    av.updateMatrixWorld(true);
+    if(mode==='stick'){const s=u.stick;s.position.set(-u.shX-6,0,42);s.rotation.set(-.07,0,-.02);s.updateMatrixWorld(true);
+      const p=s.localToWorld(_a[7].set(0,u.legH+30+u.bodyH*.55,0)),ax=_a[8].set(0,-1,0).applyQuaternion(s.getWorldQuaternion(_qa)),qh=gripQ(ax,dir(0,0,1,_a[9]),_qh[0]);
+      armIK(u,0,gripWrist(u,p,qh,_a[13]),dir(-.6,-1,-.3,_a[8]),qh);
+      const hip=av.localToWorld(_a[7].set(u.shX*.95,u.legH+52,-4)),y=dir(0,.6,-.8,_a[9]),z=dir(-1,0,0,_a[8]),x=_a[6].crossVectors(y,z).normalize();y.crossVectors(z,x);
+      armIK(u,1,hip,dir(1,0,-.8,_a[13]),qBasis(x,y,z,_qh[1]))}
+    else{const dx=Math.cos(va),dz=Math.sin(va),fw=_a[6].set(dx,0,dz),lf=_a[7].set(dz,0,-dx),ball=_a[8].set(wx(c.x),R,wz(c.y)),along=p=>(ball.x-p.x)*dx+(ball.z-p.z)*dz,q=u.q;
+      const ax=new T.Vector3(0,0,1).applyQuaternion(co.quaternion),pr=new T.Vector3().copy(UP).addScaledVector(fw,-.7).addScaledVector(lf,-.35),pl=new T.Vector3().copy(lf).addScaledVector(UP,.25);
+      if(cueNowK===3||cueNowK===7){const qh=gripQ(ax,lf,_qh[0]);armIK(u,0,gripWrist(u,co.localToWorld(new T.Vector3(0,0,186)),qh,new T.Vector3()),pr,qh);armIK(u,1,gripWrist(u,co.localToWorld(new T.Vector3(0,0,138)),qh,new T.Vector3()),pl,qh)}
+      else{const tip=co.position,back=along(tip),len=objLen(co),Sr=u.arms[0].getWorldPosition(new T.Vector3()),Sl=u.arms[1].getWorldPosition(new T.Vector3());
+        if(u.G==null||!(strokeFx&&anim)){u.Bd=Math.max(165,along(Sl)-110);u.G=Math.min(len-22,Math.max(u.Bd+80-(R+3),along(Sr)+.45*u.L1-(R+3)))}
+        const qh=gripQ(ax,lf,_qh[0]),pg=cueNowK===1?gunHandle.localToWorld(new T.Vector3(-18,-1,0)):tip.clone().addScaledVector(ax,u.G);armIK(u,0,gripWrist(u,pg,qh,new T.Vector3()),pr,qh);
+        const hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),pb=tip.clone().addScaledVector(ax,Math.max(20,(u.Bd-back)/hz)),
+          wb=new T.Vector3(pb.x-dx*28*q+lf.x*9,Math.max(7,pb.y-(cueNowK===1?30:22)),pb.z-dz*28*q+lf.z*9),xb=new T.Vector3().crossVectors(fw,UP),yb=fw.clone().negate(),zb=DOWN.clone();
+        armIK(u,1,wb,pl,qBasis(xb,yb,zb,_qh[1]))}}}
+  // ao trocar de pose, junta as rotações aos poucos; na mesma pose segue o taco sem atraso
+  const J=[...u.arms,...u.elb,...u.hands];if(!u.prevQ)u.prevQ=J.map(j=>j.quaternion.clone());
+  const bl=t-u.modeT<.45?1-Math.exp(-dt*12):1;J.forEach((j,i)=>{if(bl<1)j.quaternion.copy(u.prevQ[i].slerp(j.quaternion,bl));u.prevQ[i].copy(j.quaternion)})}
 function updAvatars(t,dt,c,va){
   const want=[];
   if(!anim||!shootSpot)shootSpot=standSpot(c,va);
@@ -1253,14 +1338,11 @@ function updAvatars(t,dt,c,va){
     const cr=p.presence&&p.presence.cor;want.push({id:p.peer,name:clean(p.presence&&p.presence.nick)||'Visitante',cor:cr>=0&&cr<6?cr|0:hashS(p.peer)%6,look:readLook(p.presence&&p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),role:'spec',pos:{x:sl[0]+W/2,y:sl[1]+H/2},face:{x:W/2,y:H/2}})}}
   const seen=new Set();
   for(const w of want){seen.add(w.id);let av=avs.get(w.id);if(av&&av.userData.lk!==lookKey(w.look)){const old=av;av=makeAvatar(w.id,w.look);av.position.copy(old.position);av.userData.init=true;scene.remove(old);avs.set(w.id,av)}if(!av){av=makeAvatar(w.id,w.look);avs.set(w.id,av)}const u=av.userData;av.visible=!w.hide&&!(topView&&!freeCam&&!walking&&w.role==='shoot');
-    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
-    av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));
+    u.shirt.color.set(CORES[w.cor]||CORES[0]);const tp=new T.Vector3(wx(w.pos.x),FY+groundH(wx(w.pos.x),wz(w.pos.y)),wz(w.pos.y));if(w.role==='shoot'){tp.x+=Math.sin(va)*28;tp.z-=Math.cos(va)*28;if(cueNow)tp.y-=8}if(!u.init){av.position.copy(tp);u.init=true}else av.position.lerp(tp,1-Math.exp(-dt*(w.role==='walk'?9:5)));
+    av.lookAt(wx(w.face.x),av.position.y,wz(w.face.y));if(w.role==='shoot'&&cueNow)av.rotateY(-.15);
     {const hp=new T.Vector3(0,u.headY,0);u.torso.localToWorld(hp);if((Math.hypot(cam.position.x-av.position.x,cam.position.z-av.position.z)<140&&cam.position.y<FY+820)||cam.position.distanceTo(hp)<150)av.visible=false}
-    u.torso.rotation.z=w.dr?Math.sin(t*1.7+u.ph)*.035*w.dr:0;const lean=w.role==='shoot'&&!anim?.85:0;u.torso.rotation.x+=(lean+Math.sin(t*1.1+u.ph)*.02-u.torso.rotation.x)*Math.min(1,dt*6);
-    if(w.role==='shoot'&&strokeFx&&anim){const h=Math.max(0,Math.min(1,(strokeFx.p-.9)/.45));u.torso.rotation.x=.85-h*.35*Math.min(1,strokeFx.t*4);u.arms[0].rotation.set(-2.05+h*.5,0,.1);u.arms[1].rotation.set(-1.1-h*.9,0,-.15)}
-    else if(w.role==='shoot'&&!anim){u.arms[0].rotation.set(-2.05,0,.1);u.arms[1].rotation.set(-.45-(w.me?pull:0)*.4,0,-.15)}else{u.arms[0].rotation.set(0,0,.1);u.arms[1].rotation.set(w.role==='wait'?-.25:0,0,w.role==='wait'?-.3:-.1)}
-    {const sw=w.moving?Math.sin(t*9+u.ph)*.6:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;if(w.role==='walk'){u.arms[0].rotation.x=-sw*.7;u.arms[1].rotation.x=sw*.7}}
-    u.stick.visible=w.role==='wait';setTag(av,w.name,talking(w.me?(myPeer||'me'):w.id))}
+    poseAvatar(av,u,w,t,dt,c,va,w.role==='shoot'?cueNow:null);
+    setTag(av,w.name,talking(w.me?(myPeer||'me'):w.id))}
   for(const[id,av]of avs)if(!seen.has(id)){scene.remove(av);avs.delete(id)}
 }
 /* NPCs: Márcio e Marcelo, os gêmeos da Graxa Véia */
@@ -1285,7 +1367,7 @@ function npcShout(dur=3.8){npcShoutDur=dur;npcShoutT=performance.now()/1000;for(
   if(AC&&!muted){const o=outN(0),t0=AC.currentTime;for(const f of[220,330,440]){const s=AC.createOscillator(),g=AC.createGain();s.type='sawtooth';s.frequency.setValueAtTime(f,t0);s.frequency.linearRampToValueAtTime(f*1.18,t0+1.6);
     const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=800;fl.Q.value=1.5;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05,t0+.15);g.gain.exponentialRampToValueAtTime(.0001,t0+2.2);s.connect(fl);fl.connect(g);g.connect(o);s.start(t0);s.stop(t0+2.3)}}}
 const NPC_BRAVO=['Quem foi o animal?!','Vai pagar a cerveja!','Ô loco, meu! Doeu!','Mais respeito com a graxa!','Tá maluco, rapaz?!'];let flyB=[];
-function npcHurt(n){const now=performance.now()/1000;n.angry=now+25;n.hurt=(n.hurt|0)+1;const u=n.av.userData,hd=u.torso.children[2];if(!n.band){n.band=new T.Mesh(new T.CylinderGeometry(u.headY*.16,u.headY*.16,16,16,1,true),std({color:'#f6f3ec',roughness:.9,side:T.DoubleSide}));n.band.position.set(0,u.headY+12,0);n.band.rotation.z=.25;u.torso.add(n.band)}
+function npcHurt(n){const now=performance.now()/1000;n.angry=now+25;n.hurt=(n.hurt|0)+1;const u=n.av.userData,hd=u.head;if(!n.band){n.band=new T.Mesh(new T.CylinderGeometry(u.headY*.16,u.headY*.16,16,16,1,true),std({color:'#f6f3ec',roughness:.9,side:T.DoubleSide}));n.band.position.set(0,u.headY+12,0);n.band.rotation.z=.25;u.headIn.add(n.band)}
   n.band.visible=true;n.bandT=now+120;if(!n.hm){hd.material=hd.material.clone();n.hm=1}hd.material.color.set('#e0624a');npcSay(n,'AAAI! Ô LOCO, MEU!',true,2500);speak('Aaai! Ô loco, meu!',.9,1.1);snd('rail',1500);shake=.3}
 function npcTalk(n){if(n.angry>performance.now()/1000){const f=NPC_BRAVO[(Math.random()*NPC_BRAVO.length)|0];npcSay(n,f);speak(f,.85,1.15);return}const f=NPC_FALAS[(Math.random()*NPC_FALAS.length)|0];npcSay(n,f);speak(f,1.1,1)}
 function npcNear(){let best=null,bd=520;for(const n of NPCS){const d=Math.hypot(cam.position.x-n.av.position.x,cam.position.z-n.av.position.z);if(d<bd&&(walking||freeCam)){bd=d;best=n}}return best}
@@ -1294,11 +1376,11 @@ function npcTick(t,dt){const now=performance.now()/1000,shout=now-npcShoutT<npcS
     const ox=p.mv?-Math.sin(yaw)*side*120:side*140,oz=p.mv?Math.cos(yaw)*side*120:0,x=p.x+ox,z=p.z+oz;
     n.av.position.lerp(new T.Vector3(x,FY,z),Math.min(1,dt*6));
     const lookAt=shout||!p.mv?{x:0,z:0}:{x:x+Math.cos(yaw)*100,z:z+Math.sin(yaw)*100};n.av.lookAt(lookAt.x,FY,lookAt.z);
-    const sw=p.mv&&!shout?Math.sin(t*8+i)*.55:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;
+    const sw=p.mv&&!shout?Math.sin(t*8+i)*.55:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.knees[0].rotation.x=Math.max(0,sw)*.8;u.knees[1].rotation.x=Math.max(0,-sw)*.8;
     if(shout){const j=Math.abs(Math.sin(now*9+i))*40;n.av.position.y=FY+j;u.arms[0].rotation.set(-2.9,0,-.25);u.arms[1].rotation.set(-2.9,0,.25)}
-    else if(!p.mv&&Math.sin(now*.7+i*2)>.6){u.arms[0].rotation.set(0,0,.1);u.arms[1].rotation.set(-1.45,0,.35)}
-    else{u.arms[0].rotation.set(-sw*.7,0,.1);u.arms[1].rotation.set(sw*.7,0,-.1)}
-    const hd=u.torso.children[2];if(n.angry>now){n.av.lookAt(0,FY,0);u.arms[1].rotation.set(-2.6+Math.sin(now*14)*.25,0,.2);if(!n.bub.visible&&Math.random()<dt*.4){const f=NPC_BRAVO[(Math.random()*NPC_BRAVO.length)|0];npcSay(n,f)}}
+    else if(!p.mv&&Math.sin(now*.7+i*2)>.6){u.arms[0].rotation.set(0,0,-.08);u.arms[1].rotation.set(-1.45,0,.35)}
+    else{u.arms[0].rotation.set(-sw*.7,0,-.08);u.arms[1].rotation.set(sw*.7,0,.08)}
+    const hd=u.head;if(n.angry>now){n.av.lookAt(0,FY,0);u.arms[1].rotation.set(-2.6+Math.sin(now*14)*.25,0,.2);if(!n.bub.visible&&Math.random()<dt*.4){const f=NPC_BRAVO[(Math.random()*NPC_BRAVO.length)|0];npcSay(n,f)}}
     else if(n.angry&&!n.calm){n.calm=1;hd.material.color.set(PELES2[n.look.s])}if(n.angry>now)n.calm=0;if(n.band&&n.bandT<now)n.band.visible=false;
     u.torso.rotation.x=0;
     if(anim&&anim.log.shk&&anim.log.t>anim.log.shk-.6&&anim.log.t<anim.log.shk+1.9){const sx=wx(W*(i?.7:.3)),sz=i?wz(H)+150:wz(0)-150;n.av.position.set(sx+Math.sin(now*40+i)*6,FY,sz);n.av.lookAt(sx,FY,0);
@@ -1437,6 +1519,7 @@ function frame(t){
     if(k>1.05){chalkAnim=null;chalkM.position.copy(chalkRest);chalkM.rotation.set(0,0,0)}}
   tvTick(t);
   if(pvAv&&pvVis&&((t/33)|0)%2===0){pvAv.rotation.y=Math.sin(t/1400)*.9;pvR.render(pvS,pvCam)}
+  cueNow=null;{const L=[cue,gun,null,ham,gxCue,starW,mageW,thor,iceW,timeW,ptlW,gravW,clnW];for(let i=0;i<L.length;i++)if(L[i]&&L[i].visible){cueNow=L[i];cueNowK=i;break}}
   npcTick(t/1000,dt);trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
   if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}}
