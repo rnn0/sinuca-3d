@@ -61,7 +61,7 @@ async function histPerfil(n){const h=$('pf-hist'),d=db();if(!d){h.textContent='H
   catch(e){console.warn('perfil',e);h.textContent='Não consegui carregar o histórico agora.'}}
 $('m-pf').onclick=()=>abrirPerfil('');$('pf-ad').onclick=async()=>{$('pf-ms').textContent=await addAmigo($('pf-in').value);$('pf-in').value=''};
 $('pf-in').addEventListener('keydown',e=>{if(e.key==='Enter')$('pf-ad').click()});
-for(const s of[0,1]){const el=$('sn'+s);el.title='Ver perfil';el.style.cursor='pointer';el.onclick=()=>{const n=mySeat===s?meuNick():seatPeer(s)?seatName(s):'';if(n)abrirPerfil(n)}}
+for(const s of[0,1,2,3]){const el=$('sn'+s);el.title='Ver perfil';el.style.cursor='pointer';el.onclick=()=>{const n=mySeat===s?meuNick():seatPeer(s)?nomeAssento(s):'';if(n)abrirPerfil(n)}}
 {const d=db();if(d&&d.auth)d.auth.onAuthStateChange(()=>setTimeout(()=>{amigosDb=false;carregaAmigos()},500))}
 /* chat de texto da mesa: Enter abre, Enter envia, Esc fecha; some depois de 15 s */
 const chatLog=[];let chatUlt=0;

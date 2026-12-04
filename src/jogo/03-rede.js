@@ -1,30 +1,31 @@
 /* ---------- rede ---------- */
 const seatPeer=s=>net?net.peers().find(p=>p.kind==='viewer'&&p.presence&&p.presence.seat===s&&!p.sameTab):null;
-function seatName(s){
+function seatName(s){if(st.dup&&(s===0||s===1))return nomeAssento(s)+' e '+nomeAssento(s+2);return nomeAssento(s)}
+function nomeAssento(s){
   if(mode==='local')return treino?(s?'Treino':'Você'):s===1&&botLvl?'Bot '+BOTN[botLvl]:'Jogador '+(s+1);
   if(s===mySeat)return clean($('nick').value)||'Você';
   const p=seatPeer(s);return p?(clean(p.presence.nick)||'Jogador '+(s+1)):'Jogador '+(s+1);
 }
 const clean=v=>typeof v==='string'?v.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,16):'';
-const bothHere=()=>mode==='local'||(mySeat===0||mySeat===1)&&!!seatPeer(1-mySeat);
+const bothHere=()=>mode==='local'||jog(mySeat)&&assentos().every(s=>s===mySeat||!!seatPeer(s));
 function send(topic,data){if(net)net.emit(topic,data).catch(()=>{})}
-function sendState(){if(mode==='online'&&(mySeat===0||mySeat===1))send('state',{seq:st.seq,B:pack(st.B),turn:st.turn,groups:st.groups,bih:st.bih,brk:st.brk,kit:!!st.kit,winner:st.winner,msg:String(st.msg).slice(0,200),foul:st.foul,md:st.mode,pts:st.pts,sbf:!!st.sbf,fl:st.fl,vg:[0,1].map(s=>segurada(s)?SEGMS-(Date.now()-segura[s]):0)})}
+function sendState(){if(mode==='online'&&jog(mySeat))send('state',{seq:st.seq,B:pack(st.B),turn:st.turn,groups:st.groups,bih:st.bih,brk:st.brk,kit:!!st.kit,winner:st.winner,msg:String(st.msg).slice(0,200),foul:st.foul,md:st.mode,pts:st.pts,sbf:!!st.sbf,fl:st.fl,dp:st.dup?1:0,od:st.ord||[0,0],vg:[0,1,2,3].map(s=>segurada(s)?SEGMS-(Date.now()-segura[s]):0)})}
 function readState(d){
   if(!d||typeof d!=='object')return null;const B=unpack(d.B);if(!B||B[0].n!==0)return null;
   const g=x=>x==='lisas'||x==='listradas'?x:null;
-  return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul,mode:MODOS[d.md]?d.md:'8',pts:[+d.pts?.[0]|0,+d.pts?.[1]|0],sbf:!!d.sbf,fl:[Math.min(3,+d.fl?.[0]|0),Math.min(3,+d.fl?.[1]|0)]};
+  return{seq:+d.seq|0,B,turn:d.turn===1?1:0,groups:[g(d.groups?.[0]),g(d.groups?.[1])],bih:!!d.bih,brk:!!d.brk,kit:!!d.kit,winner:d.winner===0||d.winner===1?d.winner:null,msg:typeof d.msg==='string'?d.msg.slice(0,200):'',foul:!!d.foul,mode:MODOS[d.md]?d.md:'8',pts:[+d.pts?.[0]|0,+d.pts?.[1]|0],sbf:!!d.sbf,fl:[Math.min(3,+d.fl?.[0]|0),Math.min(3,+d.fl?.[1]|0)],dup:!!d.dp,ord:[(+d.od?.[0]|0)&1,(+d.od?.[1]|0)&1]};
 }
 let repSeq='';
-function onState(m){if(m.sameTab)return;const vg=m.data&&m.data.vg;if(Array.isArray(vg))for(const k of[0,1]){const r=Math.min(SEGMS,+vg[k]||0);if(r>0&&!segura[k]&&!seatPeer(k))segura[k]=Date.now()-(SEGMS-r)}
+function onState(m){if(m.sameTab)return;const vg=m.data&&m.data.vg;if(Array.isArray(vg))for(const k of[0,1,2,3]){const r=Math.min(SEGMS,+vg[k]||0);if(r>0&&!segura[k]&&!seatPeer(k))segura[k]=Date.now()-(SEGMS-r)}
   const s=readState(m.data);if(!s||s.seq<=st.seq)return;if(s.winner!=null&&st.winner==null&&st.seq>0&&repSeq!==mesaCode+s.seq){repSeq=mesaCode+s.seq;saveMatch(seatName(s.winner),seatName(1-s.winner),false);setTimeout(loadScores,3000);if(RANK())setTimeout(()=>showEloResult(6),2500)}
-  if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;drag=null;call=-1;manualCall=false;ui()}
+  if(anim&&!anim.local){pending=s;return}if(anim)return;st=s;dupla=s.dup;if(!st.dup&&mySeat>=2&&net){mySeat=-1;net.presence({seat:-1}).catch(()=>{})}drag=null;call=-1;manualCall=false;ui()}
 function onShot(m){if(m.sameTab||anim)return;const d=m.data||{};d.shk=0;d.hit=-1;if(RANK()){d.k=0;d.sa=0;d.ck=0;d.g=0}const B=unpack(d.start);if(!B||(+d.seq|0)<st.seq)return;
   startShot(B,+d.a||0,Math.min(PMAX,Math.max(0,+d.p||0)),+d.sx||0,+d.sy||0,false,d.c>=0&&d.c<6?d.c|0:-1,d.mc?1:0,!d.mc&&+d.p>1&&(+d.crit===3||+d.crit===2.1)?+d.crit:0,d.k>=1&&d.k<=12&&!TOFF.includes(d.k|0)?d.k|0:0,(d.k===1&&d.g>=1&&d.g<=GMAX?Math.max(1,gunMult(d.g|0)):1)*(d.ck?1.12:1),{hit:d.hit===0||d.hit===1?d.hit:-1,shk:+d.shk>0&&+d.shk<3?+d.shk:0,sd:+d.sd||0,cv:d.k===2||d.k===5||d.sa?Math.max(-1,Math.min(1,+d.cv||0)):0,air:d.k===3?Math.max(0,Math.min(1,+d.air||0)):0,...(d.k===5||d.k===6?magicEx(d.k,d.mo|0,d.cd|0,d.sl|0):{}),...newEx(d.k,d),el:!(d.k|0)||d.k===4?Math.max(0,Math.min(EMAX,+d.el||0)):0});if(d.mc)setToast(`${seatName(st.turn)} falhou o taco!`);ui()}
 function settleSeat(){
   if(!net||!seatReady)return;const ps=net.peers();const me=ps.find(p=>p.sameTab);if(me)myPeer=me.peer;
-  const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s===0||s===1){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
-  let want=mySeat;if(want===0||want===1){const o=taken.get(want);if(o&&myPeer&&o<myPeer)want=null}
-  if(want!==0&&want!==1){const u=ultima(),pref=u&&u.c===mesaCode&&(u.s===0||u.s===1)?u.s:-1;want=standing||!autoSeat?-1:pref>=0&&!taken.has(pref)?pref:!taken.has(0)&&!segurada(0)?0:!taken.has(1)&&!segurada(1)?1:-1}
+  const taken=new Map();for(const p of ps){if(p.sameTab||p.kind!=='viewer')continue;const s=p.presence&&p.presence.seat;if(s>=0&&s<=3&&(s<2||st.dup)){if(!taken.has(s)||p.peer<taken.get(s))taken.set(s,p.peer)}}
+  let want=mySeat,perdeu=false;if(want>=2&&!st.dup)want=null;if(jog(want)){const o=taken.get(want);if(o&&myPeer&&o<myPeer){want=null;perdeu=true}}// perdeu = outro sentou no mesmo lugar ao mesmo tempo: procura outra vaga
+  if(!jog(want)){const u=ultima(),pref=u&&u.c===mesaCode&&u.s>=0&&u.s<=3?u.s:-1;want=standing||!autoSeat&&!perdeu?-1:jog(pref)&&!taken.has(pref)?pref:(assentos().find(s=>!taken.has(s)&&!segurada(s))??-1)}
   autoSeat=false;
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}guardaUltima();ui();
 }
@@ -32,8 +33,8 @@ async function joinTable(code){openMenu(false);pagesOff();
   if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
-  mesaCode=code;segura=[0,0];caiuEu=0;loadScores();if(clean($('nick').value).trim())reservarNick();// dono do apelido antes do fim da partida (senão o resultado do adversário não confere)
-  mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh(0,0,'8');anim=null;pending=null;
+  mesaCode=code;segura=[0,0,0,0];caiuEu=0;loadScores();if(clean($('nick').value).trim())reservarNick();// dono do apelido antes do fim da partida (senão o resultado do adversário não confere)
+  dupla=false;mode='online';mySeat=null;seatReady=false;standing=false;autoSeat=true;st=fresh(0,0,'8');anim=null;pending=null;
   net.on('state',onState);net.on('shot',onShot);net.on('rew',m=>{if(!m.sameTab&&anim&&!anim.local)doRewind(true)});net.on('rtc',onRtc);net.on('chat',onChat);chatLog.length=0;net.on('hello',m=>{if(!m.sameTab)sendState()});
   net.onPeers(ch=>{if(ch.joined.some(p=>!p.sameTab))sendState();chatPeers(ch);vigiaVagas(ch);settleSeat();if(ch.joined.length||ch.left.length){ui();vEnsure()}});
   if(net.onStatus){const n=net;n.onStatus(x=>{if(net!==n)return;if(x==='down'){caiuEu=Date.now();ui()}else{caiuEu=0;send('hello',{});sendState();setToast('Conexão de volta!');ui()}})}
@@ -78,4 +79,4 @@ async function leaveTable(quiet){
   vCloseAll();if(net){try{await net.leave()}catch(e){}}net=null;mySeat=null;mesaCode='';
   if(!quiet){esqueceUltima();mode='local';st=fresh();anim=null;pending=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}ui()}
 }
-setInterval(()=>{if(mode==='online'&&!anim&&st.turn===mySeat)sendState()},4000);
+setInterval(()=>{if(mode==='online'&&!anim&&atirador()===mySeat)sendState()},4000);

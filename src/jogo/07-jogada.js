@@ -3,7 +3,7 @@ const on8=()=>{if(st.mode&&st.mode!=='8')return false;const g=st.groups[st.turn]
 function autoCall(B){const e=B.find(b=>b.n===8);if(!e||e.in)return 0;let dx=e.x-B[0].x,dy=e.y-B[0].y;const p=predict(B,B[0],aim);
   if(p.hit&&p.hit.n===8){dx=e.x-p.x;dy=e.y-p.y}const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;let best=0,bs=1e9;
   PK.forEach((q,i)=>{const vx=q[0]-e.x,vy=q[1]-e.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx),sc=along>0?perp:1e6+Math.hypot(vx,vy);if(sc<bs){bs=sc;best=i}});return best}
-const canAct=()=>!anim&&st.winner==null&&bothHere()&&(mode==='local'?!botTurn():st.turn===mySeat);
+const canAct=()=>!anim&&st.winner==null&&bothHere()&&(mode==='local'?!botTurn():atirador()===mySeat);
 function newEx(k,d){return k===8?{icel:1}:k===9?{rw:1}:k===10&&Array.isArray(d.pt)&&d.pt.length===2?{pt:d.pt.map(q=>[Math.max(0,Math.min(W,+q[0]||0)),Math.max(0,Math.min(H,+q[1]||0)),+q[2]||0])}:k===11?{gv:Math.max(0,Math.min(5,d.gv|0))}:k===12?{cl:1}:{}}
 function magicEx(k,mo,cd,sl){if(k===6)return mo===1?{zap:1}:{fire:1};if(mo===1)return{seal:1};if(mo===2)return{};cd=cd>=0&&cd<4?cd:0;return{card:cd,cv:cd===0?(sl%2?-.8:.8):0,ice:cd===1,twice:cd===2,sleep:cd===3?Math.max(0,Math.min(15,sl)):0}}
 function shoot(p){
@@ -31,7 +31,7 @@ function shoot(p){
 function doRewind(remote){if(!anim||(!remote&&(!anim.local||!anim.rw)))return;if(!remote){rwBlock=true;if(mode==='online')send('rew',{seq:st.seq})}rw={h:anim.hist,i:anim.hist.length-1};anim=null;strokeFx=null;snd('magic',0);banner('VOLTOU NO TEMPO!','mire de novo · o próximo não volta');ui()}
 function finish(){
   const a=anim;anim=null;
-  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;if(mode==='local'&&treino)treinoFix();sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner),true).then(()=>{if(RANK())setTimeout(()=>showEloResult(6),1500)})}
+  if(a.local){const prev=st;st=judge(prev,a.B,a.log);st.seq=prev.seq+1;if(st.dup&&st.turn!==prev.turn){st.ord=[...(prev.ord||[0,0])];st.ord[prev.turn]^=1}if(mode==='local'&&treino)treinoFix();sendState();if(prev.winner==null&&st.winner!=null)saveMatch(seatName(st.winner),seatName(1-st.winner),true).then(()=>{if(RANK())setTimeout(()=>showEloResult(6),1500)})}
   else{st={...st,B:clone(a.B)};if(pending){st=pending;pending=null}}
   call=-1;manualCall=false;
   spin={x:0,y:0};look=0;drawSpin();setElev(0);ui();

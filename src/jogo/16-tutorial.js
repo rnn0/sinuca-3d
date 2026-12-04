@@ -13,13 +13,15 @@ function tutTick(){if(tutI<0||menuOn())return;const f=TUT[tutI][2];if(f&&!tutWai
 $('tut-n').onclick=()=>tutGo(tutI+1);$('tut-s').onclick=()=>tutGo(TUT.length);
 $('m-tut').onclick=()=>{startLocal(0,true,'8');chalkN=0;tutGo(0)};
 $('again').onclick=newGame;
-function setMode(md){if(!MODOS[md]||anim)return;if(mode==='online'&&(RANK()||!(mySeat===0||mySeat===1)))return;gameMode=md;try{localStorage.setItem('sinuca-modo',md)}catch(e){}uiModo();
+function setMode(md){if(!MODOS[md]||anim)return;if(mode==='online'&&(RANK()||!jog(mySeat)))return;gameMode=md;try{localStorage.setItem('sinuca-modo',md)}catch(e){}uiModo();
   if(mode==='online'||menuStarted){st=fresh(0,st.seq+1,md);st.msg=mode==='local'&&treino?trMsg(md):`Modo ${MODOS[md]}. ${nick(0)} abre.`;botBusy=false;sendState();ui()}}
 function uiModo(){document.querySelectorAll('#m-md [data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===gameMode))}
 document.querySelectorAll('#m-md [data-md]').forEach(b=>b.onclick=()=>{gameMode=b.dataset.md;try{localStorage.setItem('sinuca-modo',gameMode)}catch(e){}uiModo()});uiModo();
+$('dp').onclick=()=>{if(anim||RANK())return;if(mode==='online'?!jog(mySeat):botLvl||treino)return;dupla=!st.dup;
+  st=fresh(0,st.seq+1,st.mode);st.msg=dupla?'Duplas 2x2: Jogador 1 e 3 contra 2 e 4. A vez passa 1, 2, 3, 4; quem encaçapa continua.':'Partida de dois jogadores.';botBusy=false;sendState();ui()};
 $('md').onclick=()=>{const k=Object.keys(MODOS);setMode(k[(k.indexOf(st.mode)+1)%k.length])};
-$('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1,st.mode);botBusy=false;ui()};
-$('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;st=fresh(0,st.seq+1,st.mode);if(treino)st.msg=trMsg(st.mode);botBusy=false;ui()};
+$('bot').onclick=()=>{if(mode!=='local'||anim)return;botLvl=(botLvl+1)%4;if(botLvl)dupla=false;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}st=fresh(0,st.seq+1,st.mode);botBusy=false;ui()};
+$('tr').onclick=()=>{if(mode!=='local'||anim)return;treino=!treino;if(treino)dupla=false;st=fresh(0,st.seq+1,st.mode);if(treino)st.msg=trMsg(st.mode);botBusy=false;ui()};
 const sp=$('spin'),sx=sp.getContext('2d');
 function drawSpin(){sx.clearRect(0,0,128,128);const g=sx.createRadialGradient(48,44,4,64,64,62);g.addColorStop(0,'#fff');g.addColorStop(1,'#bdb6a6');
   sx.fillStyle=g;sx.beginPath();sx.arc(64,64,60,0,7);sx.fill();sx.strokeStyle='rgba(0,0,0,.2)';sx.beginPath();sx.moveTo(64,10);sx.lineTo(64,118);sx.moveTo(10,64);sx.lineTo(118,64);sx.stroke();
@@ -36,7 +38,7 @@ $('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxy23456789';let c=$('pvt').che
 $('jn').onclick=()=>joinTable($('cin').value);
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable($('cin').value)});
 $('lv').onclick=()=>leaveTable(false);
-for(const s of[0,1])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(!seatPeer(s)&&!segurada(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
+for(const s of[0,1,2,3])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(jog(s)&&!seatPeer(s)&&!segurada(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
 $('mic').onclick=toggleMic;
 try{const v=+localStorage.getItem('sinuca-cor');if(v>=0&&v<6&&localStorage.getItem('sinuca-cor')!==null)myCor=v}catch(e){}
 CORES.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(i===myCor?' on':'');b.style.background=c;b.setAttribute('aria-label','Camisa cor '+(i+1));

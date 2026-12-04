@@ -8,9 +8,10 @@ function pips(s){
 }
 function uiLobby(){
   const on=mode==='online'&&!!net;$('lobby').classList.toggle('hide',!on);if(!on)return;
-  for(const s of[0,1]){const mine=mySeat===s,p=mine?null:seatPeer(s),b=$('sb'+s);$('sn'+s).textContent=(mine?seatName(s)+' (você)':p?seatName(s):'vaga')+(RANK()&&(mine||p)?' · '+eloOf(seatName(s)).elo+' Elo':'');
+  document.querySelectorAll('#lobby .seat.dup').forEach(e=>e.classList.toggle('hide',!st.dup));
+  for(const s of assentos()){const mine=mySeat===s,p=mine?null:seatPeer(s),b=$('sb'+s);$('sn'+s).textContent=(mine?nomeAssento(s)+' (você)':p?nomeAssento(s):'vaga')+(RANK()&&(mine||p)?' · '+eloOf(nomeAssento(s)).elo+' Elo':'');
     b.classList.toggle('hide',!mine&&!!p);b.textContent=mine?'Levantar':'Sentar'}
-  const specs=net.peers().filter(p=>p.kind==='viewer'&&!(p.presence&&(p.presence.seat===0||p.presence.seat===1))).map(p=>p.sameTab?(clean($('nick').value)||'Você')+' (você)':clean(p.presence&&p.presence.nick)||'Visitante');
+  const specs=net.peers().filter(p=>p.kind==='viewer'&&!(p.presence&&jog(p.presence.seat))).map(p=>p.sameTab?(clean($('nick').value)||'Você')+' (você)':clean(p.presence&&p.presence.nick)||'Visitante');
   $('spl').textContent=specs.length?specs.join(', '):'ninguém';
   $('mic').classList.toggle('hide',!voiceOK);$('mic').textContent=micOn?'Microfone ligado (clique para mutar)':'Ligar microfone';
   const vp=$('vpl');vp.textContent='';let n=0,falando=[];
@@ -19,11 +20,12 @@ function uiLobby(){
     b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
   if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
-function ui(){uiBot();sagPub();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('md').disabled=RANK()||mode==='online'&&!(mySeat===0||mySeat===1);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
-  for(const s of[0,1]){$('n'+s).textContent=seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
+function ui(){uiBot();sagPub();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('dp').textContent='Duplas 2x2: '+(st.dup?'sim':'não');$('dp').setAttribute('aria-pressed',!!st.dup);$('dp').disabled=RANK()||(mode==='online'?!jog(mySeat):!!botLvl||treino);$('md').disabled=RANK()||mode==='online'&&!jog(mySeat);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
+  for(const s of[0,1]){$('n'+s).textContent=st.dup?[s,s+2].map(k=>nomeAssento(k)+(mode==='online'&&k===mySeat?' (você)':'')).join(' e '):seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
     $('g'+s).textContent=st.mode==='sb'?(st.pts?.[s]|0)+' pontos':st.mode==='9'?'9 bolas'+((st.fl?.[s]|0)?' · '+st.fl[s]+(st.fl[s]>1?' faltas':' falta'):''):st.groups[s]?'Bolas '+st.groups[s]:'Mesa aberta';$('p'+s).classList.toggle('on',st.winner==null&&st.turn===s);pips(s)}
   let m=st.msg||`${seatName(st.turn)} abre. Posicione a branca ${st.mode==='sb'?'no D':'atrás da linha'} e taque.`;
-  const mr=msgRede();if(mr)m=mr;else if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem dois jogadores.':'Esperando o adversário entrar na mesa…';
+  if(st.dup&&st.winner==null&&!anim&&!m.includes(nomeAssento(atirador())))m='Vez de '+nomeAssento(atirador())+(mode==='online'&&atirador()===mySeat?' (você)':'')+'. '+m;
+  const mr=msgRede();if(mr)m=mr;else if(mode==='online'&&!bothHere())m=mySeat===-1?'Você está assistindo: a mesa já tem '+(st.dup?'quatro':'dois')+' jogadores.':st.dup?'Esperando os quatro jogadores sentarem…':'Esperando o adversário entrar na mesa…';
   else if(Date.now()<toastUntil)m=toast;
   else if(anim)m='Bolas rolando…';
   else if(botTurn())m=(st.msg?st.msg+' ':'')+'O bot está pensando…';
@@ -32,13 +34,13 @@ function ui(){uiBot();sagPub();applyMode();$('md').textContent='Modo: '+MODOS[st
   else if(canAct()&&st.mode==='sb')m=(st.msg?st.msg+' ':'')+(st.sbf?'Tacada livre: qualquer bola vale.':`Bola da vez: ${lowest(st.B)}. Mirar outra é tacada de penalidade (errar dá 7 ao adversário).`);
   $('msg').textContent=m;$('msg').classList.toggle('f',!!st.foul&&!anim);
   $('over').classList.toggle('on',st.winner!=null&&!anim);if(st.winner!=null)$('wtxt').textContent=`${seatName(st.winner)} venceu!`;
-  $('again').disabled=mode==='online'&&!(mySeat===0||mySeat===1);
+  $('again').disabled=mode==='online'&&!jog(mySeat);
   const ok=canAct();for(const id of['go','al','ar','gz','fcr'])$(id).disabled=!ok;$('wk').disabled=!canWalk()&&!walking;$('wk').title=canWalk()?'':'Disponível para quem está assistindo numa mesa online';$('ck').style.width=Math.round(chalk*100)+'%';
   const on=mode==='online';$('code').classList.toggle('hide',!on);if(!window.claude&&room)$('cp').classList.toggle('hide',!on);$('lv').classList.toggle('hide',!on);
   uiLobby();
   $('mode').textContent=on?'Mesa online '+$('code').textContent:'Modo local: dois jogadores no mesmo aparelho';
   if(room){if(on){const n=net?net.peers().filter(p=>p.kind==='viewer').length:0;
-      $('nst').textContent=`Mesa ${$('code').textContent}: ${n} na sala. ${mySeat===0||mySeat===1?'Você é o '+(mySeat?'jogador 2':'jogador 1')+'.':''} Passe o código para seu amigo abrir esta mesma página e entrar.`}
+      $('nst').textContent=`Mesa ${$('code').textContent}: ${n} na sala. ${jog(mySeat)?'Você é o jogador '+(mySeat+1)+'.':''} Passe o código para seu amigo abrir esta mesma página e entrar.`}
     else $('nst').textContent='Crie uma mesa e passe o código de 4 letras, ou digite o código que recebeu.'}
 }
 const cv=rd.domElement,rc=new T.Raycaster(),tablePlane=new T.Plane(new T.Vector3(0,1,0),-R);
