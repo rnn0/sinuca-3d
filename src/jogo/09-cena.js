@@ -151,7 +151,8 @@ const fan=new T.Group();fan.position.set(1000,CY-90,-650);scene.add(fan);
   for(let i=0;i<3;i++){const b=new T.Mesh(new T.BoxGeometry(300,4,52),std({map:woodBT,roughness:.5}));b.position.set(Math.cos(i*2.094)*170,-6,Math.sin(i*2.094)*170);b.rotation.y=-i*2.094;fan.add(b)}}
 // balcão com azulejo, inox, estufa de salgados e banquetas
 box(2400,430,170,faceMats(tileT,2400,430,170,236,.3),-500,FY+215,-RZ+520);
-box(2440,16,210,std({color:'#c9ccd0',metalness:.8,roughness:.25}),-500,FY+438,-RZ+515);
+{const mInox=std({color:'#c9ccd0',metalness:.85,roughness:.22}),tp=rplate(2440,210,16,14,mInox);tp.rotation.x=-Math.PI/2;tp.position.set(-500,FY+438,-RZ+515);scene.add(tp);
+  /* rodapé escuro recuado e friso de inox na quina do azulejo */box(2380,34,160,std({color:'#2a2522',roughness:.7}),-500,FY+17,-RZ+512);box(2404,10,6,mInox,-500,FY+425,-RZ+606)}
 box(520,170,160,std({color:'#e8f4f8',transparent:true,opacity:.25,roughness:.05,metalness:.1}),-250,FY+531,-RZ+515);
 box(520,8,160,std({color:'#b9b9b9',metalness:.7,roughness:.3}),-250,FY+620,-RZ+515);
 {const mC=std({color:'#c87a2e',roughness:.7});for(let i=0;i<9;i++){const x=-450+(i%5)*95+(i>4?45:0),z=-RZ+480+(i>4?60:0);
@@ -288,7 +289,7 @@ function rplate(w,h,t,r,m){const sh=new T.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y)
   sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);const b=Math.min(3,t/3),g=new T.ExtrudeGeometry(sh,{depth:t-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:2,curveSegments:6});
   g.translate(0,0,-(t-2*b)/2);return new T.Mesh(g,m)}
 function plasticSet(x,z,rot){const gp=new T.Group();gp.position.set(x,FY,z);gp.rotation.y=rot;scene.add(gp);
-  const top=new T.Mesh(new T.BoxGeometry(280,10,280),[mRed,mRed,std({map:topT,roughness:.45}),mRed,mRed,mRed]);top.position.y=284;gp.add(top);box(260,30,260,mRed,0,265,0,gp);
+  const top=rplate(280,280,12,36,mRed);top.rotation.x=-Math.PI/2;top.position.y=284;gp.add(top);const lg=new T.Mesh(new T.PlaneGeometry(220,220),std({map:topT,roughness:.45}));lg.rotation.x=-Math.PI/2;lg.position.y=290.3;gp.add(lg);const sk=rplate(262,262,30,30,mRed);sk.rotation.x=-Math.PI/2;sk.position.y=265;gp.add(sk);
   for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=new T.Mesh(new T.CylinderGeometry(8,10,260,8),mRed);l.position.set(a*115,130,b*115);l.rotation.set(b*.05,0,-a*.05);gp.add(l)}
   for(const[cx,cz,ry]of[[0,230,Math.PI],[0,-230,0],[230,0,-Math.PI/2]]){const ch=new T.Group();ch.position.set(cx,0,cz);ch.rotation.y=ry;gp.add(ch);const se=rplate(170,170,10,34,mRed);se.rotation.x=-Math.PI/2;se.position.y=175;ch.add(se);
     const bk=rplate(170,190,9,46,mRed);bk.position.set(0,275,-88);bk.rotation.x=-.12;ch.add(bk);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=new T.Mesh(new T.CylinderGeometry(6,7,175,6),mRed);l.position.set(a*72,87,b*72);ch.add(l)}}
