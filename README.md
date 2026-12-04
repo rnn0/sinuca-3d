@@ -87,6 +87,11 @@ Saindo pela porta do Bar do Zé:
 3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC); em algumas redes mais fechadas (4G, empresa) a conexão pode não fechar.
 4. **Avatares:** cada pessoa aparece no boteco com um avatar 3D e o nome em cima (fica verde quando ela fala). No painel **Seu personagem** dá para escolher corpo (masculino ou feminino), 9 cabelos (curto, raspado, moicano, black power, comprido, rabo de cavalo, coque, careca, boné), cor do cabelo, tom de pele e cor da camisa, com prévia 3D. Fica salvo no navegador.
 
+## Desempenho e arquivos locais
+- Three.js, supabase-js e as fontes Barlow ficam em `lib/` (com as licenças): o jogo abre sem CDN, só o online precisa de internet.
+- Qualidade gráfica: Baixa desliga as sombras e usa 0,75x de resolução; Média usa sombra 1024; Alta, sombra 2048 e resolução cheia. Na Automática, um PC lento primeiro perde resolução e depois as sombras.
+- Opções > Limite de FPS (sem limite, 60 ou 30) para economizar bateria.
+
 ## Rodar / publicar
 
 É um site estático: `index.html` + `config.js`. Não tem build.

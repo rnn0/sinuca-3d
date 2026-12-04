@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sinuqueira Raiz</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* fontes e bibliotecas ficam no próprio site (lib/): o jogo abre sem CDN, como vai ser no app da Steam */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(lib/fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(lib/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(lib/fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(lib/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(lib/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 /* VOICE: salão de sinuca de bairro à noite, direto e jogável
    IDEA: a cena 3D é o próprio salão; o placar flutua como no jogo original
    PICTURE: mesa de madeira sob luminárias, bar com garrafas, porta, alvo de dardos e sofá
@@ -172,6 +176,7 @@ body:has(.menu.on) .ctl,body:has(#pages.on) .ctl{visibility:hidden}
         <label>Voz do chat <input type="range" id="o-voz" min="0" max="100"></label>
         <label>Sensibilidade da mira <input type="range" id="o-sen" min="25" max="250"></label>
         <label>Qualidade gráfica <select id="o-q"><option value="0">Automática</option><option value="1">Baixa</option><option value="2">Média</option><option value="3">Alta</option></select></label>
+        <label>Limite de FPS <select id="o-fps"><option value="0">Sem limite</option><option value="60">60</option><option value="30">30 (economiza bateria)</option></select></label>
         <button class="g" id="m-vt">Voltar</button>
       </div>
     </div></div>
@@ -215,6 +220,7 @@ body:has(.menu.on) .ctl,body:has(#pages.on) .ctl{visibility:hidden}
   <details class="rules" id="cred"><summary>Créditos</summary><ul>
     <li>Jogo: Renan (rnn0).</li>
     <li>Gráficos 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128, licença MIT.</li>
+    <li>Rede: supabase-js 2.119, licença MIT. Fontes Barlow e Barlow Condensed, licença SIL Open Font License.</li>
     <li>Sons de sinuca: pacote "Pool And Billiards SFX", de Suraj Kispotta, domínio público (CC0).</li>
     <li>Fontes: Barlow e Barlow Condensed, de Jeremy Tribby, SIL Open Font License.</li>
     <li>Online: <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> (supabase-js, licença MIT).</li>
@@ -259,8 +265,8 @@ body:has(.menu.on) .ctl,body:has(#pages.on) .ctl{visibility:hidden}
   </div>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -585,7 +591,7 @@ function supaRoom(){
   }};
 }
 /* ---------- áudio (sintetizado) ---------- */
-let AMB=null,MUS=null,OPC={vol:100,amb:100,mus:60,voz:100,sen:100,q:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
+let AMB=null,MUS=null,OPC={vol:100,amb:100,mus:60,voz:100,sen:100,q:0,fps:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
 let AC=null,MG=null,NB=null,muted=false,sT=0,sB=0;const lastS={};
 try{muted=localStorage.getItem('sinuca-mute')==='1'}catch(e){}
 /* sons gravados (Pool And Billiards SFX, Suraj Kispotta, CC0) */
@@ -1615,7 +1621,9 @@ function walkStep(dt){
 if(/[?&]debug\b/.test(location.search)){window.__scene=scene;window.__rd=rd;window.__dbg=f=>eval(f)}if(/[?&]debug\b/.test(location.search))window.__cam=(x,y,z,yw,pt)=>{if(!freeCam)toggleFree();fpos.set(x,y,z);fyaw=yw;fpit=pt};
 /* laço principal */
 let last=performance.now(),firstCam=true,pfN=0,pfT=performance.now(),pxR=Math.min(1.5,devicePixelRatio||1);
+let lastR=0;
 function frame(t){
+  if(OPC.fps&&t-lastR<1000/OPC.fps-2){requestAnimationFrame(frame);return}lastR=t;/* limite de FPS (economiza bateria; Steam Deck a 30) */
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){let vm=0;for(const b of anim.B)if(!b.in)vm=Math.max(vm,Math.abs(b.vx||0)+Math.abs(b.vy||0));const k=Math.max(1,Math.ceil(vm*STEP/(R*.5)));for(let i=0;i<k;i++)step(anim.B,STEP/k,anim.log);anim.acc-=STEP;n+=k}if(anim.log.air&&anim.log.landed&&!anim.lsnd){anim.lsnd=1;snd('land',1.6,anim.B[0].x,anim.B[0].y)}
     if(anim.log.thAt&&!anim.thFx){anim.thFx=1;boltFx(anim.log.thAt[0],anim.log.thAt[1]);boltFx(anim.log.thAt[0],anim.log.thAt[1]);snd('crit',2.1,anim.log.thAt[0],anim.log.thAt[1]);shake=.7}
@@ -1701,7 +1709,7 @@ function frame(t){
   cueNow=null;{const L=[cue,gun,null,null,gxCue,starW,mageW,null,iceW,timeW,ptlW,gravW,clnW];for(let i=0;i<L.length;i++)if(L[i]&&L[i].visible){cueNow=L[i];cueNowK=i;break}}
   trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
-  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}}
+  if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}else if(!OPC.q&&!OPC.fps&&ms>30&&pxR<=.75&&rd.shadowMap.enabled){setShadows(false)}}/* PC fraco: primeiro baixa a resolução, depois tira as sombras */
   rd.render(scene,cam);requestAnimationFrame(frame);
 }
 
@@ -1849,12 +1857,14 @@ $('m-2p').onclick=()=>startLocal(0,false);$('m-tr').onclick=()=>startLocal(0,tru
 $('m-on').onclick=()=>{goTo('online');setTimeout(()=>$('nick').focus(),400)};
 $('m-pe').onclick=()=>goTo('pers');$('m-cr').onclick=()=>goTo('cred');$('m-x').onclick=()=>openMenu(false);$('mnu').onclick=()=>openMenu(true);
 function saveOpc(){try{localStorage.setItem('sinuca-opc',JSON.stringify(OPC))}catch(e){}}
-function applyQ(){const d=devicePixelRatio||1,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][OPC.q|0];pxR=v;rd.setPixelRatio(v);resize()}
-$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0};
+function setShadows(on,size=2048){const sm=spotL.shadow;if(on&&sm.mapSize.x!==size){sm.mapSize.set(size,size);if(sm.map){sm.map.dispose();sm.map=null}}
+  if(rd.shadowMap.enabled===on)return;rd.shadowMap.enabled=on;spotL.castShadow=on;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}
+function applyQ(){const d=devicePixelRatio||1,q=OPC.q|0,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][q];pxR=v;rd.setPixelRatio(v);setShadows(q!==1,q===2?1024:2048);resize()}
+$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0;$('o-fps').value=OPC.fps|0};
 $('m-vt').onclick=()=>{$('m-sub').textContent='Escolha como jogar';$('m-opc').classList.add('hide');$('m-main').classList.remove('hide')};
 for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
   if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='mus'&&MUS)MUS.gain.value=OPC.mus/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
-$('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};
+$('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};$('o-fps').onchange=e=>{OPC.fps=+e.target.value;saveOpc()};
 function tkMenu(on){if(on&&(stroke||charge))return;if(on&&RANK()){setToast('No ranqueado só vale o taco normal.');return}$('tkm').classList.toggle('on',on);if(!on)return;
   const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(TOFF.includes(i)||i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
     b.innerHTML='<b></b><small></small>';b.firstChild.textContent=n+(i===4?' ✨':'');b.lastChild.textContent=TDESC[i];b.onclick=()=>{setCue(i);tkMenu(false)};g.appendChild(b)})}
