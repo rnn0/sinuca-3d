@@ -7,7 +7,7 @@ async function saguaoStart(){if(!room||sag||window.claude)return;
   sag.onPeers(()=>{mesasUI();uiAmigos()});sag.on('convite',onConvite);sagKey='';sagPub()}
 function sagPub(){if(!sag)return;const pub=mode==='online'&&!!net&&!!mesaCode&&mesaCode[0]!=='z';
   const em=mode==='online'&&!!net&&!!mesaCode;// apelido vai sempre (amigos veem quem está online); o código só se a mesa for pública
-  const p={n:clean($('nick').value)||null,c:pub?mesaCode:null,s:em?(jog(mySeat)?mySeat:-1):null,d:em&&st.dup?1:null,md:em?st.mode||'8':null,f:em&&st.winner!=null?1:null,j:em?1:null};
+  const p={n:lgpdOk()&&clean($('nick').value)||null,c:pub?mesaCode:null,s:em?(jog(mySeat)?mySeat:-1):null,d:em&&st.dup?1:null,md:em?st.mode||'8':null,f:em&&st.winner!=null?1:null,j:em?1:null};
   const k=JSON.stringify(p);if(k===sagKey)return;sagKey=k;sag.presence(p).catch(()=>{})}
 function mesasLista(){const m=new Map();if(!sag)return[];
   for(const p of sag.peers()){const x=p.presence||{};if(p.sameTab||!/^[a-y0-9][a-z0-9]{3}$/.test(x.c||''))continue;

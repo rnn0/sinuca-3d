@@ -68,6 +68,11 @@ Escolha no menu (M) ou no botão **Modo** embaixo da mesa (online, só quem est�
 - **9 bolas**: bolas 1 a 9 em losango; acerte sempre a menor primeiro; a 9 numa tacada válida vence; toda falta dá bola na mão; três faltas seguidas perdem.
 - **Sinuca brasileira**: 7 bolas que valem de 1 a 7 (vermelha a preta). Matar a bola da vez soma e ela sai; ganha uma tacada livre, em que qualquer bola soma e volta para a marca. Mirar em outra bola fora da tacada livre é tacada de penalidade: errar dá 7 pontos ao adversário. Branca na caçapa: 7 pontos e branca no D. Quando a preta cai por último, ganha quem tem mais pontos.
 
+## Privacidade (LGPD)
+- Política de privacidade e termos de uso no menu (**Privacidade**). O e-mail de contato vem de `contato` em `public/config.js`.
+- Antes do primeiro online (entrar em mesa, fila, criar conta) aparece um aviso com o que fica visível e a idade mínima (13 anos). Só depois disso o jogo cria a conta anônima e anuncia o apelido no saguão. Mudar `LGV` em `src/jogo/15c-privacidade.js` faz o aviso aparecer de novo.
+- **Baixar meus dados** gera um JSON com o que está no navegador e no banco; **Apagar meus dados e minha conta** apaga a conta, os apelidos, o Elo e os amigos, troca o apelido por "(apagado)" nas partidas dos adversários e limpa o navegador. No banco, isso usa `supabase/privacidade.sql` (rodar depois de `amigos.sql`).
+
 ## Duplas 2x2
 Botão **Duplas 2x2** na barra (vale em qualquer modo, online ou no mesmo PC; não vale no ranqueado nem contra o bot). Jogadores 1 e 3 formam uma dupla e 2 e 4 a outra. A vez passa na ordem 1, 2, 3, 4: quem encaçapa continua; quando a dupla perde a vez, o próximo dela joga na volta seguinte. Online, a mesa espera os quatro sentarem. Partidas de duplas não entram no placar nem no Elo.
 

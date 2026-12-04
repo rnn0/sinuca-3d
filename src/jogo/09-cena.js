@@ -178,7 +178,7 @@ async function uiConta(){const u=await contaUser(),ok=temConta(u);$('cst').textC
 const errConta=e=>{const m=String(e&&e.message||e||'');return/invalid login/i.test(m)?'E-mail ou senha errados.':/already|registered|exists/i.test(m)?'Esse e-mail já tem conta: use Entrar.':/not confirmed/i.test(m)?'Confirme o e-mail (link que chegou) e depois clique em Entrar.':/password/i.test(m)?'Senha fraca: use pelo menos 6 caracteres.':/rate|too many/i.test(m)?'Muitas tentativas. Espere um pouco.':/email/i.test(m)?'E-mail inválido.':'Não deu certo: '+m.slice(0,80)};
 async function transferirApelidos(){const d=db();let t=null;try{t=localStorage.getItem('sinuca-transf')}catch(e){}if(!d||!t||!temConta(await contaUser()))return;
   try{const{error}=await d.rpc('concluir_transferencia',{p_token:t});if(!error)try{localStorage.removeItem('sinuca-transf')}catch(e){}}catch(e){}}
-async function contaAcao(criar){const d=db(),em=$('cem').value.trim(),pw=$('cpw').value,ms=$('cms');if(!d||!d.auth){ms.textContent='Contas só no site online.';return}
+async function contaAcao(criar){if(!lgpdOk()){lgpdPede(()=>contaAcao(criar));return}const d=db(),em=$('cem').value.trim(),pw=$('cpw').value,ms=$('cms');if(!d||!d.auth){ms.textContent='Contas só no site online.';return}
   if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){ms.textContent='Digite um e-mail e uma senha de pelo menos 6 caracteres.';return}
   ms.textContent=criar?'Criando conta…':'Entrando…';$('ccr').disabled=$('cen').disabled=true;
   try{await ensureAuth();const u=await contaUser();if(u&&u.is_anonymous){const r=await d.rpc('preparar_transferencia');if(!r.error&&r.data)try{localStorage.setItem('sinuca-transf',r.data)}catch(e){}}
