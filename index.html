@@ -312,7 +312,8 @@ function step(B,dt,log){
       if(b.sleep||a.sleep){const q=vn*(1+EB);if(b.sleep){a.vx-=q*nx;a.vy-=q*ny}else{b.vx=(b.vx||0)+q*nx;b.vy=(b.vy||0)+q*ny}snd('ball',vn,(a.x+b.x)/2,(a.y+b.y)/2);if(a.n===0&&log.first==null)log.first=b.n;continue}
       if(a.n===0&&log.fire&&log.first==null){b.vx=(b.vx||0)+vn*nx;b.vy=(b.vy||0)+vn*ny;b.burnt=true;log.first=b.n;snd('ball',vn,b.x,b.y);continue}
       const cueV=a.n===0?Math.hypot(a.vx||0,a.vy||0):0;
-      a.frz=b.frz=false;const im=vn*(1+EB)/2;a.vx=(a.vx||0)-im*nx;a.vy=(a.vy||0)-im*ny;b.vx=(b.vx||0)+im*nx;b.vy=(b.vy||0)+im*ny;snd('ball',vn,(a.x+b.x)/2,(a.y+b.y)/2);
+      a.frz=b.frz=false;const im=vn*(1+EB)/2;a.vx=(a.vx||0)-im*nx;a.vy=(a.vy||0)-im*ny;b.vx=(b.vx||0)+im*nx;b.vy=(b.vy||0)+im*ny;
+      {/* throw: o atrito entre as bolas desvia um pouco a bola atingida (corte e efeito lateral) */const vt=((a.vx||0)-(b.vx||0))*-ny+((a.vy||0)-(b.vy||0))*nx-(a.n===0&&log.first==null?(log.sx||0)*cueV*.3:0),mu=.01+.08*Math.exp(-vn/900),dt_=Math.sign(vt)*Math.min(mu*im,Math.abs(vt)/7);if(dt_){a.vx-=-ny*dt_;a.vy-=nx*dt_;b.vx+=-ny*dt_;b.vy+=nx*dt_}}snd('ball',vn,(a.x+b.x)/2,(a.y+b.y)/2);
       if(a.n===0&&log.zap){let k=null,kd=1e9;for(const o of B){if(o.in||o===a||o===b||o.ghost)continue;const dd=(o.x-b.x)**2+(o.y-b.y)**2;if(dd<kd){kd=dd;k=o}}
         if(k){const dd=Math.sqrt(kd)||1;k.vx=(k.vx||0)+(k.x-b.x)/dd*vn*.5;k.vy=(k.vy||0)+(k.y-b.y)/dd*vn*.5;log.zaps.push([b.n,k.n])}}
       if(a.n===0&&log.ice&&log.first==null)b.ice=true;
@@ -323,7 +324,7 @@ function step(B,dt,log){
     for(const[x1,y1,x2,y2]of segs){const ex=x2-x1,ey=y2-y1,l2=ex*ex+ey*ey;let t=((b.x-x1)*ex+(b.y-y1)*ey)/l2;t=t<0?0:t>1?1:t;
       const px=x1+ex*t,py=y1+ey*t,dx=b.x-px,dy=b.y-py,d2=dx*dx+dy*dy;if(d2>=R*R||d2===0)continue;
       const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=px+nx*R;b.y=py+ny*R;const vn=(b.vx||0)*nx+(b.vy||0)*ny;if(vn>=0)continue;
-      b.frz=false;b.vx=(b.vx-2*vn*nx)*EC;b.vy=(b.vy-2*vn*ny)*EC;snd('rail',-vn,b.x,b.y);if(log.first!=null)log.rail=true;
+      b.frz=false;{/* tabela: bate forte perde mais; o atrito tira um pouco do deslize */const en=.88-.18*Math.min(1,-vn/1800),tx=b.vx-vn*nx,ty=b.vy-vn*ny;b.vx=tx*.95-vn*en*nx;b.vy=ty*.95-vn*en*ny}snd('rail',-vn,b.x,b.y);if(log.first!=null)log.rail=true;
       if(b.n===0&&!log.railed){log.railed=true;if(log.sx){b.vx+=-ny*log.sx*vn*.35;b.vy+=nx*log.sx*vn*.35}}}
     const th=R*.8;if(b.x<-th||b.x>W+th||b.y<-th||b.y>H+th){b.in=true;b.vx=b.vy=0;log.pocketed.push(b.n);if(b.n===0)log.scratch=true;
       let p=PK[0],pi=0,bd=1e9;PK.forEach((q,i)=>{const dd=(q[0]-b.x)**2+(q[1]-b.y)**2;if(dd<bd){bd=dd;p=q;pi=i}});log.where[b.n]=pi;snd('pocket',0,b.x,b.y);if(!quietSim)fx.push({n:b.n,x:b.x,y:b.y,px:p[0],py:p[1],t:0})}}
