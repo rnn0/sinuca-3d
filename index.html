@@ -1144,7 +1144,7 @@ const SPEC=[[-1300,-760],[-900,-760],[-500,-760],[-100,-760],[1100,-650],[1500,-
 const hashS=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const avs=new Map();let shootSpot=null;
 const WAIT=[{x:-550,y:-270},{x:1550,y:770}];
-const HCOR=['#1d1410','#5a3620','#d8b25a','#a3431f','#b8b4ad','#2f6fc4','#e06aa8'],HNOMES=['Curto','Raspado','Moicano','Black power','Comprido','Rabo de cavalo','Coque','Careca','Boné'];
+const HCOR=['#1d1410','#5a3620','#d8b25a','#a3431f','#b8b4ad','#2f6fc4','#e06aa8'],HNOMES=['Curto','Raspado','Moicano','Black power','Comprido','Rabo de cavalo','Coque','Careca','Boné','Chanel','Topete','Espetado','Maria-chiquinha','Tranças','Dreads','Cacheado','Repartido de lado'],HALTO=[3,6,8,10,11,15];
 const PELES2=['#f1caa5','#e0b48c','#c8946a','#9a6a46','#6b4630'];
 // skins gratuitas: [nome,cor]; a cor da camisa continua sendo a do jogador
 // skins gratuitas (inspiradas em estilos de gênero, nada de personagem): a cor do time continua na camisa/gravata
@@ -1165,7 +1165,7 @@ const COBRE=[1,2,3,4,6,8,13];
 let stripeTx=null;const stripes=()=>{if(stripeTx)return stripeTx;const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');for(let y=0;y<64;y+=16){g.fillStyle='#fff';g.fillRect(0,y,4,8);g.fillStyle='#3a3a3a';g.fillRect(0,y+8,4,8)}
   stripeTx=new T.CanvasTexture(c);stripeTx.wrapS=stripeTx.wrapT=T.RepeatWrapping;stripeTx.repeat.set(1,3);stripeTx.encoding=T.sRGBEncoding;return stripeTx};
 const ci=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
-function readLook(o,d){o=o&&typeof o==='object'?o:{};return{b:ci(o.b,2,d.b),h:ci(o.h,9,d.h),hc:ci(o.hc,7,d.hc),s:ci(o.s,5,d.s),t:ci(o.t,TOPS.length,0),p:ci(o.p,CALCAS.length,0),c:ci(o.c,CHAPEUS.length,0),m:ci(o.m,LUVAS.length,0),f:ci(o.f,CALCADOS.length,0)}}
+function readLook(o,d){o=o&&typeof o==='object'?o:{};return{b:ci(o.b,2,d.b),h:ci(o.h,HNOMES.length,d.h),hc:ci(o.hc,7,d.hc),s:ci(o.s,5,d.s),t:ci(o.t,TOPS.length,0),p:ci(o.p,CALCAS.length,0),c:ci(o.c,CHAPEUS.length,0),m:ci(o.m,LUVAS.length,0),f:ci(o.f,CALCADOS.length,0)}}
 const lookKey=l=>[l.b,l.h,l.hc,l.s,l.t|0,l.p|0,l.c|0,l.m|0,l.f|0].join('.');
 /* geometria do corpo: peças do mesmo material viram um desenho só (mãos com dedos, cabeça com nariz e orelhas) */
 const _M4=new T.Matrix4(),_E=new T.Euler(),_Q=new T.Quaternion(),_V=new T.Vector3();
@@ -1188,7 +1188,7 @@ function shaped(h,y0,fn,open,segs=12){const g=open?new T.CylinderGeometry(1,1,h,
 const lerpP=(P,f)=>{if(f<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(f<=P[i][0]){const[a,ra]=P[i-1],[b,rb]=P[i];return ra+(rb-ra)*(f-a)/(b-a)}return P[P.length-1][1]};
 function makeAvatar(id,look,par=scene){
   look=look||{b:0,h:0,hc:0,s:hashS(id)%5};const F=look.b===1,TP=TOPS[look.t|0]||TOPS[0],pt=look.p|0,hat=look.c|0,gl=look.m|0,ft=look.f|0,PK=CALCAS[pt][2],GK=gl?LUVAS[gl][2]:0,FK=CALCADOS[ft][2];
-  const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8,map:TP.st?stripes():null}),skin=std({color:PELES2[look.s],roughness:.7}),jeans=std({color:F&&!pt?'#34406a':CALCAS[pt][1],roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hm=std({color:HCOR[look.hc],roughness:.85});
+  const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8,map:TP.st?stripes():null}),skin=std({color:PELES2[look.s],roughness:.7}),jeans=std({color:F&&!pt?'#34406a':CALCAS[pt][1],roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hm=std({color:HCOR[look.hc],roughness:.85,flatShading:true,side:T.DoubleSide});
   const shoe=std({color:CALCADOS[ft][1],roughness:FK==='l'?.25:.6}),hatM=hat?(CHAPEUS[hat][1]?std({color:CHAPEUS[hat][1],roughness:.8,side:hat===13?T.DoubleSide:T.FrontSide}):hm):null,
     glove=gl?std({color:LUVAS[gl][1],roughness:GK==='m'?.3:.7,metalness:GK==='m'||GK==='r'?.8:0}):null,
     over=TP.over?std({color:TP.over,roughness:.6,side:T.DoubleSide}):null,bodyM=TP.body?std({color:TP.body,roughness:.8}):shirt;
@@ -1218,17 +1218,33 @@ function makeAvatar(id,look,par=scene){
   const put=(par,geo,x,y,z,rx=0,m=hm,rz=0)=>{const o=mesh(geo,m,par);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;return o};
   const add=(...a)=>put(headIn,...a),addT=(...a)=>put(torso,...a);
   const cap=(th=Math.PI/2.2,r=hr+2)=>add(new T.SphereGeometry(r,20,12,0,Math.PI*2,0,th),0,headY+4,0,-.3);
-  switch(COBRE.includes(hat)&&[3,6,8].includes(look.h)?0:look.h){
-    case 0:cap();break;
-    case 1:cap(Math.PI/2.8,hr+.8);break;
-    case 2:cap(Math.PI/2.9,hr+.8);add(new T.BoxGeometry(14,26,hr*2),0,headY+hr-2,-4);break;
-    case 3:add(new T.SphereGeometry(hr+16,20,14),0,headY+22,-14);break;
-    case 4:cap();add(new T.BoxGeometry(hr*2+4,150,26),0,headY-58,-hr+8);add(new T.BoxGeometry(14,110,28),-hr+3,headY-38,4);add(new T.BoxGeometry(14,110,28),hr-3,headY-38,4);break;
-    case 5:cap();add(new T.SphereGeometry(15,12,10),0,headY+8,-hr-4);add(new T.CylinderGeometry(12,5,110,10),0,headY-48,-hr-12,.15);break;
-    case 6:cap();add(new T.SphereGeometry(23,14,12),0,headY+hr+10,-12);break;
-    case 7:break;
-    case 8:{const cm=std({color:'#20242c',roughness:.6});add(new T.SphereGeometry(hr+3,20,12,0,Math.PI*2,0,Math.PI/2.3),0,headY+6,0,-.1,cm);add(new T.BoxGeometry(70,4,52),0,headY+14,hr+12,.12,cm);break}
-  }
+  // cabelo: todas as peças num desenho só, facetado (low poly); estilos altos viram "Curto" debaixo de chapéu que cobre a cabeça
+  {const hs=COBRE.includes(hat)&&HALTO.includes(look.h)?0:look.h,G=[],P=Math.PI,X=(geo,...a)=>G.push(xf(geo,...a)),S=(r,w=14,h=9,th=P,ps=0,pl=P*2)=>new T.SphereGeometry(r,w,h,ps,pl,0,th);
+    const XQ=(geo,x,y,z,d,sx=1,sy=1,sz=1)=>{const e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize()));X(geo,x,y,z,e.x,e.y,e.z,sx,sy,sz)};
+    const cap=(th=P/2.2,r=hr+2)=>X(S(r,16,8,th),0,headY+4,0,-.3),side=()=>{for(const s of[-1,1])X(new T.BoxGeometry(6,24,13),s*hr*.95,headY-1,3)},
+      fringe=(w=1.2,y=.62,rx=-.5)=>X(new T.BoxGeometry(hr*w,11,10),0,headY+hr*y,hr*.74,rx),
+      dirAt=(a,b)=>new T.Vector3(Math.sin(b)*Math.sin(a),Math.cos(b),Math.sin(b)*Math.cos(a)),
+      spikes=(L,r,len)=>L.forEach(([a,b],i)=>{const d=dirAt(a,b);XQ(new T.ConeGeometry(r,len*(1-.12*(i%3)),5),d.x*(hr-2),headY+4+d.y*(hr-2),d.z*(hr-2),d)});
+    switch(hs){
+      case 0:cap();fringe(.9,.66,-.7);side();break;
+      case 1:cap(P/2.8,hr+.8);break;
+      case 2:cap(P/2.9,hr+.8);for(let i=-3;i<=3;i++){const a=i*.36-.15,d=new T.Vector3(0,Math.cos(a),Math.sin(a));XQ(new T.ConeGeometry(8,30-Math.abs(i)*2.5,4),0,headY+4+d.y*(hr+2),d.z*(hr+2),d)}break;
+      case 3:X(new T.IcosahedronGeometry(hr+19,1),0,headY+16,-8,0,0,0,1.06,.9,1);break;
+      case 4:cap();fringe(1,.6,-.6);X(new T.CylinderGeometry(hr+3,hr+9,140,10,1,true,P/2,P),0,headY-52,-2);for(const s of[-1,1])X(new T.BoxGeometry(13,100,24),s*(hr-1),headY-36,6,0,0,s*.05);break;
+      case 5:cap();X(S(10,8,6),0,headY+12,-hr-3);X(new T.CylinderGeometry(13,9,55,8),0,headY-8,-hr-12,.35);X(new T.CylinderGeometry(9,2,70,8),0,headY-66,-hr-15,-.1);break;
+      case 6:cap();fringe(.9,.66,-.7);X(new T.IcosahedronGeometry(22,1),0,headY+hr+8,-14);break;
+      case 7:break;
+      case 8:{const cm=std({color:'#20242c',roughness:.6});add(new T.SphereGeometry(hr+3,20,12,0,P*2,0,P/2.3),0,headY+6,0,-.1,cm);add(new T.BoxGeometry(70,4,52),0,headY+14,hr+12,.12,cm);side();break}
+      case 9:cap();X(S(hr+5,16,8,P*.6,P/2+.95,P*2-1.9),0,headY+2,-2,-.1);fringe(1.35,.52,-.25);break;
+      case 10:cap(P/2.5,hr+1);side();X(new T.IcosahedronGeometry(24,1),0,headY+hr*.82,hr*.42,-.3,0,0,1.45,.75,1.25);break;
+      case 11:cap();fringe(1,.62,-.5);spikes([[P,.35],[P-.8,.7],[P+.8,.7],[P-1.6,.9],[P+1.6,.9],[P,.95],[0,.2],[.9,.55],[-.9,.55],[P-2.3,1.05],[P+2.3,1.05],[P,1.35]],11,44);break;
+      case 12:cap();fringe(1.1,.6,-.5);for(const s of[-1,1]){X(S(9,8,6),s*(hr+3),headY+10,-10);X(new T.CylinderGeometry(13,3,85,8),s*(hr+12),headY-30,-12,0,0,s*.28)}break;
+      case 13:cap();fringe(1.1,.6,-.5);for(const s of[-1,1])for(let i=0;i<8;i++)X(new T.IcosahedronGeometry(9-i*.45,0),s*(hr*.78+i*.6),headY-14-i*15,-8+i*2.2);break;
+      case 14:cap();for(let i=0;i<15;i++){const a=P-2.05+i*4.1/14,L=70+((i*37)%5)*9;X(new T.CylinderGeometry(5,4,L,5),Math.sin(a)*(hr+1),headY-L/2+10,Math.cos(a)*(hr+1)-2)}break;
+      case 15:cap(P/2.3);fringe(1,.64,-.6);[[0,0],[0,.6],[1.2,.6],[-1.2,.6],[2.4,.7],[-2.4,.7],[P,.6],[.6,1.05],[-.6,1.05],[1.8,1.1],[-1.8,1.1],[P-.6,1.05],[P+.6,1.05],[P,1.4]].forEach(([a,b],i)=>{const d=dirAt(a,b);X(new T.IcosahedronGeometry(14+(i%3)*2,0),d.x*(hr+4),headY+4+d.y*(hr+4),d.z*(hr+4))});break;
+      case 16:cap();side();X(new T.IcosahedronGeometry(hr*.62,1),-13,headY+hr*.74,hr*.32,-.2,0,.35,1.45,.5,1.05);break;
+    }
+    if(G.length)mesh(mergeG(G),hm,headIn)}
   if(hat){const m=hatM,top=headY+hr,H=Math.PI/2;switch(hat){
     case 1:add(new T.SphereGeometry(hr+3,20,12,0,Math.PI*2,0,Math.PI/2.3),0,headY+6,0,-.1,m);add(new T.BoxGeometry(70,4,52),0,headY+14,hr+12,.12,m);break;
     case 2:add(new T.CylinderGeometry(hr*1.9,hr*1.9,4,20),0,top-hr*.45,0,0,m);add(new T.CylinderGeometry(hr*.95,hr*1.05,hr*.7,16),0,top-hr*.1,0,0,m);break;
