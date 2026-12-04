@@ -48,6 +48,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois jogadores no mesmo PC, treino, online, personagem, créditos e **Opções** (volume geral, ambiente do bar, voz do chat, sensibilidade da mira e qualidade gráfica, tudo salvo no navegador).
 
 **Tutorial:** no menu, "Como jogar" abre um treino guiado de 1 minuto (mirar, tacar, giz, efeito e bola na mão, tacos e menu). Cada passo avança sozinho quando você faz a ação.
+- A mesa ocupa a tela inteira, com os controles numa faixa embaixo. Personagem, regras, controles, créditos e o painel online abrem pelo menu, por cima do jogo (Esc volta).
+- Opções têm volume de **Música**: uma bossa de bar composta na hora pelo próprio jogo (Web Audio), sem arquivo de áudio e sem licença de terceiros.
 
 ## Taco inclinado (massé e pulo)
 Com o taco normal, `[` e `]` (ou o controle "Taco inclinado") levantam o taco até 65°. Taco inclinado com efeito lateral faz massé: a branca curva para o lado do efeito, e a curva some conforme o efeito se gasta. A partir de uns 20°, com força e sem efeito lateral, a branca pula por cima das bolas. Quanto mais inclinado, menos força vai para a frente. A inclinação zera depois de cada tacada.

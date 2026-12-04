@@ -104,7 +104,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .menu .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;min-width:280px;max-width:640px;display:flex;flex-direction:column;gap:10px}
 .menu h2{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-align:center}
 .menu .sub{color:var(--mute);font-size:13px;text-align:center;margin:-4px 0 6px}
-.menu .rowb{display:flex;gap:8px;flex-wrap:wrap}.menu .rowb button{flex:1}
+.menu .rowb{display:flex;gap:8px;flex-wrap:wrap}.menu .rowb button{flex:1 1 auto;padding:0 10px}
 #m-md button[aria-pressed=true]{background:var(--accent,#2f9e57);border-color:var(--accent,#2f9e57);color:#fff}
 .menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
 .menu input[type=range]{width:180px}
@@ -113,6 +113,29 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
 .tgrid button small{font:400 12px Barlow,sans-serif;color:inherit;opacity:.75}
 .tgrid button.on{outline:2px solid var(--chalk)}
 @media(max-width:600px){h1{font-size:26px}.game{aspect-ratio:3/4}.pl{width:46%}.pl b{font-size:16px}#msg{font-size:13px}}
+/* layout de jogo: a mesa ocupa a tela inteira, os controles ficam numa faixa por cima e o resto vira painel (Menu) */
+html,body{height:100%;overflow:hidden}
+.wrap{max-width:none;padding:0}
+.top{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;margin:0}
+.top h1{display:none}
+.top p{font-size:12px;background:rgba(8,12,10,.6);padding:2px 10px;border-radius:8px;white-space:nowrap}
+.game{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0}
+.ctl{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;border-radius:0;border-width:1px 0 0;background:linear-gradient(0deg,rgba(10,15,13,.94),rgba(10,15,13,.8));padding:6px 10px;gap:8px 10px;flex-wrap:wrap;justify-content:center;overflow-x:auto;scrollbar-width:thin}
+@media(max-width:900px){.ctl{flex-wrap:nowrap;justify-content:flex-start}.top{display:none}}
+.ctl .grp{flex:none;gap:6px}
+.ctl button{min-height:36px;font-size:14px;padding:0 12px;white-space:nowrap}
+.ctl canvas#spin{width:46px;height:46px}
+.ctl .lbl{font-size:12px}
+#msg{bottom:calc(var(--ctlh,64px) + 12px)}
+#fh,#wh{bottom:calc(var(--ctlh,64px) + 58px)}
+#pm{height:56%;top:44%}
+#pages{position:fixed;inset:0;z-index:30;background:rgba(5,8,7,.95);overflow:auto;display:none;padding:0 max(2vw,10px) 40px}
+#pages.on{display:block}
+#pages>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.pgbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;background:rgba(5,8,7,.97)}
+.pgbar b{font:700 26px/1 "Barlow Condensed",sans-serif}
+#ajuda .help{max-width:80ch;line-height:1.7}
+body:has(.menu.on) .ctl,body:has(#pages.on) .ctl{visibility:hidden}
 </style>
 </head>
 <body>
@@ -139,12 +162,13 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
         <button id="m-tut">Como jogar (tutorial de 1 minuto)</button>
         <button id="m-tr">Treino sozinho</button>
         <button id="m-on">Jogar online</button>
-        <div class="rowb"><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-cr">Créditos</button></div>
+        <div class="rowb"><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-cr">Créditos</button></div>
         <button class="g hide" id="m-x">Voltar ao jogo (M)</button>
       </div>
       <div id="m-opc" class="hide" style="display:contents">
         <label>Volume geral <input type="range" id="o-vol" min="0" max="100"></label>
         <label>Ambiente do bar <input type="range" id="o-amb" min="0" max="100"></label>
+        <label>Música <input type="range" id="o-mus" min="0" max="100"></label>
         <label>Voz do chat <input type="range" id="o-voz" min="0" max="100"></label>
         <label>Sensibilidade da mira <input type="range" id="o-sen" min="25" max="250"></label>
         <label>Qualidade gráfica <select id="o-q"><option value="0">Automática</option><option value="1">Baixa</option><option value="2">Média</option><option value="3">Alta</option></select></label>
@@ -155,15 +179,17 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
     <div class="over" id="over"><div><h2 id="wtxt">Fim de jogo</h2><button id="again">Revanche</button></div></div>
   </div>
   <div class="ctl">
+    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
     <div class="grp"><canvas id="spin" width="128" height="128" aria-label="Efeito na branca"></canvas><span class="lbl">Efeito<br>toque duplo zera</span><label class="lbl elv" title="Taco inclinado + efeito lateral = massé (a branca curva). Bem inclinado e com força = pulo.">Taco inclinado <b id="elvn">0°</b><input type="range" id="elv" min="0" max="65" value="0" aria-label="Inclinação do taco"><small>[ e ] ajustam</small></label></div>
     <div class="grp"><button class="g" id="al" aria-label="Girar mira à esquerda">◀</button><button class="g" id="ar" aria-label="Girar mira à direita">▶</button></div>
     <div class="grp touch"><button id="go">Segure para tacar</button><button id="gf">Disparar</button></div>
     <div class="grp"><span class="lbl">Giz</span><span class="ckb"><i id="ck"></i></span><button class="g" id="gz">Passar giz (G)</button></div>
     <div class="grp"><button class="g" id="fcr" aria-pressed="false">Forçar crítico (X)</button><button class="g" id="tk" aria-pressed="false">Taco: Clássico (T)</button><button class="g" id="dk">Pedir bebida (B)</button><span id="dkm" hidden><button class="g" data-b="coca">Refri de cola</button><button class="g" data-b="cachaca">Cachaça</button><button class="g" data-b="pinga">Pinga</button></span><button class="g" id="pw" hidden>Poder (Y)</button></div>
     <div class="grp"><button class="g" id="wk">Andar com o personagem (R)</button><button class="g" id="fc">Câmera livre (F)</button><button class="g" id="vw">Visão de cima</button><button class="g" id="fs">Tela cheia</button><button class="g" id="snd">Som: ligado</button></div>
-    <div class="grp"><button class="g" id="mnu">Menu (M)</button><button class="g" id="md">Modo: Bola 8</button><button class="g" id="bot">Adversário: pessoa</button><button class="g" id="tr" aria-pressed="false">Treino</button></div>
-    <div class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Taco inclinado:</b> <kbd>[</kbd> e <kbd>]</kbd> (ou o controle ao lado do efeito) levantam o taco; com efeito lateral a branca faz massé (curva), e bem inclinado com força e sem efeito ela pula por cima das bolas. <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</div>
   </div>
+  <div id="pages">
+  <div class="pgbar"><b>Sinuqueira Raiz</b><button id="pgx">Voltar ao jogo (Esc)</button></div>
+  <details class="rules" id="ajuda" open><summary>Controles</summary><p class="help"><b>Mirar:</b> arraste com o botão esquerdo. <b>Câmera:</b> arraste com o botão direito; a roda aproxima; <kbd>C</kbd> recentraliza. <b>Tacar:</b> segure <kbd>Ctrl</kbd>, puxe o mouse para trás e solte o <kbd>Ctrl</kbd> (Esc cancela). <b>Taco inclinado:</b> <kbd>[</kbd> e <kbd>]</kbd> (ou o controle ao lado do efeito) levantam o taco; com efeito lateral a branca faz massé (curva), e bem inclinado com força e sem efeito ela pula por cima das bolas. <b>Giz:</b> clique no giz azul da mesa ou aperte <kbd>G</kbd>; <kbd>F</kbd> liga a câmera livre e <kbd>H</kbd> esconde a interface; sem giz, efeito forte pode falhar o taco. No celular, segure o botão Tacar. <b>Taco canhão:</b> <kbd>T</kbd> troca de taco; cada toque no <kbd>Ctrl</kbd> dá uma carga na mola (até 15) e <kbd>Espaço</kbd> dispara; 15 cargas são 10x a força máxima do taco normal, e os críticos ainda multiplicam por cima. <kbd>Esc</kbd> descarrega. Não gasta giz, mas o efeito na branca é mais fraco.</p></details>
   <details class="rules"><summary>Regras da bola 8</summary><ul>
     <li>Na abertura, a branca é posicionada atrás da linha de cabeceira. A 8 que cair na abertura volta para a marca.</li>
     <li>A mesa fica aberta até alguém encaçapar uma bola depois da abertura: aí cada um fica com as lisas (1–7) ou as listradas (9–15).</li>
@@ -230,6 +256,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid var(--line);border-bottom-w
       <div class="specs"><span class="sl">Assistindo</span><span id="spl">ninguém</span></div>
       <div class="voice"><button id="mic">Ligar microfone</button><span class="lbl" id="vst">Voz: ninguém falando</span><span id="vpl"></span></div>
     </div>
+  </div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -438,7 +465,7 @@ function settleSeat(){
   autoSeat=false;
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}ui();
 }
-async function joinTable(code){openMenu(false);
+async function joinTable(code){openMenu(false);pagesOff();
   if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
@@ -558,7 +585,7 @@ function supaRoom(){
   }};
 }
 /* ---------- áudio (sintetizado) ---------- */
-let AMB=null,OPC={vol:100,amb:100,voz:100,sen:100,q:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
+let AMB=null,MUS=null,OPC={vol:100,amb:100,mus:60,voz:100,sen:100,q:0};try{OPC={...OPC,...JSON.parse(localStorage.getItem('sinuca-opc')||'{}')}}catch(e){}
 let AC=null,MG=null,NB=null,muted=false,sT=0,sB=0;const lastS={};
 try{muted=localStorage.getItem('sinuca-mute')==='1'}catch(e){}
 /* sons gravados (Pool And Billiards SFX, Suraj Kispotta, CC0) */
@@ -566,7 +593,7 @@ const SFX={ball:[1,2,3,4,5,6].map(i=>'ball_collide_ball_'+i),rail:[1,2,3].map(i=
 function loadSfx(){for(const[k,l]of Object.entries(SFX))SB[k]=[],l.forEach(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>SB[k].push(d)).catch(()=>{}))}
 function sample(k,o,t,g,rate=1){const l=SB[k];if(!l||!l.length)return false;const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=l[(Math.random()*l.length)|0];s.playbackRate.value=rate*(.96+Math.random()*.08);gn.gain.value=g;s.connect(gn);gn.connect(o);s.start(t);return true}
 function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();loadSfx();MG=AC.createGain();MG.gain.value=muted?0:OPC.vol/100;const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-10;cmp.ratio.value=6;MG.connect(cmp);cmp.connect(AC.destination);
-  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ambience()}catch(e){AC=null}}
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ambience();music()}catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
 function outN(pan){const g=AC.createGain();if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(MG)}else g.connect(MG);return g}
 function tone(o,t,f0,f1,dur,vol,type='sine'){const s=AC.createOscillator(),g=AC.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -596,6 +623,24 @@ function snd(type,v,x,y){
   else if(type==='pocket'){if(sample('pocket',o,t,.9))return;tone(o,t,180,60,.2,.7);burst(o,t,'lowpass',700,.8,.12,.5);for(const d of[.16,.25,.31,.36])tone(o,t+d,900+Math.random()*500,600,.04,.12,'triangle')}
   else if(type==='chalk'){for(let i=0;i<3;i++)burst(o,t+i*.13,'bandpass',4200,6,.1,.35)}
 }
+/* música do bar: bossa composta na hora pelo próprio jogo (sem arquivo e sem licença) */
+const PROG=[[57,[0,3,7,10]],[50,[0,4,7,10]],[55,[0,4,7,11]],[48,[0,4,7,11]],[54,[0,3,6,10]],[47,[0,4,7,10]],[52,[0,3,7,10]],[52,[0,4,7,10]]];
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function bossa(AC,out,NB){let mel=[];
+  const pl=(t,f,dur,vol,type,cut)=>{const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(fl);fl.connect(g);g.connect(MUS);o.start(t);o.stop(t+dur+.05)};
+  const nz=(t,f,dur,vol)=>{const s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();fl.type='highpass';fl.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(MUS);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
+  const play=(i,t)=>{const bar=Math.floor(i/16),p=i%16,[r,iv]=PROG[bar%PROG.length],sec=Math.floor(bar/PROG.length)%4;
+    if(p===0||p===6||p===8||p===14){const n=r-12+(p===6||p===14?7:0);pl(t,mf(n),p===0||p===8?.5:.3,.22,'sine',600)}
+    if([0,3,6,10,13].includes(p)&&!(sec===0&&p===13)){for(const k of iv){let n=r+k;while(n<55)n+=12;pl(t+Math.random()*.012,mf(n),.32,.045,'triangle',1800)}}
+    nz(t,7000,.035,p%2?.012:.022);if(p===3||p===10)nz(t,2500,.02,.03);
+    if(sec>=1&&p===0&&Math.random()<.8){mel=[];let n=r+iv[(Math.random()*4)|0];while(n<67)n+=12;for(const q of[0,4,7,10,12].filter(()=>Math.random()<.55))mel.push([q,n+(Math.random()<.5?0:iv[(Math.random()*4)|0]%12)])}
+    for(const[q,n]of mel)if(q===p){pl(t,mf(n),.9,.05,'sine',3000);pl(t,mf(n+12),.4,.012,'sine',4000)}
+    if(p===15)mel=[]};
+  const MUS=out;return play}
+function music(){
+  MUS=AC.createGain();MUS.gain.value=OPC.mus/100;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2800;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;MUS.connect(hp);hp.connect(lp);lp.connect(MG);
+  const sp=60/118/4,play=bossa(AC,MUS,NB);let i=0,next=AC.currentTime+.3;
+  setInterval(()=>{if(!AC)return;if(AC.state!=='running'){next=AC.currentTime+.2;return}if(next<AC.currentTime)next=AC.currentTime+.05;while(next<AC.currentTime+.4){if(MUS.gain.value>.001)play(i,next);next+=sp;i++}},100)}
 function ambience(){
   const s=AC.createBufferSource();s.buffer=NB;s.loop=true;s.playbackRate.value=.35;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.6;
   const f2=AC.createBiquadFilter();f2.type='lowpass';f2.frequency.value=1400;const g=AC.createGain();g.gain.value=.02;AMB=AC.createGain();AMB.gain.value=OPC.amb/100;s.connect(f);f.connect(f2);f2.connect(g);g.connect(AMB);AMB.connect(MG);s.start();
@@ -1296,6 +1341,7 @@ function predict(B,c,a){
 let topView=false,pitch=.3,dist=340,camPos=new T.Vector3(-900,260,0),camLook=new T.Vector3(0,0,0),portrait=false;
 function resize(){const w=game.clientWidth,h=game.clientHeight;rd.setSize(w,h,false);cam.aspect=w/h;portrait=w<h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(game);
+new ResizeObserver(()=>document.documentElement.style.setProperty('--ctlh',document.querySelector('.ctl').offsetHeight+'px')).observe(document.querySelector('.ctl'));
 const up3=new T.Vector3(0,1,0);
 function setFov(f){if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}}
 function camTarget(c,a){
@@ -1759,8 +1805,8 @@ addEventListener('pointerup',release);
 $('gf').onclick=fireGun;
 $('al').onclick=()=>{aim-=.004};$('ar').onclick=()=>{aim+=.004};
 $('vw').onclick=()=>{topView=!topView;$('vw').textContent=topView?'Visão 3D':'Visão de cima'};
-$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():game.requestFullscreen().catch(()=>{})}catch(e){}};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key==='Escape')pagesOff();return}if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
   const lk=e.key.toLowerCase();
   if(menuOn()){if(lk==='escape'||lk==='m'){if($('tkm').classList.contains('on'))tkMenu(false);else if(!$('m-x').classList.contains('hide'))openMenu(false)}else if(lk==='t'&&$('tkm').classList.contains('on'))tkMenu(false);e.preventDefault();return}
   if(lk==='m'&&!e.ctrlKey&&!e.metaKey&&!freeCam&&!walking){openMenu(true);e.preventDefault();return}
@@ -1794,7 +1840,9 @@ let menuStarted=false;
 const trMsg=md=>md==='9'?'Treino: só você joga. Mate as bolas na ordem até a 9.':md==='sb'?'Treino: só você joga. Some pontos matando as bolas da vez.':'Treino: só você joga. Encaçape todas e a 8 por último.';
 function startLocal(lvl,tr,md=gameMode){if(mode==='online')leaveTable(false);botLvl=lvl;treino=tr;try{localStorage.setItem('sinuca-bot',botLvl)}catch(e){}
   st=fresh(0,st.seq+1,md);if(tr)st.msg=trMsg(md);botBusy=false;menuStarted=true;openMenu(false);ui()}
-function goTo(id){menuStarted=true;openMenu(false);const el=$(id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}
+function goTo(id){menuStarted=true;openMenu(false);$('pages').classList.add('on');const el=$(id);if(el){if(el.tagName==='DETAILS')el.open=true;setTimeout(()=>el.scrollIntoView({block:'start'}),0)}}
+function pagesOff(){$('pages').classList.remove('on')}
+$('pgx').onclick=pagesOff;$('m-rg').onclick=()=>goTo('ajuda');
 $('m-bot').onclick=()=>$('m-lvl').classList.toggle('hide');
 document.querySelectorAll('#m-lvl [data-lv]').forEach(b=>b.onclick=()=>startLocal(+b.dataset.lv,false));
 $('m-2p').onclick=()=>startLocal(0,false);$('m-tr').onclick=()=>startLocal(0,true);
@@ -1802,10 +1850,10 @@ $('m-on').onclick=()=>{goTo('online');setTimeout(()=>$('nick').focus(),400)};
 $('m-pe').onclick=()=>goTo('pers');$('m-cr').onclick=()=>goTo('cred');$('m-x').onclick=()=>openMenu(false);$('mnu').onclick=()=>openMenu(true);
 function saveOpc(){try{localStorage.setItem('sinuca-opc',JSON.stringify(OPC))}catch(e){}}
 function applyQ(){const d=devicePixelRatio||1,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][OPC.q|0];pxR=v;rd.setPixelRatio(v);resize()}
-$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0};
+$('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0};
 $('m-vt').onclick=()=>{$('m-sub').textContent='Escolha como jogar';$('m-opc').classList.add('hide');$('m-main').classList.remove('hide')};
-for(const k of['vol','amb','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
-  if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
+for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
+  if(k==='vol'&&MG)MG.gain.value=muted?0:OPC.vol/100;if(k==='amb'&&AMB)AMB.gain.value=OPC.amb/100;if(k==='mus'&&MUS)MUS.gain.value=OPC.mus/100;if(k==='voz')document.querySelectorAll('audio').forEach(a=>a.volume=OPC.voz/100)};
 $('o-q').onchange=e=>{OPC.q=+e.target.value;saveOpc();applyQ()};
 function tkMenu(on){if(on&&(stroke||charge))return;if(on&&RANK()){setToast('No ranqueado só vale o taco normal.');return}$('tkm').classList.toggle('on',on);if(!on)return;
   const g=$('tgrid');g.innerHTML='';TACOS.forEach((n,i)=>{if(TOFF.includes(i)||i===4&&!gxOk&&cueKind!==4)return;const b=document.createElement('button');b.className='g'+(i===cueKind?' on':'');
