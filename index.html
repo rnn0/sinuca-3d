@@ -1195,9 +1195,9 @@ function makeAvatar(id,look,par=scene){
   const mesh=(geo,m,par)=>{const o=new T.Mesh(geo,m);o.castShadow=true;if(par)par.add(o);return o};
   const cyl=(r1,r2,h,m,open)=>mesh(open?new T.CylinderGeometry(r1,r2,h,12,1,true,open,Math.PI*2-2*open):new T.CylinderGeometry(r1,r2,h,12),m);
   // proporções: pernas um pouco mais longas, tronco mais curto, ombros largos e cintura marcada
-  const legH=F?308:322,bodyH=F?212:226,shX=F?50:58,hr=F?41:44,headY=bodyH+(F?55:58),zs=F?.66:.62,thL=legH*.5,shL=legH-thL,
+  const legH=F?308:322,bodyH=F?212:226,shX=F?47:54,hr=F?41:44,headY=bodyH+(F?55:58),zs=F?.66:.62,thL=legH*.5,shL=legH-thL,
     L1=F?106:116,L2=F?94:102,rB=F?45:54;
-  const PROF=F?[[0,48],[.26,39],[.5,41],[.7,45],[.88,42],[1,29]]:[[0,48],[.3,47],[.55,51],[.78,rB],[.9,52],[1,35]],prof=y=>lerpP(PROF,y/bodyH);
+  const PROF=F?[[0,48],[.26,39],[.5,41],[.7,45],[.88,42],[1,33]]:[[0,48],[.3,47],[.55,51],[.78,rB],[.9,52],[1,40]],prof=y=>lerpP(PROF,y/bodyH);
   const legs=[],knees=[];for(const s of[-1,1]){const pv=new T.Group();pv.position.set(s*(F?25:28),legH+20,0);g.add(pv);const kn=new T.Group();kn.position.y=-thL;pv.add(kn);
     const r1=F?21:24.5,rk=PK==='w'?(F?26:29):F?15:17,r2=PK==='w'?(F?30:34):F?12:14,sh_=PK==='s';
     const th=cyl(r1+(sh_?2:0),rk+(sh_?3:0),thL+(sh_?0:6),jeans);th.position.y=-thL/2+(sh_?0:3);pv.add(th);
@@ -1267,9 +1267,9 @@ function makeAvatar(id,look,par=scene){
 function setTag(av,text,talk){const u=av.userData,k=text+'|'+talk;if(u.key===k)return;u.key=k;const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
   g.fillStyle=talk?'rgba(31,138,76,.95)':'rgba(10,14,12,.8)';g.beginPath();g.roundRect(4,8,248,48,14);g.fill();g.fillStyle='#fff';g.font='bold 26px Barlow,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillText(text.slice(0,16),128,33);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;if(u.tag.material.map)u.tag.material.map.dispose();u.tag.material.map=tx;u.tag.material.needsUpdate=true}
-function standSpot(c,a){const dx=Math.cos(a),dy=Math.sin(a),X0=-112,X1=W+112,Y0=-112,Y1=H+112;let t=1e9;
+function standSpot(c,a,len=570){const dx=Math.cos(a),dy=Math.sin(a),X0=-112,X1=W+112,Y0=-112,Y1=H+112;let t=1e9;
   if(dx>1e-6)t=Math.min(t,(c.x-X0)/dx);else if(dx<-1e-6)t=Math.min(t,(c.x-X1)/dx);if(dy>1e-6)t=Math.min(t,(c.y-Y0)/dy);else if(dy<-1e-6)t=Math.min(t,(c.y-Y1)/dy);
-  t=Math.min(Math.max(t+60,420),720);let x=c.x-dx*t,y=c.y-dy*t;
+  t=Math.min(Math.max(t+60,len>=450?420:Math.max(240,len+70)),720);let x=c.x-dx*t,y=c.y-dy*t;
   if(x>X0-50&&x<X1+50&&y>Y0-50&&y<Y1+50){const d=[[x-(X0-60),'l'],[(X1+60)-x,'r'],[y-(Y0-60),'t'],[(Y1+60)-y,'b']].sort((p,q)=>p[0]-q[0])[0][1];if(d==='l')x=X0-60;else if(d==='r')x=X1+60;else if(d==='t')y=Y0-60;else y=Y1+60}
   return{x,y}}
 /* poses: cinemática inversa de dois ossos para as mãos seguirem o taco de verdade (o taco já é sincronizado pela rede, então a animação também é) */
@@ -1318,14 +1318,14 @@ function poseAvatar(av,u,w,t,dt,c,va,co){
         if(u.G==null||!(strokeFx&&anim)){u.Bd=Math.max(165,along(Sl)-110);u.G=Math.min(len-22,Math.max(u.Bd+80-(R+3),along(Sr)+.45*u.L1-(R+3)))}
         const qh=gripQ(ax,lf,_qh[0]),pg=cueNowK===1?gunHandle.localToWorld(new T.Vector3(-18,-1,0)):tip.clone().addScaledVector(ax,u.G);armIK(u,0,gripWrist(u,pg,qh,new T.Vector3()),pr,qh);
         const hz=Math.max(.3,-(ax.x*dx+ax.z*dz)),pb=tip.clone().addScaledVector(ax,Math.max(20,(u.Bd-back)/hz)),
-          wb=new T.Vector3(pb.x-dx*28*q+lf.x*9,Math.max(7,pb.y-(cueNowK===1?30:22)),pb.z-dz*28*q+lf.z*9),xb=new T.Vector3().crossVectors(fw,UP),yb=fw.clone().negate(),zb=DOWN.clone();
+          bx=pb.x-dx*28*q+lf.x*9,bz=pb.z-dz*28*q+lf.z*9,onRail=Math.abs(bx)>W/2-6||Math.abs(bz)>H/2-6,wb=new T.Vector3(bx,Math.max(onRail?24:7,pb.y-(cueNowK===1?30:22)),bz),xb=new T.Vector3().crossVectors(fw,UP),yb=fw.clone().negate(),zb=DOWN.clone();
         armIK(u,1,wb,pl,qBasis(xb,yb,zb,_qh[1]))}}}
   // ao trocar de pose, junta as rotações aos poucos; na mesma pose segue o taco sem atraso
   const J=[...u.arms,...u.elb,...u.hands];if(!u.prevQ)u.prevQ=J.map(j=>j.quaternion.clone());
   const bl=t-u.modeT<.45?1-Math.exp(-dt*12):1;J.forEach((j,i)=>{if(bl<1)j.quaternion.copy(u.prevQ[i].slerp(j.quaternion,bl));u.prevQ[i].copy(j.quaternion)})}
 function updAvatars(t,dt,c,va){
   const want=[];
-  if(!anim||!shootSpot)shootSpot=standSpot(c,va);
+  if(!anim||!shootSpot)shootSpot=standSpot(c,va,cueNow&&cueNowK!==2?objLen(cueNow):570);
   const occ=s=>{if(mode==='local')return{id:'L'+s,name:seatName(s),cor:s?1:(myCor>=0?myCor:0),me:true,look:s?{b:1,h:4,hc:1,s:2}:myLook,dr:bebado};if(s===mySeat)return{id:myPeer||'me',name:seatName(s),cor:myCor>=0?myCor:s,me:true,look:myLook,dr:bebado};
     const p=seatPeer(s);return p?{id:p.peer,name:seatName(s),cor:p.presence.cor>=0&&p.presence.cor<6?p.presence.cor|0:s,look:readLook(p.presence.look,{b:0,h:0,hc:0,s:hashS(p.peer)%5}),dr:Math.min(6,p.presence.dr|0)}:null};
   for(const s of[0,1]){const o=occ(s);if(!o)continue;const sh=st.winner==null&&st.turn===s;let pos,face;
