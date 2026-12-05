@@ -1,8 +1,9 @@
 /* laço principal */
 let last=performance.now(),firstCam=true,pfN=0,pfT=performance.now(),pxR=Math.min(1.5,devicePixelRatio||1);
-let lastR=0;
+let lastR=0,shSig='',shN=0;
 function frame(t){
-  if(OPC.fps&&t-lastR<1000/OPC.fps-2){requestAnimationFrame(frame);return}lastR=t;/* limite de FPS (economiza bateria; Steam Deck a 30) */
+  {const cap=OPC.fps||(($('menu').classList.contains('on')||$('pages').classList.contains('on'))?30:0);/* menu aberto: 30 quadros bastam */
+   if(cap&&t-lastR<1000/cap-2){requestAnimationFrame(frame);return}}lastR=t;/* limite de FPS (economiza bateria; Steam Deck a 30) */
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){let vm=0;for(const b of anim.B)if(!b.in)vm=Math.max(vm,Math.abs(b.vx||0)+Math.abs(b.vy||0));const k=Math.max(1,Math.ceil(vm*STEP/(R*.5)));for(let i=0;i<k;i++)step(anim.B,STEP/k,anim.log);anim.acc-=STEP;n+=k}if(anim.log.air&&anim.log.landed&&!anim.lsnd){anim.lsnd=1;snd('land',1.6,anim.B[0].x,anim.B[0].y)}
     if(anim.log.thAt&&!anim.thFx){anim.thFx=1;boltFx(anim.log.thAt[0],anim.log.thAt[1]);boltFx(anim.log.thAt[0],anim.log.thAt[1]);snd('crit',2.1,anim.log.thAt[0],anim.log.thAt[1]);shake=.7}
@@ -89,5 +90,8 @@ function frame(t){
   trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
   if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}else if(!OPC.q&&!OPC.fps&&ms>30&&pxR<=.75&&rd.shadowMap.enabled){setShadows(false)}}/* PC fraco: primeiro baixa a resolução, depois tira as sombras */
+  if(rd.shadowMap.enabled){/* sombra refeita a cada quadro quando bola, taco ou mira mudam; parado, 15 vezes por segundo (gente andando) */
+    const sg=anim||strokeFx||charge||rw||fx.length?'':va.toFixed(4)+look.toFixed(3)+pull.toFixed(3)+c.x.toFixed(1)+c.y.toFixed(1)+cueKind+showCue+walking+(drag||'');
+    if(!sg||sg!==shSig||++shN>=4){shN=0;rd.shadowMap.needsUpdate=true}shSig=sg}
   contornoTick();posRender();requestAnimationFrame(frame);
 }

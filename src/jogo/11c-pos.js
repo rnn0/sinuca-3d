@@ -8,8 +8,8 @@ const POSF={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void
     'c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}'};
 function posQ(q){const on=(q===2||q===3)&&!!T.EffectComposer&&rd.capabilities.isWebGL2;
   if(!on){if(comp){comp.renderTarget1.dispose();comp.renderTarget2.dispose();bloomP.dispose&&bloomP.dispose();comp=bloomP=null}return}
-  if(comp)return;
-  try{rd.getDrawingBufferSize(posSz);const rt=new T.WebGLMultisampleRenderTarget(posSz.x,posSz.y,{type:T.HalfFloatType});rt.samples=4;
+  if(comp){comp.renderTarget1.samples=comp.renderTarget2.samples=q===3?4:2;return}
+  try{rd.getDrawingBufferSize(posSz);const rt=new T.WebGLMultisampleRenderTarget(posSz.x,posSz.y,{type:T.HalfFloatType});rt.samples=q===3?4:2;/* Média usa 2 amostras de antisserrilhado */
     comp=new T.EffectComposer(rd,rt);comp.addPass(new T.RenderPass(scene,cam));
     bloomP=new T.UnrealBloomPass(new T.Vector2(posSz.x,posSz.y),.32,.5,.88);comp.addPass(bloomP);comp.addPass(new T.ShaderPass(POSF))}
   catch(e){console.warn('pos',e);comp=null}}

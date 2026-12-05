@@ -3,7 +3,7 @@ if(!window.THREE){$('load').textContent='Não consegui carregar o motor 3D. Reca
 const T=THREE,game=$('game');
 const rd=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 rd.setPixelRatio(Math.min(1.5,devicePixelRatio||1));rd.outputEncoding=T.sRGBEncoding;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;
-rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
+rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.shadowMap.autoUpdate=false;/* a luz e a mesa não se mexem: o mapa de sombra só é refeito quando algo muda (13-laco) */
 game.insertBefore(rd.domElement,game.firstChild);rd.domElement.tabIndex=0;rd.domElement.setAttribute('aria-label','Mesa de sinuca 3D');
 $('load').remove();
 const scene=new T.Scene();scene.background=new T.Color('#140d0a');scene.fog=new T.Fog('#140d0a',4500,9000);
