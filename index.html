@@ -30,7 +30,7 @@
         <button id="m-tr">Treino sozinho</button>
         <button id="m-on">Jogar online</button>
         <button class="hide" id="m-volta">Voltar para a mesa</button>
-        <div class="rowb"><button class="g" id="m-pf">Perfil e amigos</button><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-cr">Créditos</button></div>
+        <div class="rowb"><button class="g" id="m-pf">Perfil e amigos</button><button class="g" id="m-pe">Personagem</button><button class="g" id="m-op">Opções</button><button class="g" id="m-rg">Regras</button><button class="g" id="m-pv">Privacidade</button><button class="g" id="m-cr">Créditos</button></div>
         <button class="g hide" id="m-x">Voltar ao jogo (M)</button>
       </div>
       <div id="m-opc" class="hide" style="display:contents">
@@ -86,6 +86,37 @@
     <li>Branca na caçapa ou tacada sem tocar bola: 7 pontos para o adversário, e a branca vai para o D. Bola que cair sem ser a da jogada volta para a marca sem pontuar.</li>
     <li>Quando a preta (a última) cai, ganha quem tem mais pontos. Empate: a preta volta e o jogo segue.</li>
   </ul></details>
+  <details class="rules" id="priv"><summary>Privacidade (LGPD)</summary>
+    <p class="sl">Versão de 4 de dezembro de 2026. Em linguagem simples, como pede a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+    <ul>
+      <li><b>Quem cuida dos seus dados:</b> o Sinuqueira Raiz, feito por Renan (rnn0), que é o controlador dos dados. Contato para qualquer pedido sobre seus dados: <span class="contato">o e-mail de contato será publicado aqui</span>.</li>
+      <li><b>Jogando sozinho ou contra o bot:</b> nada sai do seu aparelho. As opções, o personagem e o apelido ficam guardados só no navegador.</li>
+      <li><b>O que o online usa:</b>
+        <ul>
+          <li>seu <b>apelido</b> e o <b>personagem</b>, que aparecem para quem está na mesa e na lista de mesas abertas;</li>
+          <li>uma <b>conta anônima</b> criada automaticamente (um código, sem nome nem e-mail), que é a dona do seu apelido;</li>
+          <li>se você criar uma conta para o ranqueado, o <b>e-mail</b> e a <b>senha</b> (a senha é guardada embaralhada, ninguém consegue lê-la);</li>
+          <li>o resultado das <b>partidas</b> (apelidos, mesa, data, quem venceu e o Elo), que aparecem no placar e no ranking para todo mundo;</li>
+          <li>sua lista de <b>amigos</b>, que só você vê.</li>
+        </ul></li>
+      <li><b>O que não guardamos:</b> as mensagens do chat e a voz passam em tempo real e não ficam gravadas. A voz vai direto entre os jogadores (ponto a ponto), então quem está na mesma mesa pode ver o endereço de internet (IP) do seu aparelho. O microfone só liga se você clicar.</li>
+      <li><b>Para que usamos:</b> fazer o online funcionar, mostrar placar, ranking e amigos, e evitar trapaça (por isso uma partida ranqueada só conta quando os dois jogadores confirmam o resultado). Não vendemos dados, não mostramos anúncios e não usamos rastreadores de publicidade.</li>
+      <li><b>Base legal:</b> prestar o serviço que você pediu ao jogar online (art. 7º, V), o legítimo interesse em manter o ranking justo (art. 7º, IX) e o seu consentimento para o microfone (art. 7º, I).</li>
+      <li><b>Com quem os dados ficam:</b> o banco e o online rodam no Supabase e o site na Vercel, empresas que guardam os dados em servidores nos Estados Unidos. Essa transferência internacional segue o art. 33 da LGPD, com as cláusulas de proteção de dados desses fornecedores. Eles também guardam registros técnicos de acesso (como IP e horário) por pouco tempo, para segurança.</li>
+      <li><b>Por quanto tempo:</b> enquanto sua conta existir. Se você apagar a conta, o apelido some do ranking e vira "(apagado)" nas partidas dos adversários.</li>
+      <li><b>Seus direitos (art. 18):</b> saber quais dados temos, receber uma cópia, corrigir, apagar e retirar o consentimento. Os botões abaixo fazem isso na hora; para o resto, use o contato acima. Você também pode reclamar na ANPD (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener">gov.br/anpd</a>).</li>
+      <li><b>Crianças e adolescentes:</b> o online é para quem tem 13 anos ou mais. Quem tem menos de 18 deve jogar com o conhecimento dos pais ou responsáveis. Se um responsável quiser apagar os dados de um menor, basta usar o botão abaixo no aparelho dele ou falar com o contato.</li>
+      <li><b>Mudanças:</b> se esta política mudar, o jogo avisa de novo antes do online.</li>
+    </ul>
+    <div class="dados"><b>Seus dados</b><button id="lg-bx">Baixar meus dados</button><button class="g" id="lg-ap">Apagar meus dados e minha conta</button><span id="lg-ms" class="sl"></span></div>
+  </details>
+  <details class="rules" id="termos"><summary>Termos de uso</summary><ul>
+    <li>O jogo é gratuito e oferecido como está, sem garantia de que o online estará sempre no ar.</li>
+    <li>Respeite os outros jogadores: nada de ofensas, ameaças, discriminação ou golpes no chat, na voz ou no apelido.</li>
+    <li>Não tente trapacear nem atrapalhar o jogo de outras pessoas (por exemplo, mexendo no código para mandar resultados falsos).</li>
+    <li>Apelidos ofensivos ou que imitem outra pessoa podem ser removidos, junto com os resultados ligados a eles.</li>
+    <li>Ao jogar online você concorda com estes termos e com a política de privacidade acima.</li>
+  </ul></details>
   <details class="rules" id="cred"><summary>Créditos</summary><ul>
     <li>Jogo: Renan (rnn0).</li>
     <li>Gráficos 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r128, licença MIT.</li>
@@ -121,6 +152,7 @@
   </section>
   <div class="on-line" id="online">
     <h3>Jogar online</h3>
+    <div id="lgpd" class="lgpd" hidden><p>Para jogar online, seu <b>apelido</b>, seu <b>personagem</b> e os <b>resultados</b> das partidas ficam visíveis para outros jogadores, e o jogo cria uma conta anônima para guardar seu apelido. Na voz, quem está na mesa pode ver o endereço de internet (IP) do seu aparelho. Leia a <a href="#priv" id="lg-lk">política de privacidade e os termos</a>.</p><button id="lg-ok">Concordo e tenho 13 anos ou mais</button><button class="g" id="lg-no">Agora não</button></div>
     <input type="text" id="nick" maxlength="16" placeholder="Seu apelido" aria-label="Apelido">
     <button id="mm" disabled>Achar partida</button>
     <button id="rk" disabled>Fila ranqueada</button>

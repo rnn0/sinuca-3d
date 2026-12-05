@@ -5,7 +5,7 @@ try{amigos=JSON.parse(localStorage.getItem(AMK)||'[]').filter(x=>typeof x==='str
 const salvaAmigos=()=>{try{localStorage.setItem(AMK,JSON.stringify(amigos))}catch(e){}};
 const meuNick=()=>clean($('nick').value).trim();
 const ehAmigo=n=>amigos.some(a=>nk(a)===nk(n));
-async function carregaAmigos(){const d=db();if(!d||!await ensureAuth())return;
+async function carregaAmigos(){const d=db();if(!d||!lgpdOk()||!await ensureAuth())return;// conta anônima só depois do aviso do online
   try{const{data,error}=await d.from('amigos').select('amigo').limit(200);if(error)return;amigosDb=true;
     const falta=amigos.filter(a=>!data.some(r=>nk(r.amigo)===nk(a)));for(const r of data)if(!ehAmigo(r.amigo))amigos.push(r.amigo);
     if(falta.length)await d.from('amigos').insert(falta.map(amigo=>({amigo})));salvaAmigos();uiAmigos()}catch(e){console.warn('amigos',e)}}

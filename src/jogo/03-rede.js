@@ -29,7 +29,7 @@ function settleSeat(){
   autoSeat=false;
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}guardaUltima();ui();
 }
-async function joinTable(code){openMenu(false);pagesOff();
+async function joinTable(code){if(!lgpdOk()){lgpdPede(()=>joinTable(code));return}openMenu(false);pagesOff();
   if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
@@ -47,7 +47,7 @@ async function joinTable(code){openMenu(false);pagesOff();
 let fila=null,filaPair='',filaT=0;
 let filaRk=false;const RANK=()=>mode==='online'&&mesaCode[0]==='0';
 function filaStop(msg){const f=fila;fila=null;filaPair='';if(f)f.leave().catch(()=>{});$('mm').textContent='Achar partida';$('rk').textContent='Fila ranqueada';$('mm').disabled=$('rk').disabled=!room;if(msg)$('nst').textContent=msg}
-async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;if(rk&&!clean($('nick').value).trim()){$('nst').textContent='Digite um apelido para jogar ranqueado: é nele que fica o seu Elo.';$('nick').focus();return}
+async function toggleFila(rk){if(fila){filaStop('Busca cancelada.');return}if(!room)return;if(!lgpdOk()){lgpdPede(()=>toggleFila(rk));return}if(rk&&!clean($('nick').value).trim()){$('nst').textContent='Digite um apelido para jogar ranqueado: é nele que fica o seu Elo.';$('nick').focus();return}
   if(rk&&db()&&db().auth&&!temConta(await contaUser())){$('nst').textContent='Para jogar ranqueado, crie uma conta ou entre na sua (botão acima).';$('cfm').hidden=false;$('cem').focus();return}
   if(rk){$('nst').textContent='Conferindo seu apelido…';const rs=await reservarNick();if(fila)return;
     if(rs==='ocupado'){$('nst').textContent='Esse apelido já é de outra pessoa no ranqueado. Escolha outro.';$('nick').focus();return}
