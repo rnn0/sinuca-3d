@@ -101,6 +101,8 @@ Saindo pela porta do Bar do Zé:
 3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC); em algumas redes mais fechadas (4G, empresa) a conexão pode não fechar.
 4. **Avatares:** cada pessoa aparece no boteco com um avatar 3D e o nome em cima (fica verde quando ela fala). No painel **Seu personagem** dá para escolher corpo (masculino ou feminino), 9 cabelos (curto, raspado, moicano, black power, comprido, rabo de cavalo, coque, careca, boné), cor do cabelo, tom de pele e cor da camisa, com prévia 3D. Fica salvo no navegador.
 
+5. **Ranqueado:** só joga quem chegou pela **Fila ranqueada**; quem abre uma mesa ranqueada pelo código, pela lista ou por link entra para assistir. Cada tacada é refeita no jogo do adversário: se o resultado que chegou não bate com a física (bola que não caiu, falta escondida, bolas fora do lugar), a partida é contestada e não vale para o ranking. Banco: `supabase/ranqueado.sql` (rodar uma vez, depois de `contas.sql`). Revanche volta para a fila.
+
 ## Controle (gamepad)
 Funciona no navegador e no app de PC (layout Xbox / Steam Deck): analógico esquerdo mira (LB = mira fina; setas ← → ajuste mínimo), analógico direito gira a câmera, segurar **A** carrega a força e soltar taca (ou o gatilho **RT** é a força: soltar taca), **B** cancela, **X** crítico forçado, **Y** tacos, **RB** giz (RB + analógico direito = efeito), **LT** + analógico esquerdo move a branca na bola na mão, setas ↑ ↓ inclinam o taco, **Select** visão de cima, **Start** menu, **R3** centraliza a câmera. Nos menus: setas/analógico escolhem, **A** aperta, **B** volta. Código em `src/jogo/15d-controle.js`.
 
