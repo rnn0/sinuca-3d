@@ -18,9 +18,15 @@ function signAt(txt,bg,fg,w,h,x,y,z,ry=0,emis=false){const t=signTex(txt,bg,fg);
   signAt('BAR DO ZÉ · SINUCA','#b0151b','#fff8e0',1800,300,-700,DTOP+60,RZ+T0+10,0,true);
   const aw=new T.Mesh(new T.BoxGeometry(DX1-DX0+500,12,420),std({color:'#c4161c',roughness:.6}));aw.position.set((DX0+DX1)/2,DTOP+40,RZ+T0+200);aw.rotation.x=.18;scene.add(aw)}
 // chão da cidade, ruas e calçadas
-const asphT=ctex(256,256,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);noise(g,w,h,.12,9000)});
-const roadT=ctex(512,128,(g,w,h)=>{g.fillStyle='#2b2c2f';g.fillRect(0,0,w,h);noise(g,w,h,.12,5000);g.fillStyle='#e8c23a';for(let x=0;x<w;x+=128)g.fillRect(x+20,h/2-4,70,8)});
-const walkT=ctex(256,256,(g,w,h)=>{g.fillStyle='#9a958b';g.fillRect(0,0,w,h);g.strokeStyle='rgba(60,55,50,.5)';g.lineWidth=2;for(let i=0;i<=w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}noise(g,w,h,.08,3000)});
+/* asfalto: brita clara e escura, remendos de piche; rua com faixa amarela gasta e linhas de bordo */
+const asphDraw=(g,w,h)=>{g.fillStyle='#2a2b2e';g.fillRect(0,0,w,h);for(let i=0;i<6;i++){const x=Math.random()*w,y=Math.random()*h,r=20+Math.random()*60,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(10,10,12,.35)');gr.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<w*h/6;i++){const v=Math.random();g.fillStyle=v<.5?`rgba(0,0,0,${Math.random()*.35})`:`rgba(200,195,185,${Math.random()*.22})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.5,1+Math.random()*1.5)}};
+const asphT=ctex(512,512,asphDraw);
+const roadT=ctex(1024,256,(g,w,h)=>{asphDraw(g,w,h);g.globalAlpha=.85;g.fillStyle='#d9b53a';for(let x=0;x<w;x+=256)g.fillRect(x+40,h/2-6,140,12);g.fillStyle='#d8d6cf';g.fillRect(0,14,w,6);g.fillRect(0,h-20,w,6);
+  g.globalAlpha=1;for(let i=0;i<3000;i++){g.fillStyle=`rgba(40,40,44,${Math.random()*.6})`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}});
+/* calçada de placas de concreto com junta, manchas e tom variando */
+const walkT=ctex(512,512,(g,w,h)=>{g.fillStyle='#6e6a64';g.fillRect(0,0,w,h);const s=w/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const l=58+Math.random()*8;g.fillStyle=`hsl(35,6%,${l}%)`;g.fillRect(i*s+2,j*s+2,s-4,s-4)}
+  noise(g,w,h,.1,12000);for(let i=0;i<10;i++){const x=Math.random()*w,y=Math.random()*h,r=10+Math.random()*40,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(40,35,30,.25)');gr.addColorStop(1,'rgba(40,35,30,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}});
 const grassT=ctex(256,256,(g,w,h)=>{g.fillStyle='#355f2a';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`hsl(${95+Math.random()*25},${35+Math.random()*20}%,${20+Math.random()*14}%)`;g.fillRect(Math.random()*w,Math.random()*h,2,3)}});
 flat(CITY.x0-2000,CITY.x1+2000,Z0,CITY.z1+2000,FY-10,std({map:rep(asphT,16,16),roughness:1}));
 const road=(x0,x1,z0,z1,alongX)=>{const L=alongX?x1-x0:z1-z0,tx=rep(roadT,L/2400,1);if(!alongX){tx.rotation=Math.PI/2;tx.center.set(.5,.5);tx.repeat.set(1,L/2400)}flat(x0,x1,z0,z1,FY-3,std({map:tx,roughness:.95}))};
@@ -159,13 +165,18 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
   const r=new T.Mesh(new T.ConeGeometry(600,500,24),ms);r.position.set(x,FY+5450,z);scene.add(r);solid(x-580,x+580,z-580,z+580)}
   signAt('COOPERATIVA','#2f6a2a','#fff',2600,300,12150,FY+1200,CITY.z1-3200,Math.PI,true)}
 // árvores (ipês e copas verdes) com instâncias
+/* copa irregular: icosaedro subdividido com relevo de ruído e sombreado embaixo (cor por vértice, multiplica a cor de cada árvore) */
+function lumpyCrown(){const g=new T.IcosahedronGeometry(400,2),p=g.attributes.position,v=new T.Vector3(),col=new Float32Array(p.count*3),key=new Map();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=v.toArray().map(a=>Math.round(a)).join();let f=key.get(k);if(f==null){f=.82+.3*Math.abs(Math.sin(v.x*.013)*Math.cos(v.y*.017)*Math.sin(v.z*.011+1.3));key.set(k,f)}
+    v.multiplyScalar(f);p.setXYZ(i,v.x,v.y,v.z);const sh=.55+.45*Math.min(1,Math.max(0,(v.y+400)/700));col[i*3]=col[i*3+1]=col[i*3+2]=sh}
+  g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();return g}
 {const pos=[];for(let x=CITY.x0+600;x<CITY.x1;x+=2100){if(x<-4300||x>15600)pos.push([x,Z0+2380]);if(Math.abs(x)>900)pos.push([x,Z0+12800])}
   for(let i=0;i<40;i++){const a=i/40*Math.PI*2;pos.push([LK.x+Math.cos(a)*(LK.rx+800),LK.z+Math.sin(a)*(LK.rz+800)])}
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pos.push([LK.x+Math.cos(a)*900,LK.z+Math.sin(a)*900])}
   for(const[x,z]of[[-3300,Z0+9800],[12500,Z0+4600],[12500,Z0+8600],[9000,Z0+2900],[15000,Z0+2900]])pos.push([x,z]);
   for(let x=CITY.x0+500;x<CITY.x1;x+=1400){pos.push([x,CITY.z1-300])}for(let z=Z0+15500;z<CITY.z1;z+=1400){pos.push([CITY.x0+300,z]);pos.push([CITY.x1-300,z])}
   const n=pos.length,trunk=new T.InstancedMesh(new T.CylinderGeometry(50,70,700,8),std({color:'#5a3d26',roughness:.9}),n),
-    crown=new T.InstancedMesh(new T.IcosahedronGeometry(400,1),std({roughness:.9}),n),M=new T.Matrix4(),C=new T.Color();
+    crown=new T.InstancedMesh(lumpyCrown(),std({roughness:.9,vertexColors:true}),n),M=new T.Matrix4(),C=new T.Color();
   pos.forEach(([x,z],i)=>{const s=.75+((i*37)%10)/24;M.makeScale(1,s,1);M.setPosition(x,FY+350*s,z);trunk.setMatrixAt(i,M);M.makeScale(s,s*.85,s);M.setPosition(x,FY+700*s+330,z);crown.setMatrixAt(i,M);
     crown.setColorAt(i,C.set(i%5===0?'#e8c21c':i%7===0?'#d86aa8':['#2f6a2a','#3b7a2f','#2a5a24'][i%3]))});
   scene.add(trunk,crown)}
@@ -178,6 +189,10 @@ lawn(CITY.x0,CITY.x1,Z0+15000,CITY.z1+2000);
     pool=new T.InstancedMesh(new T.PlaneGeometry(1800,1800),new T.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),n),M=new T.Matrix4(),Q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),S=new T.Vector3(1,1,1);
   pos.forEach(([x,z],i)=>{M.makeTranslation(x,FY+750,z);pole.setMatrixAt(i,M);M.makeTranslation(x,FY+1500,z);bulb.setMatrixAt(i,M);M.compose(new T.Vector3(x,FY+44,z),Q,S);pool.setMatrixAt(i,M)});
   pool.renderOrder=1;scene.add(pole,bulb,pool);
+  /* halo de cada lâmpada: um ponto aditivo com tamanho de tela (um único desenho para todos) */
+  const hT=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,225,170,1)');r.addColorStop(.2,'rgba(255,200,130,.5)');r.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+  const hp=new Float32Array(n*3);pos.forEach(([x,z],i)=>hp.set([x,FY+1500,z],i*3));const hg=new T.BufferGeometry();hg.setAttribute('position',new T.BufferAttribute(hp,3));
+  const halo=new T.Points(hg,new T.PointsMaterial({map:hT,size:900,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));halo.renderOrder=2;scene.add(halo);
 }
 // carros estacionados
 {const cs=['#c4161c','#1f4fc4','#e9e9e9','#2b2b2b','#e3b21c','#7a7f84'];let k=0;
