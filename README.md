@@ -101,6 +101,15 @@ Saindo pela porta do Bar do Zé:
 3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC); em algumas redes mais fechadas (4G, empresa) a conexão pode não fechar.
 4. **Avatares:** cada pessoa aparece no boteco com um avatar 3D e o nome em cima (fica verde quando ela fala). No painel **Seu personagem** dá para escolher corpo (masculino ou feminino), 9 cabelos (curto, raspado, moicano, black power, comprido, rabo de cavalo, coque, careca, boné), cor do cabelo, tom de pele e cor da camisa, com prévia 3D. Fica salvo no navegador.
 
+## Controle (gamepad)
+Funciona no navegador e no app de PC (layout Xbox / Steam Deck): analógico esquerdo mira (LB = mira fina; setas ← → ajuste mínimo), analógico direito gira a câmera, segurar **A** carrega a força e soltar taca (ou o gatilho **RT** é a força: soltar taca), **B** cancela, **X** crítico forçado, **Y** tacos, **RB** giz (RB + analógico direito = efeito), **LT** + analógico esquerdo move a branca na bola na mão, setas ↑ ↓ inclinam o taco, **Select** visão de cima, **Start** menu, **R3** centraliza a câmera. Nos menus: setas/analógico escolhem, **A** aperta, **B** volta. Código em `src/jogo/15d-controle.js`.
+
+## App de PC (Windows e Linux/Steam Deck)
+A pasta `desktop/` tem o app em Electron. Ele abre o site (assim quem joga no app e quem joga no navegador estão sempre na mesma versão e se encontram online) e, sem internet, abre a cópia do jogo que vem dentro do instalador (bot, treino e dois no mesmo PC). F11 alterna a tela cheia; em telas de até 1280x800 (Steam Deck) já abre em tela cheia. Microfone só é liberado para o chat de voz do jogo.
+- Gerar: no GitHub, **Actions > App de PC > Run workflow**. Sai um instalador e uma versão portátil para Windows e um AppImage para Linux/Steam Deck, em "Artifacts".
+- Local: `cd desktop && npm install && npm start` (abre) ou `npm run dist` (gera em `desktop/saida/`).
+- Sem integração com a Steam por enquanto.
+
 ## Desempenho e arquivos locais
 - Three.js, supabase-js e as fontes Barlow ficam em `lib/` (com as licenças): o jogo abre sem CDN, só o online precisa de internet.
 - Qualidade gráfica: Baixa desliga as sombras e usa 0,75x de resolução; Média usa sombra 1024; Alta, sombra 2048 e resolução cheia. Na Automática, um PC lento primeiro perde resolução e depois as sombras.

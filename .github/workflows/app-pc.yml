@@ -1,0 +1,32 @@
+# Gera o app de PC (Windows: instalador + portátil; Linux/Steam Deck: AppImage).
+# Rode em Actions > "App de PC" > Run workflow, ou crie uma tag v*. Os arquivos ficam em "Artifacts" da execução.
+name: App de PC
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sinuqueira-raiz-${{ matrix.os }}
+          path: |
+            desktop/saida/*.exe
+            desktop/saida/*.AppImage
+          if-no-files-found: error

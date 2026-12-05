@@ -3,7 +3,7 @@ let last=performance.now(),firstCam=true,pfN=0,pfT=performance.now(),pxR=Math.mi
 let lastR=0,shSig='',shN=0;
 function frame(t){
   {const cap=OPC.fps||(($('menu').classList.contains('on')||$('pages').classList.contains('on'))?30:0);/* menu aberto: 30 quadros bastam */
-   if(cap&&t-lastR<1000/cap-2){requestAnimationFrame(frame);return}}lastR=t;/* limite de FPS (economiza bateria; Steam Deck a 30) */
+   if(cap&&t-lastR<1000/cap-2){requestAnimationFrame(frame);return}}lastR=t;try{padTick(t)}catch(e){console.warn('controle',e)}/* limite de FPS (economiza bateria; Steam Deck a 30) */
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(anim){anim.el+=dt;if(anim.hop&&!anim.landed&&anim.el>.34){anim.landed=true;snd('land',anim.hop,anim.B[0].x,anim.B[0].y)}anim.acc+=dt;let n=0;while(anim.acc>=STEP&&n<270){let vm=0;for(const b of anim.B)if(!b.in)vm=Math.max(vm,Math.abs(b.vx||0)+Math.abs(b.vy||0));const k=Math.max(1,Math.ceil(vm*STEP/(R*.5)));for(let i=0;i<k;i++)step(anim.B,STEP/k,anim.log);anim.acc-=STEP;n+=k}if(anim.log.air&&anim.log.landed&&!anim.lsnd){anim.lsnd=1;snd('land',1.6,anim.B[0].x,anim.B[0].y)}
     if(anim.log.thAt&&!anim.thFx){anim.thFx=1;boltFx(anim.log.thAt[0],anim.log.thAt[1]);boltFx(anim.log.thAt[0],anim.log.thAt[1]);snd('crit',2.1,anim.log.thAt[0],anim.log.thAt[1]);shake=.7}
