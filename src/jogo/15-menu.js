@@ -17,7 +17,10 @@ $('m-pe').onclick=()=>goTo('pers');$('m-cr').onclick=()=>goTo('cred');$('m-x').o
 function saveOpc(){try{localStorage.setItem('sinuca-opc',JSON.stringify(OPC))}catch(e){}}
 function setShadows(on,size=2048){const sm=spotL.shadow;if(on&&sm.mapSize.x!==size){sm.mapSize.set(size,size);if(sm.map){sm.map.dispose();sm.map=null}}
   if(rd.shadowMap.enabled===on)return;rd.shadowMap.enabled=on;spotL.castShadow=on;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}
-function applyQ(){const d=devicePixelRatio||1,q=OPC.q|0,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][q];pxR=v;rd.setPixelRatio(v);setShadows(q!==1,q===2?1024:2048);visQ(q);resize()}
+function applyQ(){const d=devicePixelRatio||1,q=OPC.q|0,v=[Math.min(1.5,d),.75,1,Math.min(2,d)][q];pxR=v;rd.setPixelRatio(v);
+  const ty=q===2?T.PCFShadowMap:T.PCFSoftShadowMap,lz=q!==1;/* Média: sombra de borda simples; Baixa: sem as luzes de enfeite */
+  if(rd.shadowMap.type!==ty||luzExtra[0].visible!==lz){rd.shadowMap.type=ty;for(const l of luzExtra)l.visible=lz;scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true})}
+  setShadows(q!==1,q===2?1024:2048);visQ(q);resize();rd.shadowMap.needsUpdate=true}
 $('m-op').onclick=()=>{$('m-sub').textContent='Opções';$('m-main').classList.add('hide');$('m-opc').classList.remove('hide');for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).value=OPC[k];$('o-q').value=OPC.q|0;$('o-fps').value=OPC.fps|0;$('o-ct').value=OPC.ctn||'a';$('o-lg').value=LANG};
 $('m-vt').onclick=()=>{$('m-sub').textContent='Escolha como jogar';$('m-opc').classList.add('hide');$('m-main').classList.remove('hide')};
 for(const k of['vol','amb','mus','voz','sen'])$('o-'+k).oninput=e=>{OPC[k]=+e.target.value;saveOpc();
