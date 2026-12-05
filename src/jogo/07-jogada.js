@@ -24,7 +24,7 @@ function shoot(p){
   ex.hit=-1;if(cueKind===0||cueKind===4)ex.el=elev;
   const nd={pt:portals.length===2?portals:null,gv:gravP};ex={...ex,...newEx(cueKind,nd)};if(cueKind===9){if(rwBlock)ex.rw=0;rwBlock=false}
   if(cueKind===0||cueKind===4)chalk=Math.max(0,chalk-(.2+.35*off));
-  let crit=0;if(!mc&&p>1){if(forceCrit){crit=2.1;forceCrit=false}else if(Math.random()<.25+bebado*.06)crit=3}
+  let crit=0;if(!mc&&p>1){if(forceCrit){crit=2.1;forceCrit=false}else if(!RANK()&&Math.random()<.25+bebado*.06)crit=3}/* no ranqueado só vale o crítico forçado */
   if(mode==='online')send('shot',{seq:st.seq,start:pack(B),a,p,sx:sxx,sy:syy,c:cl,mc,crit,k:cueKind,g:gk?gunN:0,cv:ex.cv,air:ex.air,mo,cd,sl,pt:nd.pt,gv:nd.gv,sa:sa?1:0,ck:ex.ck?1:0,el:ex.el?Math.round(ex.el*1000)/1000:0,hit:ex.hit,shk:ex.shk||0,sd:ex.sd||0});
   startShot(B,a,p,sxx,syy,true,cl,mc,crit,cueKind,gm*(ex.ck?1.12:1),ex);gunN=0;bend=0;if(cueKind===4){gxOk=false;setCue(prevKind)}pull=0;drag=null;charge=null;stroke=false;ui();
 }
