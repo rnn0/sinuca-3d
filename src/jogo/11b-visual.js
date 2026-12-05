@@ -28,3 +28,12 @@ function visQ(q){const hi=q!==1;posQ(q);scene.environment=hi?envMap:null;rail.ma
   for(const[L,cx,cz,ry]of[[2*RX,0,-RZ,0],[2*RX,0,RZ,Math.PI],[2*RZ,-RX,0,Math.PI/2],[2*RZ,RX,0,-Math.PI/2]]){strip(L,230,FY+1.2,cx,cz,ry,false);strip(L,140,CY-1.2,cx,cz,ry,true)}
   const sT=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.6)');gr.addColorStop(.6,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
   const sh=new T.Mesh(new T.PlaneGeometry(W+520,H+520),new T.MeshBasicMaterial({map:sT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=FY+1.5;scene.add(sh)}
+/* brilho das fluorescentes: halo no teto e luz difusa no chão, com planos aditivos (sem luz de verdade, custo quase zero) */
+{const hT=ctex(128,64,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,248,232,1)');gr.addColorStop(.25,'rgba(255,244,222,.45)');gr.addColorStop(1,'rgba(255,240,215,0)');
+    g.setTransform(1,0,0,.5,0,h/4);g.fillStyle=gr;g.fillRect(0,0,w,w)});
+  const mk=(op)=>new T.MeshBasicMaterial({map:hT,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+  const mC=mk(.45),mF=mk(.14);
+  for(const[x,z]of TUBES){const c=new T.Mesh(new T.PlaneGeometry(760,380),mC);c.rotation.x=Math.PI/2;c.position.set(x,CY-2,z);scene.add(c);
+    const f=new T.Mesh(new T.PlaneGeometry(1400,900),mF);f.rotation.x=-Math.PI/2;f.position.set(x,FY+1.8,z);scene.add(f)}}
+/* com o reflexo geral (Média/Alta), o ambiente ilumina tudo por igual; meio reflexo nas superfícies comuns mantém o contraste da mesa */
+scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&m.isMeshStandardMaterial&&!m.envMap)m.envMapIntensity=.5});

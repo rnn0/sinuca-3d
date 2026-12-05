@@ -32,7 +32,7 @@ function frame(t){
   if(bebado){if(canAct())aim+=(Math.sin(t/700)+.6*Math.sin(t/310))*bebado*.012*dt;if(t-bebT>60000){bebT=t;bebado--;if(net)net.presence({dr:bebado}).catch(()=>{})}if(bebado>=4&&!topView)cam.rotateZ(Math.sin(t/800)*.012*(bebado-3))}
   {const f=bebado>=4?`blur(${((bebado-3)*.5).toFixed(1)}px)`:'';if(rd.domElement.style.filter!==f)rd.domElement.style.filter=f}
   lamps.visible=!topView||freeCam||walking;if(!topView||freeCam||walking)setFov(50);
-  {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
+  {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;hemi.intensity=out?.55:.32;hemi.color.set(out?'#f2f5ea':'#fff0d8');scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
   tipMat.color.copy(tipBlue).lerp(tipWorn,1-chalk);
   const showCue=!anim&&st.winner==null&&!c.in&&drag!=='place'&&(mine||mode==='online');
   const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(atirador()),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=12?k|0:0})();
