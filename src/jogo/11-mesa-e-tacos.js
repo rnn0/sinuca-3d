@@ -40,8 +40,19 @@ const dLine=(()=>{const P=[],v=(x,y)=>P.push(new T.Vector3(wx(x),.6,wz(y)));v(SB
 const cue=new T.Group();scene.add(cue);const tipMat=std({color:'#3f88d6',roughness:.9}),tipBlue=new T.Color('#3f88d6'),tipWorn=new T.Color('#cdb48c');
 {const part=(r0,r1,len,z,m)=>{const g=new T.CylinderGeometry(r1,r0,len,24);g.rotateX(Math.PI/2);g.translate(0,0,z+len/2);const o=new T.Mesh(g,m);o.castShadow=true;cue.add(o)};
   part(2.4,2.4,3,0,tipMat);part(2.5,2.6,10,3,std({color:'#f6f1e4',roughness:.3}));
-  part(2.6,4.6,330,13,std({color:'#e3c18a',roughness:.35}));part(4.7,4.8,6,343,std({color:'#c0c0c0',metalness:.8,roughness:.3}));
-  part(4.8,5.8,120,349,std({map:woodBT,roughness:.3}));part(5.8,6.3,70,469,std({color:'#1a1410',roughness:.7}));part(6.3,6.6,30,539,std({map:woodBT,roughness:.3}))}
+  /* shaft de maple: veio fino ao longo do taco */
+  const mapleT=ctex(64,512,(g,w,h)=>{g.fillStyle='#e6c690';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=Math.random()*w;g.strokeStyle=`rgba(150,100,50,${.04+Math.random()*.09})`;g.lineWidth=.6+Math.random()*1.4;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+3,h*.3,x-3,h*.7,x+1,h);g.stroke()}noise(g,w,h,.05,1500)});
+  /* antebraço com 4 pontas embutidas (ébano com filete claro) sobre madeira escura */
+  const ptsT=ctex(512,512,(g,w,h)=>{const n1=grainDraw('#9a5a2a','#6a3418',41);n1(g,w,h);for(let k=0;k<4;k++){const cx=(k+.5)*w/4,hw=w/8*.78,tip=h*.78;
+      for(const[c,o]of[['#efe6cf',0],['#111',4]]){g.fillStyle=c;g.beginPath();g.moveTo(cx-hw+o,0);g.lineTo(cx+hw-o,0);g.lineTo(cx,tip-o*3);g.closePath();g.fill()}}});
+  /* empunhadura de linho trançado */
+  const wrapT=ctex(128,256,(g,w,h)=>{g.fillStyle='#16110d';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){for(let x=0;x<w;x+=12){const o=(y/6)%2?6:0;g.fillStyle='rgba(120,100,80,.35)';g.fillRect(x+o,y,7,4)}}noise(g,w,h,.08,800)});
+  wrapT.repeat.set(3,6);wrapT.wrapS=wrapT.wrapT=T.RepeatWrapping;
+  const mJoint=std({color:'#d4d4d4',metalness:.9,roughness:.25});
+  part(2.6,4.6,330,13,std({map:mapleT,roughness:.3}));part(4.7,4.8,6,343,mJoint);
+  part(4.8,5.8,120,349,std({map:ptsT,roughness:.28}));part(5.8,6.3,70,469,std({map:wrapT,roughness:.85}));part(6.3,6.6,30,539,std({map:woodBT,roughness:.3}))
+  /* anéis decorativos e borracha na ponta de trás (entram depois do índice 6, então os tacos especiais clonados não mudam) */
+  part(5.8,5.8,1.6,468.2,mJoint);part(6.3,6.3,1.6,538.2,mJoint);part(6.6,6.5,4,569,std({color:'#0b0b0b',roughness:.6}))}
 /* varal (estilingue), marreta e o taco lendário ensebado */
 const sling=new T.Group(),slPouch=new T.Mesh(new T.BoxGeometry(16,9,7),std({color:'#e8d27a',roughness:.9}));sling.visible=false;scene.add(sling);sling.add(slPouch);
 const slGeo=new T.BufferGeometry();slGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));sling.add(new T.LineSegments(slGeo,new T.LineBasicMaterial({color:'#f2f2f2'})));
