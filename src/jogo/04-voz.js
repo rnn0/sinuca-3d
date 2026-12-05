@@ -1,7 +1,7 @@
 /* ---------- chat de voz ---------- */
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 const voiceOK=!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!window.claude;
-let micStream=null,micOn=false,micAn=null;const pcs=new Map(),iceQ=new Map(),vMuted=new Set(),talkAt={};
+let micErro=false,micStream=null,micOn=false,micAn=null;const pcs=new Map(),iceQ=new Map(),vMuted=new Set(),talkAt={};
 function micTrack(){return micOn&&micStream?micStream.getAudioTracks()[0]:null}
 function vEnsure(){if(!voiceOK||!net)return;const me=net.peers().find(p=>p.sameTab);if(me)myPeer=me.peer;if(!myPeer)return;
   const others=net.peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>p.peer);
@@ -33,8 +33,8 @@ setInterval(()=>{for(const[id,o]of pcs)if(o.init&&o.pc.connectionState!=='connec
 async function toggleMic(){
   audioOn();
   if(!micOn){try{if(!micStream)micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-      micOn=true;try{const src=AC.createMediaStreamSource(micStream);micAn=AC.createAnalyser();micAn.fftSize=512;src.connect(micAn)}catch(e){}}
-    catch(e){$('vst').textContent='Não consegui acessar o microfone. Libere a permissão no navegador.';return}}
+      micOn=true;micErro=false;try{const src=AC.createMediaStreamSource(micStream);micAn=AC.createAnalyser();micAn.fftSize=512;src.connect(micAn)}catch(e){}}
+    catch(e){micErro=true;$('vst').textContent='Não consegui acessar o microfone. Libere a permissão no navegador.';return}}
   else micOn=false;
   const tk=micTrack();for(const o of pcs.values())if(o.sender)o.sender.replaceTrack(tk).catch(()=>{});
   if(net)net.presence({mic:micOn}).catch(()=>{});uiLobby();

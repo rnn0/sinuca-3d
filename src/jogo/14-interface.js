@@ -18,7 +18,7 @@ function uiLobby(){
   for(const p of net.peers()){if(p.sameTab||p.kind!=='viewer')continue;const o=pcs.get(p.peer),nm=clean(p.presence&&p.presence.nick)||'Visitante',b=document.createElement('button');
     b.className='g chip'+(talking(p.peer)?' talk':'')+(vMuted.has(p.peer)?' mute':'');b.textContent=nm+(p.presence&&p.presence.mic?'':' · sem mic')+(o&&o.pc.connectionState==='connected'?'':' · conectando');
     b.title='Clique para silenciar ou ouvir';b.onclick=()=>{if(vMuted.has(p.peer))vMuted.delete(p.peer);else vMuted.add(p.peer);const oo=pcs.get(p.peer);if(oo&&oo.audio)oo.audio.muted=vMuted.has(p.peer);uiLobby()};vp.appendChild(b);n++;if(talking(p.peer))falando.push(nm)}
-  if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!$('vst').textContent.startsWith('Não consegui'))$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
+  if(!voiceOK)$('vst').textContent='Chat de voz indisponível neste navegador.';else if(!micErro)$('vst').textContent=falando.length?'Falando: '+falando.join(', '):n?'Voz: clique num nome para silenciar':'Voz: ninguém mais na mesa';
 }
 function ui(){uiBot();sagPub();applyMode();$('md').textContent='Modo: '+MODOS[st.mode||'8'];$('dp').textContent='Duplas 2x2: '+(st.dup?'sim':'não');$('dp').setAttribute('aria-pressed',!!st.dup);$('dp').disabled=RANK()||(mode==='online'?!jog(mySeat):!!botLvl||treino);$('md').disabled=RANK()||mode==='online'&&!jog(mySeat);{const r=RANK();$('tk').hidden=$('dk').hidden=r;if(r){$('pw').hidden=$('dkm').hidden=true}}
   for(const s of[0,1]){$('n'+s).textContent=st.dup?[s,s+2].map(k=>nomeAssento(k)+(mode==='online'&&k===mySeat?' (você)':'')).join(' e '):seatName(s)+(mode==='online'&&s===mySeat?' (você)':'');
@@ -108,6 +108,7 @@ addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key=
   if(lk==='m'&&!e.ctrlKey&&!e.metaKey&&!freeCam&&!walking){openMenu(true);e.preventDefault();return}
   if(lk==='f'&&!e.ctrlKey&&!e.metaKey){if(walking)toggleWalk();toggleFree();e.preventDefault();return}
   if(lk==='r'&&!e.ctrlKey&&!e.metaKey){toggleWalk();e.preventDefault();return}
+  if(lk==='o'&&!e.ctrlKey&&!e.metaKey){setCtl(!ctlMin);e.preventDefault();return}
   if(lk==='h'&&!e.ctrlKey){game.classList.toggle('clean');return}
   if(freeCam||walking){if(['w','a','s','d','q','e',' ','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(lk)){fkeys.add(lk);e.preventDefault()}return}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(canAct())aim+=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.0015:.012)*OPC.sen/100;e.preventDefault()}
@@ -128,3 +129,7 @@ addEventListener('keydown',e=>{if($('pages').classList.contains('on')){if(e.key=
 addEventListener('keyup',e=>{fkeys.delete(e.key.toLowerCase());if(e.key==='Shift')fkeys.delete('shift');if(e.key==='Control')endStroke(true)});
 $('fc').onclick=()=>{if(walking)toggleWalk();toggleFree()};$('wk').onclick=toggleWalk;
 document.querySelectorAll('#fh [data-k],#wh [data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();fkeys.add(k)});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>fkeys.delete(k))});
+/* barra de controles recolhível: botão Recolher, pílula para mostrar de novo e tecla O; a escolha fica salva */
+let ctlMin=false;try{ctlMin=localStorage.getItem('sinuca-ctl')==='1'}catch(e){}
+function setCtl(m){ctlMin=!!m;document.body.classList.toggle('ctlmin',ctlMin);$('ctlv').hidden=!ctlMin;try{localStorage.setItem('sinuca-ctl',ctlMin?'1':'0')}catch(e){}}
+$('ctlx').onclick=()=>setCtl(true);$('ctlv').onclick=()=>setCtl(false);setCtl(ctlMin);

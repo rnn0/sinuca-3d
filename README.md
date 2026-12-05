@@ -49,6 +49,8 @@ Jogo de sinuca (bola 8) em 3D no navegador, num boteco raiz brasileiro, com mult
 
 ## Menu principal
 
+Idiomas: português, inglês e espanhol (Opções > Idioma; na primeira vez segue o idioma do navegador). Os textos ficam em `src/jogo/00c-textos.js`.
+
 Abre ao entrar no jogo e com **M** (ou o botão Menu): jogar contra o bot, dois jogadores no mesmo PC, treino, online, personagem, créditos e **Opções** (volume geral, ambiente do bar, voz do chat, sensibilidade da mira e qualidade gráfica, tudo salvo no navegador).
 
 **Tutorial:** no menu, "Como jogar" abre um treino guiado de 1 minuto (mirar, tacar, giz, efeito e bola na mão, tacos e menu). Cada passo avança sozinho quando você faz a ação.

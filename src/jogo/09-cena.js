@@ -13,16 +13,26 @@ const wx=x=>x-W/2,wz=y=>y-H/2;
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;
   if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
 function noise(g,w,h,a,n){for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
-const feltT=ctex(256,256,(g,w,h)=>{g.fillStyle='#1f7a30';g.fillRect(0,0,w,h);noise(g,w,h,.08,9000)},[1/110,1/110]);
+/* feltro: fibras curtas em várias direções; a mesma imagem vira o relevo (bumpMap) */
+const feltDraw=(base)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<26000;i++){const x=Math.random()*w,y=Math.random()*h,a=Math.random()*Math.PI,l=1+Math.random()*3,c=Math.random()<.5;
+  g.strokeStyle=c?`rgba(0,0,0,${Math.random()*.2})`:`rgba(190,255,210,${Math.random()*.12})`;g.lineWidth=.7;g.beginPath();for(const dx of[-w,0,w])for(const dy of[-h,0,h]){g.moveTo(x+dx,y+dy);g.lineTo(x+dx+Math.cos(a)*l,y+dy+Math.sin(a)*l)}g.stroke()}};
+const feltT=ctex(512,512,feltDraw('#0d5530'),[1/120,1/120]),feltBump=ctex(512,512,feltDraw('#808080'),[1/120,1/120]);feltBump.encoding=T.LinearEncoding;
 const woodDraw=(base,dark)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<Math.round(h*.28);i++){g.strokeStyle=`rgba(${Math.random()<.6?dark:'255,200,150'},${.05+Math.random()*.12})`;g.lineWidth=1+Math.random()*3;const y0=Math.random()*h;for(const dy of[-h,0,h]){g.beginPath();for(let x=0;x<=w;x+=16){const y=y0+dy+Math.sin(x/w*Math.PI*6+i)*6;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}};// emenda sem costura: senoide fecha no período da textura
-const woodT=ctex(1024,1024,woodDraw('#5b2213','20,5,0'),[1/260,1/260]);
-const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,woodDraw('#5b2213','20,5,0'));
+/* madeira envernizada: veios retos com anéis, ruído contínuo (emenda sem costura) */
+function vnoise(sz,seed){const r=[];let s0=seed;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;for(let i=0;i<sz*sz;i++)r.push(rnd());
+  return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),g=(a,b)=>r[((b%sz+sz)%sz)*sz+((a%sz+sz)%sz)];
+    return g(xi,yi)*(1-u)*(1-v)+g(xi+1,yi)*u*(1-v)+g(xi,yi+1)*(1-u)*v+g(xi+1,yi+1)*u*v}}
+const grainDraw=(c0,c1,seed)=>(g,w,h)=>{const n1=vnoise(8,seed),n2=vnoise(64,seed+7),n3=vnoise(256,seed+3),id=g.createImageData(w,h),d=id.data,A=c0.match(/\w\w/g).map(x=>parseInt(x,16)),B=c1.match(/\w\w/g).map(x=>parseInt(x,16));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=x/w,ny=y/h,f=ny*14+n1(nx*8,ny*8)*1.6+n2(nx*64,ny*64)*.25,ring=Math.pow(.5+.5*Math.sin(f*Math.PI*2),3),fib=n3(nx*256*.25,ny*256)*.5,k=Math.min(1,ring*.7+fib*.45),i=(y*w+x)*4;
+    for(let j=0;j<3;j++)d[i+j]=A[j]+(B[j]-A[j])*k;d[i+3]=255}g.putImageData(id,0,0)};
+const woodT=ctex(1024,1024,grainDraw('#5a1f10','#341008',11),[1/300,1/300]);
+const wood2T=ctex(512,512,woodDraw('#6e3a1c','30,10,0'));const woodBT=ctex(512,512,grainDraw('#5a1f10','#341008',29));
 const wallT=ctex(256,256,(g,w,h)=>{g.fillStyle='#d8cdb0';g.fillRect(0,0,w,h);noise(g,w,h,.05,3000);
   const sprig=(x,y,s)=>{g.save();g.translate(x,y);g.rotate(s);g.strokeStyle='rgba(120,110,60,.55)';g.fillStyle='rgba(150,140,70,.45)';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-25,0,-50);g.stroke();
     for(let i=0;i<4;i++){g.beginPath();g.ellipse(i%2?7:-7,-12-i*10,7,3.5,i%2?.6:-.6,0,7);g.fill()}g.restore()};
   sprig(64,96,.2);sprig(192,224,-.3);sprig(192,96,2.6);sprig(64,224,3.4)},[10,3]);
 const carpetT=ctex(256,256,(g,w,h)=>{g.fillStyle='#5c1513';g.fillRect(0,0,w,h);noise(g,w,h,.14,14000)},[28,20]);
-function ballTex(n,md='8'){return ctex(512,256,(g,w,h)=>{g.fillStyle=n===0||n>8?'#f4efe2':col(n,md);g.fillRect(0,0,w,h);
+function ballTex(n,md='8'){return ctex(1024,512,(g,w,h)=>{g.scale(2,2);w/=2;h/=2;g.fillStyle=n===0||n>8?'#f4efe2':col(n,md);g.fillRect(0,0,w,h);
   if(n>8){g.fillStyle=col(n,md);g.fillRect(0,h*.27,w,h*.46)}
   if(n>0)for(const x of[w*.25,w*.75]){g.fillStyle='#fbf8f0';g.beginPath();g.ellipse(x,h/2,34,46,0,0,7);g.fill();g.fillStyle='#111';g.font='bold 50px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,h/2+2)}
   if(n===0){g.fillStyle='#c52b2b';for(const[x,y]of[[128,128],[384,128],[256,30],[256,226]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}}})}
@@ -57,35 +67,49 @@ function mergeStatic(objs,cell=4000){
     const m=b.m.clone();for(const k of['map','emissiveMap'])if(m[k]&&!m[k].matrix.equals(I3)){const key=tk(m[k]);if(!base.has(key)){const t=m[k].clone();t.repeat.set(1,1);t.offset.set(0,0);t.rotation=0;t.center.set(0,0);t.needsUpdate=true;base.set(key,t)}m[k]=base.get(key)}
     const o=new T.Mesh(g,m);o.castShadow=b.cs;o.receiveShadow=b.rs;o.matrixAutoUpdate=false;scene.add(o);made++}
   return made}
-const mFelt=std({map:feltT,roughness:.95}),mCush=mFelt,mWood=std({map:woodT,roughness:.45,metalness:.05});
+const mFelt=std({map:feltT,bumpMap:feltBump,bumpScale:.8,roughness:1}),mCush=std({map:feltT,bumpMap:feltBump,bumpScale:.8,roughness:1,color:'#d8e8dc'});
+/* trilho: verniz (clearcoat) em Média/Alta; na Baixa fica o material simples */
+const mWoodLo=std({map:woodT,roughness:.45,metalness:.05}),mWoodHi=new T.MeshPhysicalMaterial({map:woodT,roughness:.55,clearcoat:.9,clearcoatRoughness:.18}),mWood=mWoodHi;
 const mWood2=std({map:wood2T,roughness:.6}),mWoodB=std({map:woodBT,roughness:.45}),mBlack=std({color:'#060606',roughness:.9,side:T.DoubleSide});
 function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 
 /* mesa */
-function arcPts(c,r,A,B,n=14){const a0=Math.atan2(A[1]-c[1],A[0]-c[0]),a1=Math.atan2(B[1]-c[1],B[0]-c[0]);let d=((a1-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
-  const m=a0+d/2;if(Math.cos(m)*(c[0]-W/2)+Math.sin(m)*(c[1]-H/2)<0)d-=2*Math.PI;const o=[];for(let i=0;i<=n;i++){const a=a0+d*i/n;o.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}return o}
-const q=Math.sqrt(625-256),q2=Math.sqrt(441-16);
-const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],21,[W/2-q2,-26],[W/2+q2,-26]],[[W+10,-10],25,[W+10-q,-26],[W+26,-10+q]],
-  [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],21,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
+function arcPts(c,r,A,B,n=14,near=false){const a0=Math.atan2(A[1]-c[1],A[0]-c[0]),a1=Math.atan2(B[1]-c[1],B[0]-c[0]);let d=((a1-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const m=a0+d/2;if((Math.cos(m)*(c[0]-W/2)+Math.sin(m)*(c[1]-H/2)<0)!==near)d-=2*Math.PI;const o=[];for(let i=0;i<=n;i++){const a=a0+d*i/n;o.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}return o}
+const q=Math.sqrt(625-256),q2=Math.sqrt(484-16);
+const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],22,[W/2-q2,-26],[W/2+q2,-26]],[[W+10,-10],25,[W+10-q,-26],[W+26,-10+q]],
+  [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],22,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
 const holePts=[];for(const[c,r,A,B]of POCK)holePts.push(...arcPts(c,r,A,B));
 const toShape=(pts,S=T.Shape)=>{const s=new S();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
-function ext(shape,depth,m,top){const g=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
-const felt=ext(toShape(holePts),4,mFelt,0);felt.receiveShadow=true;
-const tl=[[CG,0],[W/2-SG,0],[W/2-SG+11.1,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
+function ext(shape,depth,m,top,bv=0){const g=new T.ExtrudeGeometry(shape,bv?{depth:depth-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:3,curveSegments:24}:{depth,bevelEnabled:false,curveSegments:24});if(bv)g.translate(0,0,bv);const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
+/* o feltro contorna a caçapa pelo lado de dentro, então o buraco fica aberto e o forro aparece */
+const feltPts=[];for(const[c,r,A,B]of POCK)feltPts.push(...arcPts(c,r,A,B,14,true));
+const felt=ext(toShape(feltPts),4,mFelt,0);felt.receiveShadow=true;
+const tl=[[CG,0],[W/2-SG,0],[W/2-SG+5.6,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
 const mx=p=>p.map(([x,y])=>[W-x,y]),my=p=>p.map(([x,y])=>[x,H-y]);
 for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14,mCush,14);o.receiveShadow=true;o.castShadow=true;
   const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),d=Math.max(-x,x-W,-y,y-H,0);if(a.getZ(i)<.01&&d>20)a.setZ(i,-3.2)}a.needsUpdate=true;o.geometry.computeVertexNormals()}
 const RW=80,outer=new T.Shape();outer.moveTo(-26-RW+40,-26-RW);
 {const x0=-26-RW,y0=-26-RW,x1=W+26+RW,y1=H+26+RW,r=40;outer.lineTo(x1-r,y0);outer.quadraticCurveTo(x1,y0,x1,y0+r);outer.lineTo(x1,y1-r);outer.quadraticCurveTo(x1,y1,x1-r,y1);outer.lineTo(x0+r,y1);outer.quadraticCurveTo(x0,y1,x0,y1-r);outer.lineTo(x0,y0+r);outer.quadraticCurveTo(x0,y0,x0+r,y0)}
 outer.holes.push(toShape(holePts,T.Path));
-const rail=ext(outer,66,mWood,17);rail.receiveShadow=true;
-box(W+2*RW+40,150,H+2*RW+40,mWoodB,0,-49-75,0).receiveShadow=true;
+const rail=ext(outer,66,mWood,17,3.5);/* bordas arredondadas */rail.receiveShadow=true;
+{const t=woodBT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2.2,.3);const mB=std({map:t,roughness:.5,color:'#b89a90'});box(W+2*RW+40,150,H+2*RW+40,mB,0,-49-75,0).receiveShadow=true;
+  /* friso de madeira clara entre o trilho e a caixa */box(W+2*RW+52,8,H+2*RW+52,std({map:t,roughness:.35,color:'#e0c0a0'}),0,-52,0)}
 box(W+2*RW+70,16,H+2*RW+70,mWood2,0,-49-150-8,0);
-for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40])box(80,100,80,mWood2,x,-215-45,z);
-for(const[c,r]of POCK){const d=new T.Mesh(new T.CircleGeometry(r,32),mBlack);d.rotation.x=-Math.PI/2;d.position.set(wx(c[0]),.6,wz(c[1]));scene.add(d);
-  const cup=new T.Mesh(new T.CylinderGeometry(r,r*.8,70,24,1,true),mBlack);cup.position.set(wx(c[0]),-35,wz(c[1]));scene.add(cup);
-  const rim=new T.Mesh(new T.TorusGeometry(r+1,2.6,8,32),std({color:'#1d1b19',roughness:.4,metalness:.5}));rim.rotation.x=Math.PI/2;rim.position.set(wx(c[0]),17.5,wz(c[1]));scene.add(rim)}
-const mDia=new T.MeshStandardMaterial({color:'#efe2c2',roughness:.3,metalness:.3});
+{const pr=[[0,0],[34,0],[36,6],[28,14],[24,30],[30,52],[22,70],[26,86],[38,94],[38,100],[0,100]].map(([r,y])=>new T.Vector2(r,y)),lg=new T.LatheGeometry(pr,20);lg.translate(0,-310,0);
+  for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40]){const o=new T.Mesh(lg,mWood2);o.position.set(x,0,z);o.castShadow=true;scene.add(o)}}
+const mLeather=std({color:'#17100c',roughness:.55});
+/* caçapa: forro de couro que escurece com a profundidade, costura perto da boca e rede no fundo */
+const linerT=ctex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a3020');gr.addColorStop(.25,'#2a1a10');gr.addColorStop(.7,'#0c0806');gr.addColorStop(1,'#030202');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  noise(g,w,h,.12,5000);g.strokeStyle='rgba(210,180,140,.55)';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(0,22);g.lineTo(w,22);g.stroke()});
+const netT=ctex(256,256,(g,w,h)=>{g.fillStyle='#050403';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,120,85,.75)';g.lineWidth=3;for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+h,h);g.stroke();g.beginPath();g.moveTo(i*32,h);g.lineTo(i*32+h,0);g.stroke()}
+  const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.2)');gr.addColorStop(1,'rgba(0,0,0,.85)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const mLiner=std({map:linerT,roughness:.6,side:T.DoubleSide}),mNet=std({map:netT,roughness:.9});
+for(const[c,r]of POCK){
+  const cup=new T.Mesh(new T.CylinderGeometry(r-.4,r*.82,62,32,1,true),mLiner);cup.position.set(wx(c[0]),-14,wz(c[1]));scene.add(cup);
+  const nb=new T.Mesh(new T.CircleGeometry(r*.83,32),mNet);nb.rotation.x=-Math.PI/2;nb.position.set(wx(c[0]),-44.5,wz(c[1]));scene.add(nb);
+  const rim=new T.Mesh(new T.TorusGeometry(r+1.5,3.2,8,40),mLeather);rim.rotation.x=Math.PI/2;rim.scale.z=.45;rim.position.set(wx(c[0]),16.6,wz(c[1]));scene.add(rim);}
+const mDia=new T.MeshStandardMaterial({color:'#f3ecdc',roughness:.25,metalness:.2});
 const dia=(x,y)=>{const d=new T.Mesh(new T.CircleGeometry(4.5,4),mDia);d.rotation.x=-Math.PI/2;d.position.set(wx(x),17.3,wz(y));scene.add(d)};
 for(let k=1;k<8;k++)if(k!==4){dia(W*k/8,-66);dia(W*k/8,H+66)}for(let k=1;k<4;k++){dia(-66,H*k/4);dia(W+66,H*k/4)}
 {const sp=new T.Mesh(new T.CircleGeometry(2.5,12),new T.MeshBasicMaterial({color:'#cfe6d2',transparent:true,opacity:.6}));sp.rotation.x=-Math.PI/2;sp.position.set(wx(W*.75),4.3,0);scene.add(sp)}
@@ -95,17 +119,27 @@ const barC0=scene.children.length;
 const FY=-310,CY=700,RX=2900,RZ=2000,TH=480,DX0=350,DX1=1450,DTOP=FY+860,DOOR=FY+770;
 const plane=(w,h,m,x,y,z,rx,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,0);scene.add(o);return o};
 const rep=(t,x,y)=>{const c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=T.RepeatWrapping;c.repeat.set(x,y);return c};
-const caqT=ctex(512,512,(g,w,h)=>{g.fillStyle='#d6cdbf';g.fillRect(0,0,w,h);const n=16,s=w/n;
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const cx=(i+.5)*s+(Math.random()-.5)*s*.3,cy=(j+.5)*s+(Math.random()-.5)*s*.3,k=Math.random();
-    g.fillStyle=k<.05?'#ebe5d6':k<.08?'#2b2b2b':k<.11?'#d9a61f':`hsl(${3+Math.random()*9},${52+Math.random()*16}%,${30+Math.random()*11}%)`;
-    g.beginPath();const v=5+(Math.random()*3|0);for(let a=0;a<v;a++){const an=a/v*Math.PI*2+Math.random()*.5,r=s*(.34+Math.random()*.16);const px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r;a?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.fill()}
-  noise(g,w,h,.08,6000)});
-const tileT=ctex(256,256,(g,w,h)=>{g.fillStyle='#a3a69d';g.fillRect(0,0,w,h);const s=w/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=`hsl(80,10%,${88+Math.random()*6}%)`;g.fillRect(i*s+2,j*s+2,s-4,s-4);
-  const gr=g.createLinearGradient(i*s,j*s,i*s+s,j*s+s);gr.addColorStop(0,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(0,0,0,.06)');g.fillStyle=gr;g.fillRect(i*s+2,j*s+2,s-4,s-4)}});
+/* caquinho: cacos irregulares (Voronoi que emenda nas bordas) com rejunte claro; maioria vermelho, alguns preto, amarelo e branco */
+const caqT=ctex(768,768,(g,w,h)=>{const n=14,s=w/n,P=[],C=[];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){P.push([(i+.15+rnd()*.7)*s,(j+.15+rnd()*.7)*s]);const k=rnd();
+    C.push(k<.03?[222,216,200]:k<.07?[40,37,35]:k<.09?[200,158,42]:[118+rnd()*42|0,30+rnd()*18|0,24+rnd()*12|0])}
+  const id=g.createImageData(w,h),d=id.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ci=Math.floor(x/s),cj=Math.floor(y/s);let d1=1e9,d2=1e9,b=0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=(ci+di+n)%n,jj=(cj+dj+n)%n,p=P[jj*n+ii],px=p[0]+(ci+di-ii)*s,py=p[1]+(cj+dj-jj)*s,q=(px-x)**2+(py-y)**2;
+      if(q<d1){d2=d1;d1=q;b=jj*n+ii}else if(q<d2)d2=q}
+    const e=Math.sqrt(d2)-Math.sqrt(d1),o=(y*w+x)*4,gr=e<2.2,c=C[b],v=(Math.sin(x*.9+y*1.3)*.5+.5)*6;
+    if(gr){d[o]=196+v;d[o+1]=188+v;d[o+2]=174+v}else{const k=e<5?.85+e*.03:1;d[o]=c[0]*k+v;d[o+1]=c[1]*k+v;d[o+2]=c[2]*k+v}d[o+3]=255}
+  g.putImageData(id,0,0);noise(g,w,h,.05,9000)});
+/* azulejo 15x15 com rejunte, leve variação de tom e borda arredondada */
+const tileT=ctex(512,512,(g,w,h)=>{g.fillStyle='#9a9c94';g.fillRect(0,0,w,h);const s=w/4,j=3;for(let i=0;i<4;i++)for(let k=0;k<4;k++){const x=i*s+j,y=k*s+j,z=s-2*j;
+  g.fillStyle=`hsl(${70+Math.random()*30},${6+Math.random()*6}%,${86+Math.random()*5}%)`;g.fillRect(x,y,z,z);
+  let gr=g.createLinearGradient(x,y,x,y+z);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.08,'rgba(255,255,255,0)');gr.addColorStop(.92,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.14)');g.fillStyle=gr;g.fillRect(x,y,z,z);
+  gr=g.createLinearGradient(x,y,x+z,y);gr.addColorStop(0,'rgba(255,255,255,.25)');gr.addColorStop(.08,'rgba(255,255,255,0)');gr.addColorStop(.92,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=gr;g.fillRect(x,y,z,z)}
+  noise(g,w,h,.04,4000)});
 const paintT=ctex(512,512,(g,w,h)=>{g.fillStyle='#e6cf86';g.fillRect(0,0,w,h);for(let i=0;i<45;i++){const x=Math.random()*w,y=Math.random()*h,r=20+Math.random()*90,gr=g.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,'rgba(120,85,25,.10)');gr.addColorStop(1,'rgba(120,85,25,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}noise(g,w,h,.05,5000)});
 const sign=(w,h,draw)=>ctex(w,h,draw);
-const floor=plane(2*RX,2*RZ,std({map:rep(caqT,2*RX/520,2*RZ/520),roughness:.55}),0,FY,0,-Math.PI/2);floor.receiveShadow=true;
+const floor=plane(2*RX,2*RZ,std({map:rep(caqT,2*RX/620,2*RZ/620),roughness:.45,color:'#cdbfb6'}),0,FY,0,-Math.PI/2);floor.receiveShadow=true;
 plane(2*RX,2*RZ,std({color:'#eceae2',roughness:1}),0,CY,0,Math.PI/2);
 const mBand=std({color:'#2f7d4f',roughness:.4});
 function seg(wall,a0,a1,y0,y1,tex,unit,rough){const w=a1-a0,h=y1-y0,m=std({map:rep(tex,w/unit,h/unit),roughness:rough}),c=(a0+a1)/2,y=(y0+y1)/2;
@@ -120,13 +154,15 @@ box(DX1-DX0+40,70,70,std({color:'#6d7277',metalness:.6,roughness:.4}),(DX0+DX1)/
 for(const x of[DX0,DX1])box(24,DTOP-FY,30,std({color:'#7a7f84',metalness:.5,roughness:.5}),x,(FY+DTOP)/2,RZ-12);
 // teto: fluorescentes e ventilador
 const mTube=new T.MeshBasicMaterial({color:'#f3fbff'});
-for(const[x,z]of[[-1500,-900],[-1500,900],[1500,-900],[1500,900],[-600,-1100],[600,1150]]){box(320,10,22,std({color:'#ddd'}),x,CY-6,z);box(300,8,12,mTube,x,CY-14,z)}
+const TUBES=[[-1500,-900],[-1500,900],[1500,-900],[1500,900],[-600,-1100],[600,1150]];
+for(const[x,z]of TUBES){box(320,10,22,std({color:'#ddd'}),x,CY-6,z);box(300,8,12,mTube,x,CY-14,z)}
 const fan=new T.Group();fan.position.set(1000,CY-90,-650);scene.add(fan);
 {const mF=std({color:'#d9d4c8',roughness:.6});const rod=new T.Mesh(new T.CylinderGeometry(4,4,80,8),mF);rod.position.y=45;fan.add(rod);fan.add(new T.Mesh(new T.CylinderGeometry(34,30,26,20),mF));
   for(let i=0;i<3;i++){const b=new T.Mesh(new T.BoxGeometry(300,4,52),std({map:woodBT,roughness:.5}));b.position.set(Math.cos(i*2.094)*170,-6,Math.sin(i*2.094)*170);b.rotation.y=-i*2.094;fan.add(b)}}
 // balcão com azulejo, inox, estufa de salgados e banquetas
 box(2400,430,170,faceMats(tileT,2400,430,170,236,.3),-500,FY+215,-RZ+520);
-box(2440,16,210,std({color:'#c9ccd0',metalness:.8,roughness:.25}),-500,FY+438,-RZ+515);
+{const mInox=std({color:'#c9ccd0',metalness:.85,roughness:.22}),tp=rplate(2440,210,16,14,mInox);tp.rotation.x=-Math.PI/2;tp.position.set(-500,FY+438,-RZ+515);scene.add(tp);
+  /* rodapé escuro recuado e friso de inox na quina do azulejo */box(2380,34,160,std({color:'#2a2522',roughness:.7}),-500,FY+17,-RZ+512);box(2404,10,6,mInox,-500,FY+425,-RZ+606)}
 box(520,170,160,std({color:'#e8f4f8',transparent:true,opacity:.25,roughness:.05,metalness:.1}),-250,FY+531,-RZ+515);
 box(520,8,160,std({color:'#b9b9b9',metalness:.7,roughness:.3}),-250,FY+620,-RZ+515);
 {const mC=std({color:'#c87a2e',roughness:.7});for(let i=0;i<9;i++){const x=-450+(i%5)*95+(i>4?45:0),z=-RZ+480+(i>4?60:0);
@@ -153,7 +189,7 @@ const boardC=[0,1].map(()=>{const c=document.createElement('canvas');c.width=760
 boardT.forEach((t,i)=>{box(16,500,700,mWood2,-RX+8,FY+660,i?520:-420);plane(680,483,new T.MeshBasicMaterial({map:t,color:'#d8d8d8'}),-RX+17,FY+660,i?520:-420,0,Math.PI/2)});
 const nk=n=>String(n||'').trim().toLowerCase();
 function drawBoards(err){
-  const show=(i,title,lines,empty)=>{const g=boardC[i].getContext('2d'),w=760,h=540;g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);
+  const show=(i,title,lines,empty)=>{title=tr(title);empty=tr(empty);lines=lines.map(([a,b])=>[tr(a),tr(b)]);const g=boardC[i].getContext('2d'),w=760,h=540;g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);
     g.fillStyle='#ffd84a';g.font='bold 44px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(title,w/2,66);g.fillStyle='#f4f1e6';g.font='38px "Comic Sans MS",cursive';
     if(!lines.length){g.font='32px "Comic Sans MS",cursive';empty.split('\n').forEach((l,j)=>g.fillText(l,w/2,h/2+j*44))}
     lines.slice(0,8).forEach(([a,b],j)=>{const y=130+j*52;let fs=38;do{g.font=fs+'px "Comic Sans MS",cursive';fs-=2}while(g.measureText(a+b).width>w-110&&fs>18);g.textAlign='left';g.fillText(a,40,y);g.textAlign='right';g.fillText(b,w-40,y)});boardT[i].needsUpdate=true};
@@ -258,11 +294,15 @@ for(let i=0;i<5;i++){const z=520+i*65,x=RX-34,g=new T.Group();g.position.set(x,F
 // mesas e cadeiras de plástico
 const mRed=std({color:'#c4161c',roughness:.5});
 const topT=ctex(256,256,(g,w,h)=>{g.fillStyle='#c4161c';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.arc(128,128,74,0,7);g.stroke();g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText('GELADA',128,140)});
+/* placa arredondada (assento e encosto de plástico): retângulo de cantos redondos extrudado com bisel */
+function rplate(w,h,t,r,m){const sh=new T.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);const b=Math.min(3,t/3),g=new T.ExtrudeGeometry(sh,{depth:t-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:2,curveSegments:6});
+  g.translate(0,0,-(t-2*b)/2);return new T.Mesh(g,m)}
 function plasticSet(x,z,rot){const gp=new T.Group();gp.position.set(x,FY,z);gp.rotation.y=rot;scene.add(gp);
-  const top=new T.Mesh(new T.BoxGeometry(280,10,280),[mRed,mRed,std({map:topT,roughness:.45}),mRed,mRed,mRed]);top.position.y=284;gp.add(top);box(260,30,260,mRed,0,265,0,gp);
+  const top=rplate(280,280,12,36,mRed);top.rotation.x=-Math.PI/2;top.position.y=284;gp.add(top);const lg=new T.Mesh(new T.PlaneGeometry(220,220),std({map:topT,roughness:.45}));lg.rotation.x=-Math.PI/2;lg.position.y=290.3;gp.add(lg);const sk=rplate(262,262,30,30,mRed);sk.rotation.x=-Math.PI/2;sk.position.y=265;gp.add(sk);
   for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=new T.Mesh(new T.CylinderGeometry(8,10,260,8),mRed);l.position.set(a*115,130,b*115);l.rotation.set(b*.05,0,-a*.05);gp.add(l)}
-  for(const[cx,cz,ry]of[[0,230,Math.PI],[0,-230,0],[230,0,-Math.PI/2]]){const ch=new T.Group();ch.position.set(cx,0,cz);ch.rotation.y=ry;gp.add(ch);box(170,10,170,mRed,0,175,0,ch);
-    const bk=box(170,190,10,mRed,0,275,-88,ch);bk.rotation.x=-.12;for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=new T.Mesh(new T.CylinderGeometry(6,7,175,6),mRed);l.position.set(a*72,87,b*72);ch.add(l)}}
+  for(const[cx,cz,ry]of[[0,230,Math.PI],[0,-230,0],[230,0,-Math.PI/2]]){const ch=new T.Group();ch.position.set(cx,0,cz);ch.rotation.y=ry;gp.add(ch);const se=rplate(170,170,10,34,mRed);se.rotation.x=-Math.PI/2;se.position.y=175;ch.add(se);
+    const bk=rplate(170,190,9,46,mRed);bk.position.set(0,275,-88);bk.rotation.x=-.12;ch.add(bk);for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const l=new T.Mesh(new T.CylinderGeometry(6,7,175,6),mRed);l.position.set(a*72,87,b*72);ch.add(l)}}
   const mGl=std({color:'#f2f7f5',transparent:true,opacity:.35,roughness:.05}),mBeer=std({color:'#e0a321',transparent:true,opacity:.85,roughness:.2,emissive:'#3a2400'});
   for(const[bx,bz]of[[-60,-40],[40,60]]){const b=new T.Mesh(new T.CylinderGeometry(15,15,82,14),std({color:'#4a240c',roughness:.15}));b.position.set(bx,330,bz);gp.add(b);
     const n=new T.Mesh(new T.CylinderGeometry(6,15,34,10),b.material);n.position.set(bx,388,bz);gp.add(n);const lb=new T.Mesh(new T.CylinderGeometry(15.5,15.5,26,14),std({color:'#e8d9a8',roughness:.6}));lb.position.set(bx,325,bz);gp.add(lb)}

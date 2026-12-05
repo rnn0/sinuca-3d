@@ -32,7 +32,7 @@ function frame(t){
   if(bebado){if(canAct())aim+=(Math.sin(t/700)+.6*Math.sin(t/310))*bebado*.012*dt;if(t-bebT>60000){bebT=t;bebado--;if(net)net.presence({dr:bebado}).catch(()=>{})}if(bebado>=4&&!topView)cam.rotateZ(Math.sin(t/800)*.012*(bebado-3))}
   {const f=bebado>=4?`blur(${((bebado-3)*.5).toFixed(1)}px)`:'';if(rd.domElement.style.filter!==f)rd.domElement.style.filter=f}
   lamps.visible=!topView||freeCam||walking;if(!topView||freeCam||walking)setFov(50);
-  {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
+  {const out=!inBar(cam.position.x,cam.position.z)||cam.position.y>CY+40;if(out!==wasOut){wasOut=out;hemi.intensity=out?.55:.32;hemi.color.set(out?'#f2f5ea':'#fff0d8');scene.fog.color.set(out?'#0b1020':'#140d0a');scene.fog.near=out?6000:4500;scene.fog.far=out?42000:9000;cam.far=out?90000:9500;cam.updateProjectionMatrix();scene.background.set(out?'#0b1020':'#140d0a')}}fan.rotation.y+=dt*5;
   tipMat.color.copy(tipBlue).lerp(tipWorn,1-chalk);
   const showCue=!anim&&st.winner==null&&!c.in&&drag!=='place'&&(mine||mode==='online');
   const kind=mine||mode!=='online'?cueKind:(()=>{const p=seatPeer(atirador()),k=p&&p.presence&&p.presence.tk;return k>=1&&k<=12?k|0:0})();
@@ -89,5 +89,5 @@ function frame(t){
   trailTick(t);voiceTick();updAvatars(t/1000,dt,c,va);if((t|0)%300<20)uiLobby();
   if(shake>0){shake=Math.max(0,shake-dt);const a=shake*14;cam.position.x+=(Math.random()-.5)*a;cam.position.y+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a}
   if(++pfN>=90){const ms=(t-pfT)/pfN;pfT=t;pfN=0;if(!OPC.q&&ms>24&&pxR>.75){pxR=Math.max(.75,pxR-.25);rd.setPixelRatio(pxR);resize()}else if(!OPC.q&&!OPC.fps&&ms>30&&pxR<=.75&&rd.shadowMap.enabled){setShadows(false)}}/* PC fraco: primeiro baixa a resolução, depois tira as sombras */
-  rd.render(scene,cam);requestAnimationFrame(frame);
+  contornoTick();posRender();requestAnimationFrame(frame);
 }

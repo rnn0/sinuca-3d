@@ -22,7 +22,6 @@ const avs=new Map();let shootSpot=null;
 const WAIT=[{x:-550,y:-270},{x:1550,y:770},{x:-550,y:870},{x:1550,y:-170}];/* 2 e 3: duplas */
 const HCOR=['#1d1410','#5a3620','#d8b25a','#a3431f','#b8b4ad','#2f6fc4','#e06aa8'],HNOMES=['Curto','Raspado','Moicano','Black power','Comprido','Rabo de cavalo','Coque','Careca','Boné','Chanel','Topete','Espetado','Maria-chiquinha','Tranças','Dreads','Cacheado','Repartido de lado'],HALTO=[3,6,8,10,11,15];
 const PELES2=['#f1caa5','#e0b48c','#c8946a','#9a6a46','#6b4630'];
-// skins gratuitas: [nome,cor]; a cor da camisa continua sendo a do jogador
 // skins gratuitas (inspiradas em estilos de gênero, nada de personagem): a cor do time continua na camisa/gravata
 const TOPS=[{n:'Camiseta'},{n:'Regata',arm:'skin'},{n:'Manga longa',fore:'shirt'},{n:'Listrada',st:1},{n:'Moletom',fore:'shirt',hood:1},
   {n:'Jaqueta',over:'#2a2522'},{n:'Jaqueta de cadete',over:'#a0784a',len:-.3,straps:'#3a2a1c'},{n:'Manto de mago',over:'#1e1a2e',len:1,hood:1},
@@ -38,11 +37,26 @@ const TOPS=[{n:'Camiseta'},{n:'Regata',arm:'skin'},{n:'Manga longa',fore:'shirt'
   CALCADOS=[['Tênis','#1a1a1a'],['Tênis branco','#ececec'],['Tênis vermelho','#c4161c'],['Bota','#5a3a22','b'],['Sapato social','#0c0c0c','l'],['Chinelo','#2f6fc4','c'],
     ['Botas de cadete','#6b4426','B'],['Tamanco de madeira','#9a6a3c','g'],['Coturno','#141418','b'],['Tênis neon','#3bf0a0']];
 const COBRE=[1,2,3,4,6,8,13];
+/* conjuntos inspirados em gêneros de anime (nada de personagem, emblema ou nome): l = peças, x = cores trocadas e acessórios extras.
+   'time' usa a cor da camisa do jogador. Versão antiga do jogo ignora k e mostra só as peças. */
+const KITS=[{n:'Nenhum'},
+  {n:'Shinobi Sombrio',l:{t:11,p:9,c:7,m:6,f:5},x:{bc:'#23283a',pc:'#23283a',cc:'#7d8593',fc:'#23283a',scarf:'time',mask:'#23283a'}},
+  {n:'Espadachim do Crepúsculo',l:{t:8,p:7,c:0,m:0,f:7},x:{oc:'#7a2f3a',sword:'#16161a'}},
+  {n:'Cadete Explorador',l:{t:6,p:6,c:0,m:2,f:6},x:{cape:'#2c3550'}},
+  {n:'Arquimago Errante',l:{t:7,p:1,c:8,m:8,f:3},x:{oc:'#2d4a3e',cc:'#2d4a3e',scarf:'#c9a227'}},
+  {n:'Piloto de Mecha',l:{t:9,p:1,c:14,m:3,f:8},x:{bc:'#eef0f2',pc:'#eef0f2',cc:'time',fc:'#e2611c',pads:'time'}},
+  {n:'Agente de Terno Preto',l:{t:14,p:1,c:0,m:0,f:4},x:{oc:'#111216',shades:'#0a0a0c'}},
+  {n:'Líder da Gangue',l:{t:15,p:1,c:7,m:0,f:4},x:{pc:'#ece8de',cc:'time'}},
+  {n:'Monge Lutador',l:{t:11,p:9,c:0,m:6,f:7},x:{bc:'#8e2228',pc:'#2b2b2b',belt:'#d8b25a',scarf:'#d8b25a'}},
+  {n:'Andarilho Kitsune',l:{t:10,p:7,c:11,m:2,f:7},x:{oc:'#5a4a3a',scarf:'#d8d2c4',sword:'#3a2a1c'}},
+  {n:'Caçador Espacial',l:{t:5,p:8,c:12,m:2,f:8},x:{oc:'#6b2f2f',scarf:'#d8b25a'}},
+  {n:'Cavaleiro Rúnico',l:{t:12,p:1,c:0,m:7,f:3},x:{oc:'#5a5f6b',pads:'#9aa3ad',cape:'time'}},
+  {n:'Sacerdotisa do Santuário',l:{t:11,p:7,c:0,m:0,f:7},x:{bc:'#f4f1ea',pc:'#b3262c',belt:'#b3262c'}}];
 let stripeTx=null;const stripes=()=>{if(stripeTx)return stripeTx;const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');for(let y=0;y<64;y+=16){g.fillStyle='#fff';g.fillRect(0,y,4,8);g.fillStyle='#3a3a3a';g.fillRect(0,y+8,4,8)}
   stripeTx=new T.CanvasTexture(c);stripeTx.wrapS=stripeTx.wrapT=T.RepeatWrapping;stripeTx.repeat.set(1,3);stripeTx.encoding=T.sRGBEncoding;return stripeTx};
 const ci=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
-function readLook(o,d){o=o&&typeof o==='object'?o:{};return{b:ci(o.b,2,d.b),h:ci(o.h,HNOMES.length,d.h),hc:ci(o.hc,7,d.hc),s:ci(o.s,5,d.s),t:ci(o.t,TOPS.length,0),p:ci(o.p,CALCAS.length,0),c:ci(o.c,CHAPEUS.length,0),m:ci(o.m,LUVAS.length,0),f:ci(o.f,CALCADOS.length,0)}}
-const lookKey=l=>[l.b,l.h,l.hc,l.s,l.t|0,l.p|0,l.c|0,l.m|0,l.f|0].join('.');
+function readLook(o,d){o=o&&typeof o==='object'?o:{};return{b:ci(o.b,2,d.b),h:ci(o.h,HNOMES.length,d.h),hc:ci(o.hc,7,d.hc),s:ci(o.s,5,d.s),t:ci(o.t,TOPS.length,0),p:ci(o.p,CALCAS.length,0),c:ci(o.c,CHAPEUS.length,0),m:ci(o.m,LUVAS.length,0),f:ci(o.f,CALCADOS.length,0),k:ci(o.k,KITS.length,0)}}
+const lookKey=l=>[l.b,l.h,l.hc,l.s,l.t|0,l.p|0,l.c|0,l.m|0,l.f|0,l.k|0].join('.');
 /* geometria do corpo: peças do mesmo material viram um desenho só (mãos com dedos, cabeça com nariz e orelhas) */
 const _M4=new T.Matrix4(),_E=new T.Euler(),_Q=new T.Quaternion(),_V=new T.Vector3();
 const xf=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const n=g.index?g.toNonIndexed():g;n.applyMatrix4(_M4.compose(_V.set(x,y,z),_Q.setFromEuler(_E.set(rx,ry,rz)),new T.Vector3(sx,sy,sz)));return n};
@@ -63,11 +77,11 @@ function shaped(h,y0,fn,open,segs=12){const g=open?new T.CylinderGeometry(1,1,h,
   for(let i=0;i<p.count;i++){const y=p.getY(i),r=fn(y+y0),x=p.getX(i),z=p.getZ(i);p.setX(i,x*r);p.setZ(i,z*r)}g.computeVertexNormals();return g}
 const lerpP=(P,f)=>{if(f<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(f<=P[i][0]){const[a,ra]=P[i-1],[b,rb]=P[i];return ra+(rb-ra)*(f-a)/(b-a)}return P[P.length-1][1]};
 function makeAvatar(id,look,par=scene){
-  look=look||{b:0,h:0,hc:0,s:hashS(id)%5};const F=look.b===1,TP=TOPS[look.t|0]||TOPS[0],pt=look.p|0,hat=look.c|0,gl=look.m|0,ft=look.f|0,PK=CALCAS[pt][2],GK=gl?LUVAS[gl][2]:0,FK=CALCADOS[ft][2];
-  const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8,map:TP.st?stripes():null}),skin=std({color:PELES2[look.s],roughness:.7}),jeans=std({color:F&&!pt?'#34406a':CALCAS[pt][1],roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hm=std({color:HCOR[look.hc],roughness:.85,flatShading:true,side:T.DoubleSide});
-  const shoe=std({color:CALCADOS[ft][1],roughness:FK==='l'?.25:.6}),hatM=hat?(CHAPEUS[hat][1]?std({color:CHAPEUS[hat][1],roughness:.8,side:hat===13?T.DoubleSide:T.FrontSide}):hm):null,
-    glove=gl?std({color:LUVAS[gl][1],roughness:GK==='m'?.3:.7,metalness:GK==='m'||GK==='r'?.8:0}):null,
-    over=TP.over?std({color:TP.over,roughness:.6,side:T.DoubleSide}):null,bodyM=TP.body?std({color:TP.body,roughness:.8}):shirt;
+  look=look||{b:0,h:0,hc:0,s:hashS(id)%5};const F=look.b===1,TP=TOPS[look.t|0]||TOPS[0],pt=look.p|0,hat=look.c|0,gl=look.m|0,ft=look.f|0,PK=CALCAS[pt][2],GK=gl?LUVAS[gl][2]:0,FK=CALCADOS[ft][2],KX=(KITS[look.k|0]||KITS[0]).x||{};
+  const g=new T.Group(),shirt=std({color:CORES[0],roughness:.8,map:TP.st?stripes():null}),skin=std({color:PELES2[look.s],roughness:.7}),jeans=std({color:KX.pc||(F&&!pt?'#34406a':CALCAS[pt][1]),roughness:.9}),dark=std({color:'#1a1a1a',roughness:.6}),hm=std({color:HCOR[look.hc],roughness:.85,flatShading:true,side:T.DoubleSide});
+  const tm=c=>c==='time'?shirt:std({color:c,roughness:.7,side:T.DoubleSide}),shoe=std({color:KX.fc||CALCADOS[ft][1],roughness:FK==='l'?.25:.6}),hatM=hat?(KX.cc==='time'?shirt:(KX.cc||CHAPEUS[hat][1])?std({color:KX.cc||CHAPEUS[hat][1],roughness:.8,side:hat===13?T.DoubleSide:T.FrontSide}):hm):null,
+    glove=gl?std({color:KX.gc||LUVAS[gl][1],roughness:GK==='m'?.3:.7,metalness:GK==='m'||GK==='r'?.8:0}):null,
+    over=TP.over?std({color:KX.oc||TP.over,roughness:.6,side:T.DoubleSide}):null,bodyM=KX.bc||TP.body?std({color:KX.bc||TP.body,roughness:.8}):shirt;
   const mesh=(geo,m,par)=>{const o=new T.Mesh(geo,m);o.castShadow=true;if(par)par.add(o);return o};
   const cyl=(r1,r2,h,m,open)=>mesh(open?new T.CylinderGeometry(r1,r2,h,12,1,true,open,Math.PI*2-2*open):new T.CylinderGeometry(r1,r2,h,12),m);
   // proporções: pernas um pouco mais longas, tronco mais curto, ombros largos e cintura marcada
@@ -140,7 +154,7 @@ function makeAvatar(id,look,par=scene){
   if(TP.collar)addT(new T.CylinderGeometry(F?18:21,F?20:23,24,12),0,bodyH+4,0,0,bodyM);
   if(TP.line){const lm=std({color:TP.line,roughness:.3,metalness:.7}),gs=[];for(let i=0;i<5;i++){const y=8+(bodyH-22)*(i+.5)/5;gs.push(xf(new T.BoxGeometry(5,(bodyH-22)/5+1,2),0,y,fz(y)))}mesh(mergeG(gs),lm,torso)}
   if(TP.tie)addT(new T.BoxGeometry(12,bodyH*.52,3),0,bodyH*.66,fz(bodyH*.66)+(TP.over?1:0),0,shirt);
-  if(TP.belt)addT(new T.CylinderGeometry(prof(14)+3,prof(14)+3,16,12),0,14,0,0,std({color:TP.belt,roughness:.8})).scale.z=zs+.04;
+  if(TP.belt)addT(new T.CylinderGeometry(prof(14)+3,prof(14)+3,16,12),0,14,0,0,std({color:KX.belt||TP.belt,roughness:.8})).scale.z=zs+.04;
   if(over){const L=TP.vest?bodyH-30:(bodyH-6)+(TP.len||0)*legH*.6,rb=(F?47:51)*(1+.25*Math.max(0,TP.len||0)),top=bodyH-3,y0=top-L/2,
       fn=y=>y>=0?prof(Math.min(top,y))+3.5:prof(0)+3.5+(rb-prof(0)-3.5)*Math.min(1,-y/Math.max(1,L-top)),
       j=mesh(shaped(L,y0,fn,TP.vest?.3:TP.tie?.35:.45),over,torso);j.position.y=y0;j.scale.z=zs+.04;
@@ -152,7 +166,17 @@ function makeAvatar(id,look,par=scene){
     const el=new T.Group();el.position.y=-L1;el.rotation.x=-.15;sh.add(el);const rf=F?10.5:12.5,fo=cyl(rf,rf*.72,L2+6,wrap);fo.position.y=-L2/2;el.add(fo);
     if(GK==='r'){const r=cyl(rf*.95,rf*.95,16,glove);r.position.y=-L2+16;el.add(r)}
     const hd=new T.Group();hd.position.y=-L2;hd.rotation.y=-s*Math.PI/2;el.add(hd);const hm_=mesh(handGeo(F,s,s<0),glove&&GK!=='r'&&(gl!==1||s>0)?glove:skin,hd);if(GK==='m')hm_.scale.setScalar(1.2);
+    if(KX.pads)mesh(new T.SphereGeometry(ru*1.65,10,6,0,Math.PI*2,0,Math.PI/2),tm(KX.pads),sh).position.y=2;
     arms.push(sh);elb.push(el);hands.push(hd)}
+  // acessórios dos conjuntos (um desenho cada)
+  const bz=y=>prof(y)*zs;
+  if(KX.cape){const top=bodyH-4,L=top+legH*.55,c=mesh(new T.CylinderGeometry(prof(top)+6,F?66:74,L,12,1,true,Math.PI/2,Math.PI),tm(KX.cape),torso);c.position.y=top-L/2;c.scale.z=zs+.2}
+  if(KX.scarf){const zb=bz(bodyH-30)+5;mesh(mergeG([xf(new T.TorusGeometry(ns+9,7,6,14),0,bodyH+4,0,Math.PI/2),xf(new T.BoxGeometry(16,120,5),14,bodyH-56,-zb,-.08,0,.12),xf(new T.BoxGeometry(14,95,5),-6,bodyH-44,-zb-3,-.08,0,-.08)]),tm(KX.scarf),torso)}
+  if(KX.sword){const a=.75,dx=-Math.sin(a),dy=Math.cos(a),y0=bodyH*.42,z=-bz(bodyH*.5)-9;
+    mesh(xf(new T.BoxGeometry(9,250,7),0,y0,z,0,0,a),tm(KX.sword),torso);
+    mesh(mergeG([xf(new T.CylinderGeometry(5,5,62,8),dx*156,y0+dy*156,z,0,0,a),xf(new T.CylinderGeometry(13,13,4,10),dx*124,y0+dy*124,z,0,0,a)]),std({color:'#c9a227',roughness:.4,metalness:.6}),torso)}
+  if(KX.mask)add(new T.SphereGeometry(hr+1.5,16,6,0,Math.PI,Math.PI*.55,Math.PI*.28),0,headY,0,0,tm(KX.mask));
+  if(KX.shades)add(new T.BoxGeometry(hr*1.55,10,4),0,headY+7,hr-1.5,0,std({color:KX.shades,roughness:.15,metalness:.5}));
   const sg=new T.CylinderGeometry(3,6,560,10);sg.translate(0,280,0);const stick=mesh(sg,std({color:'#e3c18a',roughness:.4}),g);
   const tag=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));tag.scale.set(230,58,1);tag.position.y=legH+30+headY+130;g.add(tag);
   g.userData={pelvis:g.userData.pelvis,shirt,torso,arms,elb,hands,stick,tag,legs,knees,head,headG,headIn,L1,L2,shX,legH,bodyH,q:F?.86:1,key:'',ph:hashS(id)%100,init:false,headY,lk:lookKey(look)};par.add(g);return g}

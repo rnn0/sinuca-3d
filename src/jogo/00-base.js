@@ -1,5 +1,5 @@
 {
-const W=1200,H=600,R=11.5,CG=32,SG=24,STEP=1/900,PMAX=1.35,FR=276,VMAX=2280,EB=.95,EC=.86;
+const W=1200,H=600,R=11.5,CG=32,SG=25,STEP=1/900,PMAX=1.35,FR=276,VMAX=2280,EB=.95,EC=.86;
 const COL={1:'#f2c230',2:'#1f4fc4',3:'#d12a2a',4:'#5d2d8c',5:'#f0761b',6:'#14804a',7:'#7d1f24',8:'#141414'};
 const SBC={1:'#c41d1d',2:'#f2c230',3:'#14804a',4:'#6b3a1e',5:'#1f4fc4',6:'#ee82b0',7:'#141414'};/* sinuca brasileira: cores e valores de 1 a 7 */
 const col=(n,md)=>(md||(typeof st!=='undefined'&&st?st.mode:'8'))==='sb'&&n<8?SBC[n]:COL[n>8?n-8:n];
@@ -13,7 +13,7 @@ const segs=[];
 const S=(a,b,c,d)=>segs.push([a,b,c,d]);
 S(CG,0,W/2-SG,0);S(W/2+SG,0,W-CG,0);S(CG,H,W/2-SG,H);S(W/2+SG,H,W-CG,H);S(0,CG,0,H-CG);S(W,CG,W,H-CG);
 for(const[cx,cy,sx,sy]of[[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){S(cx+sx*CG,cy,cx+sx*(CG-16),cy-sy*16);S(cx,cy+sy*CG,cx-sx*16,cy+sy*(CG-16))}
-for(const[y,sy]of[[0,1],[H,-1]]){S(W/2-SG,y,W/2-SG+6,y-sy*14);S(W/2+SG,y,W/2+SG-6,y-sy*14)}
+for(const[y,sy]of[[0,1],[H,-1]]){S(W/2-SG,y,W/2-SG+3,y-sy*14);S(W/2+SG,y,W/2+SG-3,y-sy*14)}
 const SBX=W*.21,SBD=H*.165;/* linha e raio do D da sinuca */
 const SBP={1:[W*.75,H*.25],2:[SBX,H/2+SBD],3:[SBX,H/2-SBD],4:[SBX,H/2],5:[W/2,H/2],6:[W*.75,H/2],7:[W*.91,H/2]};
 const lowest=B=>B.reduce((m,b)=>!b.in&&b.n>0&&b.n<m?b.n:m,99);
