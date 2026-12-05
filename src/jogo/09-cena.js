@@ -189,7 +189,7 @@ const boardC=[0,1].map(()=>{const c=document.createElement('canvas');c.width=760
 boardT.forEach((t,i)=>{box(16,500,700,mWood2,-RX+8,FY+660,i?520:-420);plane(680,483,new T.MeshBasicMaterial({map:t,color:'#d8d8d8'}),-RX+17,FY+660,i?520:-420,0,Math.PI/2)});
 const nk=n=>String(n||'').trim().toLowerCase();
 function drawBoards(err){
-  const show=(i,title,lines,empty)=>{const g=boardC[i].getContext('2d'),w=760,h=540;g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);
+  const show=(i,title,lines,empty)=>{title=tr(title);empty=tr(empty);lines=lines.map(([a,b])=>[tr(a),tr(b)]);const g=boardC[i].getContext('2d'),w=760,h=540;g.fillStyle='#1d2a22';g.fillRect(0,0,w,h);g.strokeStyle='#7a5530';g.lineWidth=18;g.strokeRect(0,0,w,h);
     g.fillStyle='#ffd84a';g.font='bold 44px "Comic Sans MS",cursive';g.textAlign='center';g.fillText(title,w/2,66);g.fillStyle='#f4f1e6';g.font='38px "Comic Sans MS",cursive';
     if(!lines.length){g.font='32px "Comic Sans MS",cursive';empty.split('\n').forEach((l,j)=>g.fillText(l,w/2,h/2+j*44))}
     lines.slice(0,8).forEach(([a,b],j)=>{const y=130+j*52;let fs=38;do{g.font=fs+'px "Comic Sans MS",cursive';fs-=2}while(g.measureText(a+b).width>w-110&&fs>18);g.textAlign='left';g.fillText(a,40,y);g.textAlign='right';g.fillText(b,w-40,y)});boardT[i].needsUpdate=true};
