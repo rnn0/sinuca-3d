@@ -1,9 +1,14 @@
 /* ---------- chat de voz ---------- */
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+let ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+/* TURN: a função turn do Supabase entrega o TURN da Metered (a chave fica no servidor); sem ela, fica só o STUN (redes fechadas sem voz) */
+let turnAt=0,turnP=null;
+function buscaTurn(){if(turnP||Date.now()-turnAt<3*3600e3)return;const d=db();if(!d||!d.functions)return;
+  turnP=(async()=>{try{await ensureAuth();const{data,error}=await d.functions.invoke('turn',{body:{}});const L=!error&&data&&Array.isArray(data.iceServers)?data.iceServers:null;
+    if(L&&L.length){ICE=L;turnAt=Date.now();for(const o of pcs.values())try{o.pc.setConfiguration({iceServers:ICE})}catch(e){}}}catch(e){}finally{turnP=null;if(!turnAt)turnAt=Date.now()-3*3600e3+60e3}})()}
 const voiceOK=!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!window.claude;
 let micStream=null,micOn=false,micAn=null;const pcs=new Map(),iceQ=new Map(),vMuted=new Set(),talkAt={};
 function micTrack(){return micOn&&micStream?micStream.getAudioTracks()[0]:null}
-function vEnsure(){if(!voiceOK||!net)return;const me=net.peers().find(p=>p.sameTab);if(me)myPeer=me.peer;if(!myPeer)return;
+function vEnsure(){if(!voiceOK||!net)return;buscaTurn();const me=net.peers().find(p=>p.sameTab);if(me)myPeer=me.peer;if(!myPeer)return;
   const others=net.peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>p.peer);
   for(const id of others)if(!pcs.has(id)&&myPeer<id)vOpen(id,true);
   for(const id of[...pcs.keys()])if(!others.includes(id))vClose(id)}

@@ -91,7 +91,7 @@ Saindo pela porta do Bar do Zé:
 
 1. Clique em **Criar mesa** e passe o código de 4 letras (ou o link da mesa) para os amigos.
 2. Quem entra primeiro senta nas duas vagas; o resto **assiste**. Use **Levantar** e **Sentar** para trocar quem joga.
-3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC); em algumas redes mais fechadas (4G, empresa) a conexão pode não fechar.
+3. **Chat de voz:** clique em **Ligar microfone**. Todo mundo na mesa ouve, jogando ou assistindo. Clique no nome de alguém para silenciar só essa pessoa. A voz vai direto entre os navegadores (WebRTC). Em redes mais fechadas (4G, faculdade, empresa) ela passa por um servidor TURN da Metered, entregue pela função `supabase/functions/turn` (segredos `METERED_DOMAIN` e `METERED_API_KEY`); sem a função, fica só o STUN.
 4. **Avatares:** cada pessoa aparece no boteco com um avatar 3D e o nome em cima (fica verde quando ela fala). No painel **Seu personagem** dá para escolher corpo (masculino ou feminino), 9 cabelos (curto, raspado, moicano, black power, comprido, rabo de cavalo, coque, careca, boné), cor do cabelo, tom de pele e cor da camisa, com prévia 3D. Fica salvo no navegador.
 
 ## Desempenho e arquivos locais
