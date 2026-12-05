@@ -74,15 +74,17 @@ const mWood2=std({map:wood2T,roughness:.6}),mWoodB=std({map:woodBT,roughness:.45
 function box(w,h,d,m,x,y,z,parent=scene){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 
 /* mesa */
-function arcPts(c,r,A,B,n=14){const a0=Math.atan2(A[1]-c[1],A[0]-c[0]),a1=Math.atan2(B[1]-c[1],B[0]-c[0]);let d=((a1-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
-  const m=a0+d/2;if(Math.cos(m)*(c[0]-W/2)+Math.sin(m)*(c[1]-H/2)<0)d-=2*Math.PI;const o=[];for(let i=0;i<=n;i++){const a=a0+d*i/n;o.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}return o}
+function arcPts(c,r,A,B,n=14,near=false){const a0=Math.atan2(A[1]-c[1],A[0]-c[0]),a1=Math.atan2(B[1]-c[1],B[0]-c[0]);let d=((a1-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const m=a0+d/2;if((Math.cos(m)*(c[0]-W/2)+Math.sin(m)*(c[1]-H/2)<0)!==near)d-=2*Math.PI;const o=[];for(let i=0;i<=n;i++){const a=a0+d*i/n;o.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}return o}
 const q=Math.sqrt(625-256),q2=Math.sqrt(484-16);
 const POCK=[[[-10,-10],25,[-26,-10+q],[-10+q,-26]],[[W/2,-22],22,[W/2-q2,-26],[W/2+q2,-26]],[[W+10,-10],25,[W+10-q,-26],[W+26,-10+q]],
   [[W+10,H+10],25,[W+26,H+10-q],[W+10-q,H+26]],[[W/2,H+22],22,[W/2+q2,H+26],[W/2-q2,H+26]],[[-10,H+10],25,[-10+q,H+26],[-26,H+10-q]]];
 const holePts=[];for(const[c,r,A,B]of POCK)holePts.push(...arcPts(c,r,A,B));
 const toShape=(pts,S=T.Shape)=>{const s=new S();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return s};
 function ext(shape,depth,m,top,bv=0){const g=new T.ExtrudeGeometry(shape,bv?{depth:depth-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:3,curveSegments:24}:{depth,bevelEnabled:false,curveSegments:24});if(bv)g.translate(0,0,bv);const o=new T.Mesh(g,m);o.rotation.x=Math.PI/2;o.position.set(-W/2,top,-H/2);scene.add(o);return o}
-const felt=ext(toShape(holePts),4,mFelt,0);felt.receiveShadow=true;
+/* o feltro contorna a caçapa pelo lado de dentro, então o buraco fica aberto e o forro aparece */
+const feltPts=[];for(const[c,r,A,B]of POCK)feltPts.push(...arcPts(c,r,A,B,14,true));
+const felt=ext(toShape(feltPts),4,mFelt,0);felt.receiveShadow=true;
 const tl=[[CG,0],[W/2-SG,0],[W/2-SG+5.6,-26],[CG-26,-26]],lf=[[0,CG],[0,H-CG],[-26,H-CG+26],[-26,CG-26]];
 const mx=p=>p.map(([x,y])=>[W-x,y]),my=p=>p.map(([x,y])=>[x,H-y]);
 for(const p of[tl,mx(tl),my(tl),mx(my(tl)),lf,mx(lf)]){const o=ext(toShape(p),14,mCush,14);o.receiveShadow=true;o.castShadow=true;
@@ -97,8 +99,15 @@ box(W+2*RW+70,16,H+2*RW+70,mWood2,0,-49-150-8,0);
 {const pr=[[0,0],[34,0],[36,6],[28,14],[24,30],[30,52],[22,70],[26,86],[38,94],[38,100],[0,100]].map(([r,y])=>new T.Vector2(r,y)),lg=new T.LatheGeometry(pr,20);lg.translate(0,-310,0);
   for(const x of[-W/2-40,0,W/2+40])for(const z of[-H/2-40,H/2+40]){const o=new T.Mesh(lg,mWood2);o.position.set(x,0,z);o.castShadow=true;scene.add(o)}}
 const mLeather=std({color:'#17100c',roughness:.55});
-for(const[c,r]of POCK){const d=new T.Mesh(new T.CircleGeometry(r,32),mBlack);d.rotation.x=-Math.PI/2;d.position.set(wx(c[0]),.6,wz(c[1]));scene.add(d);
-  const cup=new T.Mesh(new T.CylinderGeometry(r-.4,r*.8,87,24,1,true),mBlack);cup.position.set(wx(c[0]),-26.5,wz(c[1]));scene.add(cup);
+/* caçapa: forro de couro que escurece com a profundidade, costura perto da boca e rede no fundo */
+const linerT=ctex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a3020');gr.addColorStop(.25,'#2a1a10');gr.addColorStop(.7,'#0c0806');gr.addColorStop(1,'#030202');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  noise(g,w,h,.12,5000);g.strokeStyle='rgba(210,180,140,.55)';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(0,22);g.lineTo(w,22);g.stroke()});
+const netT=ctex(256,256,(g,w,h)=>{g.fillStyle='#050403';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,120,85,.75)';g.lineWidth=3;for(let i=-8;i<16;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+h,h);g.stroke();g.beginPath();g.moveTo(i*32,h);g.lineTo(i*32+h,0);g.stroke()}
+  const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.2)');gr.addColorStop(1,'rgba(0,0,0,.85)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const mLiner=std({map:linerT,roughness:.6,side:T.DoubleSide}),mNet=std({map:netT,roughness:.9});
+for(const[c,r]of POCK){
+  const cup=new T.Mesh(new T.CylinderGeometry(r-.4,r*.82,62,32,1,true),mLiner);cup.position.set(wx(c[0]),-14,wz(c[1]));scene.add(cup);
+  const nb=new T.Mesh(new T.CircleGeometry(r*.83,32),mNet);nb.rotation.x=-Math.PI/2;nb.position.set(wx(c[0]),-44.5,wz(c[1]));scene.add(nb);
   const rim=new T.Mesh(new T.TorusGeometry(r+1.5,3.2,8,40),mLeather);rim.rotation.x=Math.PI/2;rim.scale.z=.45;rim.position.set(wx(c[0]),16.6,wz(c[1]));scene.add(rim);}
 const mDia=new T.MeshStandardMaterial({color:'#f3ecdc',roughness:.25,metalness:.2});
 const dia=(x,y)=>{const d=new T.Mesh(new T.CircleGeometry(4.5,4),mDia);d.rotation.x=-Math.PI/2;d.position.set(wx(x),17.3,wz(y));scene.add(d)};
