@@ -311,7 +311,7 @@ trAdd({
 'a branca faz curva sozinha':['the cue ball curves by itself','la blanca hace curva sola'],'a bola atingida para seco':['the ball that is hit stops dead','la bola golpeada se para en seco'],'a tacada sai duas vezes':['the shot happens twice','el tiro sale dos veces'],
 'VENTO':['WIND','VIENTO'],'GELO':['ICE','HIELO'],'ESPELHO':['MIRROR','ESPEJO'],'SONO':['SLEEP','SUEÑO'],
 'era preciso acertar a 8 primeiro':['you had to hit the 8 first','había que tocar la 8 primero'],'numa mesa privada':['at a private table','en una mesa privada'],'offline':['offline','desconectado'],
-'PARTIDA RANQUEADA':['RANKED GAME','PARTIDA CLASIFICATORIA'],'só taco normal · sem bebidas':['normal cue only · no drinks','solo taco normal · sin bebidas'],
+'PARTIDA RANQUEADA':['RANKED GAME','PARTIDA CLASIFICATORIA'],'só taco normal · sem bebidas · sem crítico aleatório':['normal cue only · no drinks · no random criticals','solo taco normal · sin bebidas · sin crítico aleatorio'],'só taco normal · sem bebidas':['normal cue only · no drinks','solo taco normal · sin bebidas'],
 'PARTIDA SEM ELO':['NO ELO GAME','PARTIDA SIN ELO'],'revanche repetida demais ou sem apelido':['too many rematches or no nickname','demasiadas revanchas o sin apodo'],'ELO ATUALIZADO':['ELO UPDATED','ELO ACTUALIZADO'],
 'REFRI DE COLA':['COLA','REFRESCO DE COLA'],'CACHAÇA':['CACHAÇA','CACHAÇA'],'Pinga do alambique':['Still-made pinga','Pinga de alambique'],'PINGA DO ALAMBIQUE':['STILL-MADE PINGA','PINGA DE ALAMBIQUE'],
 'pessoa':['human','persona'],'Levantar e assistir':['Stand up and watch','Levantarse y mirar'],

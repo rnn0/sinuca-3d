@@ -30,7 +30,7 @@ function settleSeat(){
   if(want!==mySeat){mySeat=want;net.presence({seat:mySeat}).catch(()=>{})}guardaUltima();ui();
 }
 async function joinTable(code){if(!lgpdOk()){lgpdPede(()=>joinTable(code));return}openMenu(false);pagesOff();
-  if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
+  if(!room)return;if(fila)filaStop();if(code[0]==='0'){setCue(0);bebado=0;cocaN=0;chalkN=0;gxOk=false;setTimeout(()=>banner('PARTIDA RANQUEADA','só taco normal · sem bebidas · sem crítico aleatório'),1200)}code=code.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4);if(code.length!==4){$('nst').textContent='O código tem 4 letras ou números.';return}
   await leaveTable(true);$('nst').textContent='Entrando na mesa…';
   try{net=await room.join('mesa-'+code)}catch(e){net=null;$('nst').textContent='Não consegui entrar na mesa agora. Tente de novo.';return}
   mesaCode=code;segura=[0,0,0,0];caiuEu=0;loadScores();if(clean($('nick').value).trim())reservarNick();// dono do apelido antes do fim da partida (senão o resultado do adversário não confere)
