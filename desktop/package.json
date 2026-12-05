@@ -1,0 +1,56 @@
+{
+  "name": "sinuqueira-raiz-pc",
+  "productName": "Sinuqueira Raiz",
+  "version": "0.1.0",
+  "description": "Sinuqueira Raiz para PC",
+  "author": "rnn0",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "prep": "npm --prefix .. run build && node copia.cjs",
+    "start": "npm run prep && electron .",
+    "dist": "npm run prep && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.rnn0.sinuqueiraraiz",
+    "productName": "Sinuqueira Raiz",
+    "files": [
+      "main.cjs",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "saida",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "SinuqueiraRaiz-instalador-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "SinuqueiraRaiz-portatil-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "artifactName": "SinuqueiraRaiz-${version}.${ext}",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "repository": "github:rnn0/sinuca-3d",
+  "desktopName": "sinuqueira-raiz.desktop"
+}
