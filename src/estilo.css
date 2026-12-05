@@ -173,3 +173,6 @@ body:has(.menu.on) .ctlv,body:has(#pages.on) .ctlv{visibility:hidden}
 
 /* controle: foco bem visível quando se navega pelo gamepad */
 body.pad :is(button,select,input,summary,a):focus{outline:3px solid #ffd54a;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,213,74,.25)}
+
+/* denúncia no perfil */
+.pf-den{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px}.pf-den input{flex:1 1 180px;min-width:0}.pf-den select{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:10px;background:#0b110e;color:var(--ink);border:1px solid var(--line);padding:0 8px}
