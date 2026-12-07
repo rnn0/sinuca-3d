@@ -6,7 +6,7 @@ function nomeAssento(s){
   if(s===mySeat)return clean($('nick').value)||'Você';
   const p=seatPeer(s);return p?(clean(p.presence.nick)||'Jogador '+(s+1)):'Jogador '+(s+1);
 }
-const clean=v=>typeof v==='string'?v.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,16):'';
+const clean=v=>{const s=typeof v==='string'?v.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,16):'';try{if(apelidoOfensivo(s))return''}catch(e){}return s};/* apelido ofensivo vira "Visitante" (03d-moderacao) */
 const bothHere=()=>mode==='local'||jog(mySeat)&&assentos().every(s=>s===mySeat||!!seatPeer(s));
 function send(topic,data){if(net)net.emit(topic,data).catch(()=>{})}
 function sendState(){if(mode==='online'&&jog(mySeat))send('state',{seq:st.seq,B:pack(st.B),turn:st.turn,groups:st.groups,bih:st.bih,brk:st.brk,kit:!!st.kit,winner:st.winner,msg:String(st.msg).slice(0,200),foul:st.foul,md:st.mode,pts:st.pts,sbf:!!st.sbf,fl:st.fl,dp:st.dup?1:0,od:st.ord||[0,0],vg:[0,1,2,3].map(s=>segurada(s)?SEGMS-(Date.now()-segura[s]):0)})}

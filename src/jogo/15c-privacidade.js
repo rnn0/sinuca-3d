@@ -1,5 +1,5 @@
 /* ---------- LGPD: aviso antes do online, política, baixar e apagar os dados ---------- */
-const LGV='2026-12-04';/* versão da política: mudar aqui faz o aviso aparecer de novo para todo mundo */
+const LGV='2026-12-05';/* versão da política: mudar aqui faz o aviso aparecer de novo para todo mundo */
 let lgPend=null;
 const lgpdOk=()=>{try{return localStorage.getItem('sinuca-lgpd')===LGV}catch(e){return false}};
 function lgpdPede(f){lgPend=f;goTo('online');$('lgpd').hidden=false;$('nst').textContent='Antes de jogar online, leia o aviso acima.';setTimeout(()=>$('lgpd').scrollIntoView({block:'center'}),50)}

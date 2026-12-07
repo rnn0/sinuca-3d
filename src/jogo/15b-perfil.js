@@ -47,7 +47,9 @@ async function abrirPerfil(n){n=clean(n||meuNick()).trim();pfNome=n;goTo('perfil
     const o=ondeEsta(n);if(!meu)it('Agora',!o?'offline':!o.j?'online, no menu':o.c?'na mesa '+o.c.toUpperCase():'numa mesa privada');
     const bt=(tx,f,g)=>{const x=document.createElement('button');x.className=g?'g':'';x.textContent=tx;x.onclick=f;ac.appendChild(x)};
     if(!meu){if(ehAmigo(n))bt('Tirar dos amigos',async()=>{await tiraAmigo(n);abrirPerfil(n)},1);else bt('Adicionar amigo',async()=>{$('pf-ms').textContent=await addAmigo(n);abrirPerfil(n)});
-      if(o&&o.c&&o.c!==mesaCode)bt('Entrar na mesa',()=>joinTable(o.c));bt('Voltar ao meu perfil',()=>abrirPerfil(''),1)}
+      if(o&&o.c&&o.c!==mesaCode)bt('Entrar na mesa',()=>joinTable(o.c));
+      bt(mudo(n)?'Tirar do silêncio':'Silenciar',()=>{const m=!mudo(n);setMudo(n,m);$('pf-ms').textContent=m?'Você não vai mais ver o chat nem ouvir a voz de '+n+'.':'Você volta a ver e ouvir '+n+'.';abrirPerfil(n)},1);
+      bt('Denunciar',()=>formDenuncia(n,ac,$('pf-ms')),1);bt('Voltar ao meu perfil',()=>abrirPerfil(''),1)}
     h.textContent='Carregando…';histPerfil(n)}
   uiAmigos();carregaAmigos()}
 async function histPerfil(n){const h=$('pf-hist'),d=db();if(!d){h.textContent='Histórico só no site online.';return}
@@ -66,7 +68,7 @@ for(const s of[0,1,2,3]){const el=$('sn'+s);el.title='Ver perfil';el.style.curso
 /* chat de texto da mesa: Enter abre, Enter envia, Esc fecha; some depois de 15 s */
 const chatLog=[];let chatUlt=0;
 const limpaTxt=t=>typeof t==='string'?t.replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g,'').trim().slice(0,120):'';
-function chatAdd(nome,txt,sis){chatLog.push({nome,txt,sis,t:Date.now()});if(chatLog.length>50)chatLog.shift();uiChat()}
+function chatAdd(nome,txt,sis){const raw=txt;if(!sis)txt=filtraTxt(txt);chatLog.push({nome,txt,raw,sis,t:Date.now()});/* raw: o texto original, só para a denúncia */if(chatLog.length>50)chatLog.shift();uiChat()}
 function uiChat(){const box=$('chat'),on=mode==='online'&&!!net;box.classList.toggle('hide',!on);$('cht').classList.toggle('hide',!on);if(!on){$('chi').hidden=true;return}
   const open=!$('chi').hidden,l=$('chl'),now=Date.now();l.textContent='';box.classList.toggle('aberto',open);
   for(const m of chatLog.slice(open?-14:-6)){if(!open&&now-m.t>15000)continue;const d=document.createElement('div');if(m.sis)d.className='sis';else{const b=document.createElement('b');b.textContent=m.nome+': ';d.appendChild(b)}d.append(m.txt);l.appendChild(d)}}
@@ -76,7 +78,7 @@ function chatEnvia(){const i=$('chi'),t=limpaTxt(i.value);if(!t||!net){chatAbre(
   send('chat',{t});chatAdd((meuNick()||'Você')+' (você)',t);i.value='';chatAbre(false)}
 function onChat(m){if(m.sameTab)return;const t=limpaTxt(m.data&&m.data.t);if(!t)return;const p=net&&net.peers().find(x=>x.peer===m.peer);
   const q=onChat.q=onChat.q||{},k=m.peer,now=Date.now();q[k]=(q[k]||[]).filter(x=>now-x<10000);if(q[k].length>=6)return;q[k].push(now);// no máximo 6 mensagens a cada 10 s por pessoa
-  chatAdd(clean(p&&p.presence&&p.presence.nick)||'Visitante',t)}
+  const nome=clean(p&&p.presence&&p.presence.nick)||'Visitante';if(mudo(nome))return;chatAdd(nome,t)}
 function chatPeers(ch){if(!net)return;const nm=p=>clean(p.presence&&p.presence.nick)||'Visitante';
   for(const p of ch.joined)if(!p.sameTab&&chatLog.length+ch.joined.length<200&&ch.joined.length<4)setTimeout(()=>{const q=net&&net.peers().find(x=>x.peer===p.peer);if(q)chatAdd('',nm(q)+' entrou na mesa.',1)},1200)}
 $('chi').addEventListener('keydown',e=>{if(e.key==='Enter'){chatEnvia();e.preventDefault()}else if(e.key==='Escape'){chatAbre(false);e.preventDefault()}e.stopPropagation()});
