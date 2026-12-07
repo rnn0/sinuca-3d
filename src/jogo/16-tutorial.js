@@ -38,7 +38,7 @@ $('mk').onclick=()=>{const a='abcdefghjkmnpqrstuvwxy23456789';let c=$('pvt').che
 $('jn').onclick=()=>joinTable($('cin').value);
 $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable($('cin').value)});
 $('lv').onclick=()=>leaveTable(false);
-for(const s of[0,1,2,3])$('sb'+s).onclick=()=>{if(!net)return;if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(jog(s)&&!seatPeer(s)&&!segurada(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
+for(const s of[0,1,2,3])$('sb'+s).onclick=()=>{if(!net)return;if(rkAssiste&&mySeat!==s){setToast('Mesa ranqueada: só joga quem veio pela fila.');return}if(mySeat===s){standing=true;mySeat=-1;net.presence({seat:-1}).catch(()=>{})}else if(jog(s)&&!seatPeer(s)&&!segurada(s)){standing=false;mySeat=s;net.presence({seat:s}).catch(()=>{})}ui()};
 $('mic').onclick=toggleMic;
 try{const v=+localStorage.getItem('sinuca-cor');if(v>=0&&v<6&&localStorage.getItem('sinuca-cor')!==null)myCor=v}catch(e){}
 CORES.forEach((c,i)=>{const b=document.createElement('button');b.className='sw'+(i===myCor?' on':'');b.style.background=c;b.setAttribute('aria-label','Camisa cor '+(i+1));
